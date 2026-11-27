@@ -19,6 +19,8 @@ import { PreviewComponent as PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860 }
 import { SlugField as SlugField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
 import { LivePreviewRevertSync as LivePreviewRevertSync_ed3fec9f385e9a2a9f727206546710c4 } from '@/components/LivePreviewRevertSync'
 import { AssignTenantFieldTrigger as AssignTenantFieldTrigger_1d0591e3cf4f332c83a86da13a0de59a } from '@payloadcms/plugin-multi-tenant/client'
+import { VersionsViewWithAuthor as VersionsViewWithAuthor_553f852305b901145735fc8fb34ac6fd } from '@/versionAuthor/VersionsView'
+import { VersionViewWithAuthor as VersionViewWithAuthor_bb9db6087e12569a82cffd1ddb2a8600 } from '@/versionAuthor/VersionView'
 import { TableFeatureClient as TableFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { HorizontalRuleFeatureClient as HorizontalRuleFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BlocksFeatureClient as BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
@@ -66,6 +68,8 @@ export const importMap = {
   "@payloadcms/next/client#SlugField": SlugField_2b8867833a34864a02ddf429b0728a40,
   "@/components/LivePreviewRevertSync#LivePreviewRevertSync": LivePreviewRevertSync_ed3fec9f385e9a2a9f727206546710c4,
   "@payloadcms/plugin-multi-tenant/client#AssignTenantFieldTrigger": AssignTenantFieldTrigger_1d0591e3cf4f332c83a86da13a0de59a,
+  "@/versionAuthor/VersionsView#VersionsViewWithAuthor": VersionsViewWithAuthor_553f852305b901145735fc8fb34ac6fd,
+  "@/versionAuthor/VersionView#VersionViewWithAuthor": VersionViewWithAuthor_bb9db6087e12569a82cffd1ddb2a8600,
   "@payloadcms/richtext-lexical/client#TableFeatureClient": TableFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#HorizontalRuleFeatureClient": HorizontalRuleFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#BlocksFeatureClient": BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,

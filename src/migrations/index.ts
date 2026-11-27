@@ -18,6 +18,7 @@ import * as migration_20261126_140238_digio_simulator from './20261126_140238_di
 import * as migration_20261126_144459_digio_video_steps from './20261126_144459_digio_video_steps';
 import * as migration_20261126_194436_home_editable_fields from './20261126_194436_home_editable_fields';
 import * as migration_20261126_195722_header_footer_drafts from './20261126_195722_header_footer_drafts';
+import * as migration_20261126_210529_version_author from './20261126_210529_version_author';
 
 export const migrations = [
   {
@@ -119,5 +120,10 @@ export const migrations = [
     up: migration_20261126_195722_header_footer_drafts.up,
     down: migration_20261126_195722_header_footer_drafts.down,
     name: '20261126_195722_header_footer_drafts',
+  },
+  {
+    up: migration_20261126_210529_version_author.up,
+    down: migration_20261126_210529_version_author.down,
+    name: '20261126_210529_version_author'
   },
 ];

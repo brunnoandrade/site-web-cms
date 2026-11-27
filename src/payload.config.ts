@@ -22,6 +22,7 @@ import { Footer } from './Footer/config'
 import { Header } from './Header/config'
 import { migrations } from './migrations'
 import { plugins } from './plugins'
+import { versionAuthorPlugin } from './versionAuthor/plugin'
 import { defaultLexical } from '@/fields/defaultLexical'
 import { getServerSideURL, getWebURL } from './utilities/getURL'
 
@@ -119,6 +120,8 @@ export default buildConfig({
   csrf: [getServerSideURL(), getWebURL()],
   plugins: [
     ...plugins,
+    // Who made each change, in every version history.
+    versionAuthorPlugin,
     // Media files live in S3-compatible storage (MinIO locally, CDN in higher environments).
     // Files are served straight from MEDIA_PUBLIC_URL instead of through this CMS, so the
     // website keeps showing images even when the CMS is down. Media is public by design.

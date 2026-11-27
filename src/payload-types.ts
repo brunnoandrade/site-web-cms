@@ -333,6 +333,8 @@ export interface Page {
    */
   generateSlug?: boolean | null;
   slug: string;
+  lastChangedBy?: (number | null) | User;
+  lastChangedByName?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -625,6 +627,8 @@ export interface Post {
   slug: string;
   wpId?: number | null;
   wpModifiedAt?: string | null;
+  lastChangedBy?: (number | null) | User;
+  lastChangedByName?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -2171,6 +2175,8 @@ export interface HelpTopic {
     [k: string]: unknown;
   } | null;
   faqs?: (number | Faq)[] | null;
+  lastChangedBy?: (number | null) | User;
+  lastChangedByName?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -2395,6 +2401,8 @@ export interface Header {
         id?: string | null;
       }[]
     | null;
+  lastChangedBy?: (number | null) | User;
+  lastChangedByName?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -2504,6 +2512,8 @@ export interface Footer {
         id?: string | null;
       }[]
     | null;
+  lastChangedBy?: (number | null) | User;
+  lastChangedByName?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -2860,6 +2870,8 @@ export interface PagesSelect<T extends boolean = true> {
   publishedAt?: T;
   generateSlug?: T;
   slug?: T;
+  lastChangedBy?: T;
+  lastChangedByName?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -3572,6 +3584,8 @@ export interface PostsSelect<T extends boolean = true> {
   slug?: T;
   wpId?: T;
   wpModifiedAt?: T;
+  lastChangedBy?: T;
+  lastChangedByName?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -3767,6 +3781,8 @@ export interface HelpTopicsSelect<T extends boolean = true> {
   summary?: T;
   content?: T;
   faqs?: T;
+  lastChangedBy?: T;
+  lastChangedByName?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -3883,6 +3899,8 @@ export interface HeaderSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  lastChangedBy?: T;
+  lastChangedByName?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -3966,6 +3984,8 @@ export interface FooterSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  lastChangedBy?: T;
+  lastChangedByName?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
