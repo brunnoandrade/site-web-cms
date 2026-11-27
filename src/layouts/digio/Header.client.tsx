@@ -63,6 +63,18 @@ export const HeaderClient: React.FC<{ data: Partial<Header> }> = ({ data }) => {
     setShown(index)
     setActive((current) => (current === index ? null : index))
   }
+
+  // The mega menu is desktop only: left open while the window shrinks, it would keep the light
+  // look on the phone header.
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 1024px)')
+    const onChange = () => {
+      if (!desktop.matches) setActive(null)
+    }
+    desktop.addEventListener('change', onChange)
+    return () => desktop.removeEventListener('change', onChange)
+  }, [])
+
   useEffect(() => {
     if (!open && active === null) return
     const onKey = (event: KeyboardEvent) => {
@@ -103,7 +115,9 @@ export const HeaderClient: React.FC<{ data: Partial<Header> }> = ({ data }) => {
       <div className="container relative flex items-center justify-between gap-4 max-lg:!w-[calc(100%-1rem)] max-lg:rounded-2xl max-lg:border max-lg:border-black/10 max-lg:bg-lilac-50 max-lg:px-4 max-lg:py-2 max-lg:text-navy-900 max-lg:backdrop-blur-md max-lg:header-dark:border-transparent max-lg:header-dark:bg-transparent lg:header-dark:bg-origin-border max-lg:header-dark:bg-origin-border max-lg:header-dark:bg-[linear-gradient(90deg,rgb(6_32_88/0.7),rgb(6_40_112/0.18))] max-lg:header-dark:text-white">
         <div
           className={cn(
-            'flex items-center gap-8 lg:backdrop-blur-md transition-colors duration-300 lg:h-16 lg:rounded-2xl lg:border lg:border-black/10 lg:bg-lilac-50 lg:px-6 lg:text-navy-900 lg:header-dark:border-transparent lg:header-dark:bg-transparent lg:header-dark:bg-origin-border lg:header-dark:bg-[linear-gradient(90deg,rgb(6_32_88/0.7),rgb(6_40_112/0.18))] lg:header-dark:text-white',
+            // The colors are set at every width (under 1024px they match the outer pill, so nothing
+            // shows): crossing the breakpoint must not run the transition meant for the mega menu.
+            'flex items-center gap-8 border-black/10 bg-lilac-50 text-navy-900 header-dark:border-transparent header-dark:bg-transparent header-dark:text-white lg:h-16 lg:rounded-2xl lg:border lg:px-6 lg:backdrop-blur-md lg:transition-colors lg:duration-300 lg:header-dark:bg-origin-border lg:header-dark:bg-[linear-gradient(90deg,rgb(6_32_88/0.7),rgb(6_40_112/0.18))]',
             megaOpen && 'lg:border-navy-900/40',
           )}
         >
@@ -145,13 +159,13 @@ export const HeaderClient: React.FC<{ data: Partial<Header> }> = ({ data }) => {
               <CMSLink
                 {...data.cta}
                 appearance="accent"
-                className="header-dark:hidden digio:h-10 max-lg:px-3 max-lg:text-xs"
+                className="header-dark:hidden digio:h-10 digio:lg:h-12 max-lg:px-3 max-lg:text-xs lg:px-4"
                 size="sm"
               />
               <CMSLink
                 {...data.cta}
                 appearance="inverse"
-                className="hidden shadow-sm ring-1 ring-black/5 hover:bg-white/20 hover:text-white hover:shadow-none hover:ring-white/35 hover:backdrop-blur-sm header-dark:inline-flex digio:h-10 max-lg:px-3 max-lg:text-xs"
+                className="hidden shadow-sm ring-1 ring-black/5 hover:bg-white/20 hover:text-white hover:shadow-none hover:ring-white/35 hover:backdrop-blur-sm header-dark:inline-flex digio:h-10 digio:lg:h-12 max-lg:px-3 max-lg:text-xs lg:px-4"
                 size="sm"
               />
             </>
