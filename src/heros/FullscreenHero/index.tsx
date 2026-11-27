@@ -59,7 +59,8 @@ export const FullscreenHero: React.FC<Page['hero']> = ({
           <Picture
             alt=""
             breakpoint={768}
-            className={cover}
+            className={cn(cover, 'select-none')}
+            draggable={false}
             image={poster}
             mobile={posterMobile}
             priority
@@ -77,7 +78,13 @@ export const FullscreenHero: React.FC<Page['hero']> = ({
         media &&
         typeof media === 'object' && (
           <div className={cn(cover, 'md:aspect-video')}>
-            <Media fill imgClassName="object-cover" priority resource={media} />
+            <Media
+              draggable={false}
+              fill
+              imgClassName="select-none object-cover"
+              priority
+              resource={media}
+            />
           </div>
         )
       )}

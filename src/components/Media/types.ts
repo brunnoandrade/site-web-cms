@@ -6,6 +6,7 @@ import type { Media as MediaType } from '@/payload-types'
 export interface Props {
   alt?: string
   className?: string
+  draggable?: boolean // for NextImage only; `false` in the heroes
   fill?: boolean // for NextImage only
   htmlElement?: ElementType | null
   pictureClassName?: string

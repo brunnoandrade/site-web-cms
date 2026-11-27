@@ -43,7 +43,8 @@ export const CoverHero: React.FC<Page['hero']> = ({
     >
       <Picture
         alt=""
-        className="absolute inset-0 z-0 size-full object-cover"
+        className="absolute inset-0 z-0 size-full select-none object-cover"
+        draggable={false}
         image={media as never}
         mobile={mediaMobile as never}
         priority
@@ -73,7 +74,8 @@ export const CoverHero: React.FC<Page['hero']> = ({
           {logo && typeof logo === 'object' && (
             <Picture
               alt={logo.alt ?? ''}
-              className="-ml-px mb-4 h-[25px] w-auto max-md:hidden"
+              className="-ml-px mb-4 h-[25px] w-auto select-none max-md:hidden"
+              draggable={false}
               image={logo}
             />
           )}

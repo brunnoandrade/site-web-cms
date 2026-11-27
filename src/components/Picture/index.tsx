@@ -25,6 +25,8 @@ type Props = {
   breakpoint?: number
   /** Optimizer quality (the allowed values are in `images.qualities` of next.config). Default 75. */
   quality?: 75 | 100
+  /** `false` stops the image from being dragged out of the page (heroes). */
+  draggable?: boolean
 }
 
 type Data = { url: string; width?: number; height?: number }
@@ -93,6 +95,7 @@ export const Picture = ({
   sizes,
   breakpoint = 992,
   quality,
+  draggable,
 }: Props) => {
   const desktop = dataOf(image)
   const small = dataOf(mobile)
@@ -118,6 +121,7 @@ export const Picture = ({
         alt={alt}
         className={className}
         decoding="async"
+        draggable={draggable}
         fetchPriority={priority ? 'high' : undefined}
         height={main.height}
         loading={priority ? 'eager' : loading}

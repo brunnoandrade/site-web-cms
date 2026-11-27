@@ -45,7 +45,8 @@ export const BrandHero: React.FC<Page['hero']> = ({
           <Picture
             alt=""
             breakpoint={1024}
-            className="size-full object-cover object-top lg:object-right-top"
+            className="size-full select-none object-cover object-top lg:object-right-top"
+            draggable={false}
             image={media}
             mobile={mediaMobile}
             priority

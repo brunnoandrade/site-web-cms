@@ -35,6 +35,7 @@ export const ImageMedia: React.FC<MediaProps> = (props) => {
     src: srcFromProps,
     loading: loadingFromProps,
     quality = 75,
+    draggable,
   } = props
 
   let width: number | undefined
@@ -66,6 +67,7 @@ export const ImageMedia: React.FC<MediaProps> = (props) => {
       <NextImage
         alt={alt || ''}
         className={cn(imgClassName)}
+        draggable={draggable}
         fill={fill}
         height={!fill ? height : undefined}
         placeholder="empty"
