@@ -1,7 +1,15 @@
 'use client'
 
 import { SearchIcon, XIcon } from 'lucide-react'
-import React, { createContext, useContext, useEffect, useId, useRef, useState } from 'react'
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from 'react'
 
 import { cn } from '@/utilities/ui'
 
@@ -11,6 +19,8 @@ type State = {
   id: string
   open: boolean
   setOpen: (open: boolean) => void
+  /** Whether the open button takes the focus back on the next close. */
+  returnFocusRef: React.RefObject<boolean>
 }
 
 const SearchState = createContext<State | null>(null)
@@ -25,7 +35,12 @@ const useSearch = () => {
 export const QuickSearchProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [open, setOpen] = useState(false)
   const id = useId()
-  return <SearchState.Provider value={{ id, open, setOpen }}>{children}</SearchState.Provider>
+  const returnFocusRef = useRef(true)
+  return (
+    <SearchState.Provider value={{ id, open, setOpen, returnFocusRef }}>
+      {children}
+    </SearchState.Provider>
+  )
 }
 
 /** Id of one of the two boxes (phone and desktop). */
@@ -33,17 +48,17 @@ const boxId = (id: string, layout: Layout) => `${id}-${layout}`
 
 /** Round magnifier button that opens the search box. */
 export const QuickSearchButton: React.FC<{ layout: Layout }> = ({ layout }) => {
-  const { id, open, setOpen } = useSearch()
+  const { id, open, setOpen, returnFocusRef } = useSearch()
   const ref = useRef<HTMLButtonElement>(null)
   const wasOpen = useRef(false)
 
   // Focus goes back to the button that is on screen when the box closes.
   useEffect(() => {
-    if (wasOpen.current && !open && ref.current?.offsetParent) {
+    if (wasOpen.current && !open && returnFocusRef.current && ref.current?.offsetParent) {
       ref.current.focus({ preventScroll: true })
     }
     wasOpen.current = open
-  }, [open])
+  }, [open, returnFocusRef])
 
   return (
     <button
@@ -62,14 +77,14 @@ export const QuickSearchButton: React.FC<{ layout: Layout }> = ({ layout }) => {
 
 /**
  * Search box laid over its positioned parent: it opens from right to left and closes from left to
- * right (X button or Esc). Enter goes to the search page with `?q=`.
+ * right (X button, Esc or a click outside the box). Enter goes to the search page with `?q=`.
  */
 export const QuickSearchForm: React.FC<{
   action: string
   layout: Layout
   placeholder?: string | null
 }> = ({ action, layout, placeholder }) => {
-  const { id, open, setOpen } = useSearch()
+  const { id, open, setOpen, returnFocusRef } = useSearch()
   const ref = useRef<HTMLFormElement>(null)
   const input = useRef<HTMLInputElement>(null)
   const [value, setValue] = useState('')
@@ -78,10 +93,36 @@ export const QuickSearchForm: React.FC<{
     if (open && ref.current?.offsetParent) input.current?.focus({ preventScroll: true })
   }, [open])
 
-  const close = () => {
-    setValue('')
-    setOpen(false)
-  }
+  const close = useCallback(
+    (focusButton = true) => {
+      returnFocusRef.current = focusButton
+      setValue('')
+      setOpen(false)
+    },
+    [returnFocusRef, setOpen],
+  )
+
+  // A click outside closes the box on screen. The press must start outside too, so selecting the
+  // typed text and releasing outside keeps it open. The focus stays where the person clicked.
+  useEffect(() => {
+    if (!open) return
+    let pressedOutside = false
+    const isOutside = (target: EventTarget | null) =>
+      Boolean(ref.current?.offsetParent) && !ref.current?.contains(target as Node)
+    const onPointerDown = (e: PointerEvent) => {
+      pressedOutside = isOutside(e.target)
+    }
+    // Closes on `click`, not on press: on phones the row collapses and would move the target.
+    const onClick = (e: MouseEvent) => {
+      if (pressedOutside && isOutside(e.target)) close(false)
+    }
+    document.addEventListener('pointerdown', onPointerDown, true)
+    document.addEventListener('click', onClick, true)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown, true)
+      document.removeEventListener('click', onClick, true)
+    }
+  }, [open, close])
 
   return (
     <form
@@ -118,7 +159,7 @@ export const QuickSearchForm: React.FC<{
       />
       <button
         className="inline-flex size-8 shrink-0 items-center justify-center rounded-full transition-colors duration-200 hover:bg-white hover:text-[var(--button-accent-bg,var(--color-navy-900))] focus-visible:bg-white"
-        onClick={close}
+        onClick={() => close()}
         type="button"
       >
         <XIcon aria-hidden className="size-4" />
