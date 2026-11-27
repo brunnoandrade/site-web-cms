@@ -34,13 +34,6 @@ export default async function TenantLayout({ children, params }: Args) {
 
   return (
     <div data-theme={tenant.themePreset ?? undefined} style={themeStyle(tenant.themePreset)}>
-      <AdminBar
-        cmsURL={getCMSPublicURL()}
-        adminBarProps={{
-          preview: isEnabled,
-        }}
-      />
-
       <AnchorScroll />
       <JsonLd
         data={[
@@ -49,12 +42,23 @@ export default async function TenantLayout({ children, params }: Args) {
         ]}
       />
       {children}
+      {/* Last, so it sticks to the bottom of the screen: the site headers own the top. */}
+      <AdminBar
+        cmsURL={getCMSPublicURL()}
+        adminBarProps={{
+          preview: isEnabled,
+        }}
+      />
       {!isEnabled && (
         <Tracking
           consentBanner={tenant.tracking?.consentBanner}
           ga4Id={tenant.tracking?.ga4Id}
           gtmId={tenant.tracking?.gtmId}
           privacyUrl={tenant.tracking?.privacyUrl}
+          consentMessage={tenant.tracking?.consentMessage}
+          consentAcceptLabel={tenant.tracking?.consentAcceptLabel}
+          consentRefuseLabel={tenant.tracking?.consentRefuseLabel}
+          privacyLabel={tenant.tracking?.privacyLabel}
           tenant={tenant.slug}
         />
       )}

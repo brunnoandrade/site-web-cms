@@ -87,7 +87,7 @@ export default async function Page({ params, searchParams: searchParamsPromise }
           <h1 className="mb-8 lg:mb-16">Search</h1>
 
           <div className="max-w-[50rem] mx-auto">
-            <Search />
+            <Search initialValue={query} />
           </div>
         </div>
       </div>

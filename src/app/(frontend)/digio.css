@@ -1,0 +1,74 @@
+/*
+ * Digio design system: type styles and rules. Nothing in this file applies to another theme:
+ * rules are scoped to [data-theme='digio'] and the ds-* utilities are used only as `digio:ds-*`
+ * (checked by src/lib/themeIsolation.test.ts). Colors are in src/lib/digioTokens.ts.
+ */
+@custom-variant digio ([data-theme='digio'] &);
+
+/* Type styles (mobile, then desktop from 1024px). Medium; the bold part of a title is "Strong". */
+@utility ds-display-3 {
+  font-size: 2rem;
+  line-height: 2.5rem;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  @media (width >= 64rem) {
+    font-size: 4rem;
+    line-height: 4.5rem;
+  }
+}
+
+@utility ds-display-4 {
+  font-size: 1.75rem;
+  line-height: 2.25rem;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  @media (width >= 64rem) {
+    font-size: 3rem;
+    line-height: 3.5rem;
+  }
+}
+
+@utility ds-heading-2 {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 500;
+  letter-spacing: normal;
+  @media (width >= 64rem) {
+    font-size: 2rem;
+    line-height: 2.5rem;
+  }
+}
+
+@utility ds-heading-3 {
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+  font-weight: 500;
+  letter-spacing: normal;
+  @media (width >= 64rem) {
+    font-size: 1.5rem;
+    line-height: 2rem;
+  }
+}
+
+@utility ds-heading-4 {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 500;
+  letter-spacing: normal;
+  @media (width >= 64rem) {
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+  }
+}
+
+/* Body text of the design system: color1/800, Medium. */
+[data-theme='digio'] {
+  color: var(--foreground);
+  font-weight: 500;
+}
+
+/* Section titles of the shared blocks follow the display styles (Medium, tight tracking). */
+[data-theme='digio'] [data-slot='section-heading'] {
+  font-weight: 500;
+  letter-spacing: -0.04em;
+}

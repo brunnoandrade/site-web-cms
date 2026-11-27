@@ -127,7 +127,7 @@ Conferência: as 96 URLs do sitemap do site atual respondem 200 direto (a única
 | SEO | sufixo do título, imagem padrão de compartilhamento, `llms.txt` |
 | URL | barra final e forma das URLs do blog |
 
-**Só por deploy:** logo do cabeçalho (`public/brand/uber-conta-logo.svg`, o CMS recusa SVG), o celular do bloco de passos (`public/brand/uber-conta-phone-mockup.png`), favicons e `apple-touch-icon`, cor do tema (`theme-color`) e tokens de cor, e os endereços fixos da Central de Ajuda (`/central-de-ajuda`, `/busca`, `/categorias`), que preservam as URLs atuais.
+**Só por deploy:** logo do cabeçalho (`public/brand/uber-conta-logo.svg`, o CMS recusa SVG), o celular do bloco de passos (`public/brand/uber-conta-phone-mockup.webp`), favicons e `apple-touch-icon`, cor do tema (`theme-color`) e tokens de cor, e os endereços fixos da Central de Ajuda (`/central-de-ajuda`, `/busca`, `/categorias`), que preservam as URLs atuais.
 
 ### Scripts de importação: só para a carga inicial
 
@@ -146,3 +146,13 @@ Conferência: as 96 URLs do sitemap do site atual respondem 200 direto (a única
 
 - Os assets (imagens, vídeos, logos) e os depoimentos são do site em produção: usar os arquivos originais fornecidos pela Digio, não baixar do site.
 - `tenant.siteUrl` e o domínio de produção só entram na virada (ver `docs/virada.md`).
+
+## Autonomia do marketing (conferência de 26/11/2026)
+
+Com o perfil **editor** da Uber Conta: publicar home, cabeçalho e rodapé, criar página com o hero com vídeo e os blocos da home, salvar rascunho e publicar. O editor não altera cabeçalho nem rodapé de outra propriedade.
+
+- Home (hero e 7 seções) e rodapé vêm do CMS.
+- Corrigido: a logo do cabeçalho era fixa no código (agora vale o campo "Logo"; sem ela, o arquivo de `public/brand`), e o botão do cabeçalho abria sempre em nova aba (agora segue a opção "Abrir em nova aba", marcada pela migração).
+- Campos marcados "(layout Digio)" no cabeçalho e no rodapé não aparecem no site do Uber Conta.
+- Fixos no código: textos de acessibilidade (menu, carrosséis de depoimentos e posts).
+

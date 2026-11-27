@@ -12,7 +12,7 @@ Como o site monta títulos, descrições, dados estruturados e mapas do site, e 
 | `keywords` | `meta.keywords` (campo "Palavras-chave" da aba SEO de páginas e posts) |
 | `robots` | `index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1`; `noindex, follow` na busca |
 | `canonical`, `og:url` | URL pública da propriedade + caminho, pela política de URL (`pathsOf(tenant)`) |
-| `og:image`, `twitter:image` | `meta.image` do documento, senão `seoDefaultImage` do tenant, senão o ícone do app (`appIcon`), senão `/website-template-OG.webp` (imagem genérica da plataforma) |
+| `og:image`, `twitter:image` | `meta.image` do documento, senão `seoDefaultImage` do tenant, senão o ícone do app (`appIcon`); sem nenhum deles, a página sai sem imagem. O padrão do Digio é `tenant-assets/digio-share.jpg` (1200×630, logo sobre a foto do hero; aplicado pelo seed de perfis) |
 | `og:type` | `website`; `article` nos posts |
 | `theme-color` | `#000000` no Uber Conta |
 

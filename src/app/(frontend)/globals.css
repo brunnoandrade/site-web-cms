@@ -1,8 +1,11 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
+@import './digio.css';
 
 @config '../../../tailwind.config.mjs';
 
+/* Digio header over a dark hero (page has [data-header-hero]); see layouts/digio/Header.client. */
+@custom-variant header-dark (body:has([data-header-hero]):not(:has([data-menu-open])) &);
 @custom-variant sm (@media (width >= theme(--breakpoint-sm)));
 @custom-variant md (@media (width >= theme(--breakpoint-md)));
 @custom-variant lg (@media (width >= theme(--breakpoint-lg)));
@@ -60,6 +63,7 @@
   --color-coral-400: #ff6776;
   --color-lilac-100: #eaedfb;
   --color-lilac-50: #f5f6fd;
+  --color-mist: #cfdbe8;
   --color-ink-700: #3b3f5c;
   --color-ink-600: #595959;
 
@@ -101,13 +105,13 @@
 
   @variant xl {
     .container {
-      max-width: var(--breakpoint-xl);
+      max-width: var(--container-max, var(--breakpoint-xl));
     }
   }
 
   @variant 2xl {
     .container {
-      max-width: var(--breakpoint-2xl);
+      max-width: var(--container-max, var(--breakpoint-2xl));
     }
   }
 }
@@ -388,6 +392,16 @@
   }
 }
 
+/* Tabs: title, text and button of the tab that opens fade in, in place (no movement). */
+@keyframes tab-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -486,6 +500,22 @@
   }
   body {
     @apply bg-background text-foreground min-h-[100vh] flex flex-col font-sans antialiased;
+  }
+  /* Pointer cursor on everything clickable (Tailwind v4 resets buttons to the default arrow). */
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  [role='button']:not([aria-disabled='true']),
+  [role='tab'],
+  [role='menuitem'],
+  input:is([type='button'], [type='submit'], [type='reset'], [type='checkbox'], [type='radio']):not(:disabled) {
+    cursor: pointer;
+  }
+  :disabled,
+  [aria-disabled='true'] {
+    cursor: not-allowed;
   }
   /* Visible keyboard focus everywhere (WCAG 2.4.7 / 2.4.13). */
   :focus-visible {

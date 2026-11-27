@@ -8,6 +8,7 @@ import React, { useCallback, useEffect, useId, useRef, useState } from 'react'
 import type { Header } from '@/payload-types'
 
 import { CMSLink } from '@/components/Link'
+import { Picture } from '@/components/Picture'
 import { cn } from '@/utilities/ui'
 
 type NavItem = NonNullable<Header['navItems']>[number]
@@ -154,7 +155,7 @@ export const HeaderClient: React.FC<Props> = ({ data, siteName }) => {
             className="relative ml-4 mt-[0.6px] shrink-0"
             href="/"
           >
-            <BrandLogo alt={siteName} />
+            <BrandLogo alt={siteName} image={data.logo} />
           </Link>
 
           <div className="hidden grow items-center min-[992px]:flex">
@@ -201,7 +202,6 @@ export const HeaderClient: React.FC<Props> = ({ data, siteName }) => {
           {cta && (
             <CMSLink
               {...cta}
-              newTab
               appearance="inline"
               className={cn(ctaClass, 'ml-auto min-[992px]:ml-0')}
             />
@@ -269,7 +269,7 @@ export const HeaderClient: React.FC<Props> = ({ data, siteName }) => {
             </button>
           ) : (
             <Link aria-label={`${siteName}, página inicial`} href="/" onClick={closeAll}>
-              <BrandLogo alt={siteName} />
+              <BrandLogo alt={siteName} image={data.logo} />
             </Link>
           )}
           <button
@@ -359,20 +359,23 @@ export const HeaderClient: React.FC<Props> = ({ data, siteName }) => {
 }
 
 /**
- * Uber Conta logo (white, for the dark header), from the current site, in public/brand. A static
- * file because the media collection refuses SVG (docs/seguranca.md); `data.logo` is not used here.
+ * Logo of the header (white, for the dark bar): the one uploaded in the CMS or, without it, the
+ * brand file in public/brand.
  */
-const BrandLogo = ({ alt }: { alt: string }) => (
-  /* eslint-disable-next-line @next/next/no-img-element */
-  <img
-    alt={alt}
-    className="h-[17px] w-auto"
-    decoding="async"
-    height={14}
-    src="/brand/uber-conta-logo.svg"
-    width={96}
-  />
-)
+const BrandLogo = ({ alt, image }: { alt: string; image: Header['logo'] }) =>
+  image && typeof image === 'object' && image.url ? (
+    <Picture alt={alt} className="h-[17px] w-auto" image={image} priority sizes="120px" />
+  ) : (
+    /* eslint-disable-next-line @next/next/no-img-element */
+    <img
+      alt={alt}
+      className="h-[17px] w-auto"
+      decoding="async"
+      height={14}
+      src="/brand/uber-conta-logo.svg"
+      width={96}
+    />
+  )
 
 const MegaPanel = ({ id, item }: { id: string; item: NavItem }) => {
   const mega = item.mega

@@ -28,6 +28,8 @@ type Profile = {
   }[]
   favicon: { file: string; alt: string }
   appIcon?: { file: string; alt: string }
+  /** 1200×630 image shared on social networks by pages without their own. */
+  shareImage?: { file: string; alt: string }
   /** 512×512 PNG for installing the site as an app (see scripts/make-manifest-icons.mjs). */
   manifestIcon: { file: string; alt: string }
   /** Browser color, structure of the help center and mobile app of the property. */
@@ -55,6 +57,10 @@ export const tenantProfiles: Profile[] = [
     favicon: { file: 'digio-favicon.png', alt: 'Favicon do Digio' },
     appIcon: { file: 'digio-app-icon.png', alt: 'Ícone do app Digio' },
     manifestIcon: { file: 'digio-manifest-icon.png', alt: 'Ícone de instalação do Digio' },
+    shareImage: {
+      file: 'digio-share.jpg',
+      alt: 'Logo do Digio ao lado de uma mulher segurando um celular',
+    },
   },
   {
     slug: 'uber-conta',
@@ -87,7 +93,7 @@ async function mediaFor(payload: Payload, tenant: number, file: string, alt: str
   const { docs } = await payload.find({
     collection: 'media',
     where: {
-      and: [{ filename: { contains: file.replace('.png', '') } }, { tenant: { equals: tenant } }],
+      and: [{ filename: { contains: path.parse(file).name } }, { tenant: { equals: tenant } }],
     },
     limit: 1,
     depth: 0,
@@ -97,7 +103,12 @@ async function mediaFor(payload: Payload, tenant: number, file: string, alt: str
   const media = await payload.create({
     collection: 'media',
     data: { alt, tenant },
-    file: { name: file, data, mimetype: 'image/png', size: data.byteLength },
+    file: {
+      name: file,
+      data,
+      mimetype: file.endsWith('.jpg') ? 'image/jpeg' : 'image/png',
+      size: data.byteLength,
+    },
   })
   return media.id
 }
@@ -138,6 +149,16 @@ export const seedTenantProfiles = async (payload: Payload) => {
                 tenant.id,
                 profile.appIcon.file,
                 profile.appIcon.alt,
+              ),
+            }
+          : {}),
+        ...(profile.shareImage
+          ? {
+              seoDefaultImage: await mediaFor(
+                payload,
+                tenant.id,
+                profile.shareImage.file,
+                profile.shareImage.alt,
               ),
             }
           : {}),

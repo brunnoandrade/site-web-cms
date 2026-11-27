@@ -131,7 +131,13 @@ export const seed = async ({
 
   // The main property (digio) gets the full demo: blog, catalog, help center and components page.
   if (tenant.slug === 'uber-conta') {
-    await seedUberConta({ payload, req, tenant, images: [imageHomeDoc, image1Doc, image2Doc], context })
+    await seedUberConta({
+      payload,
+      req,
+      tenant,
+      images: [imageHomeDoc, image1Doc, image2Doc],
+      context,
+    })
     payload.logger.info(`Seeded tenant "${tenant.slug}" successfully!`)
     return
   }
@@ -209,6 +215,7 @@ export const seed = async ({
     req,
     context,
     data: withTenant({
+      _status: 'published' as const,
       enableCta: true,
       cta: { type: 'custom' as const, label: 'Abrir conta', url: '/' },
       navItems: [
@@ -223,6 +230,7 @@ export const seed = async ({
     req,
     context,
     data: withTenant({
+      _status: 'published' as const,
       columns: [
         {
           title: 'Produtos',
@@ -266,9 +274,7 @@ export const seed = async ({
     }),
   })
 
-  payload.logger.info(
-    `— Seeding FAQs, help center, components page and home...`,
-  )
+  payload.logger.info(`— Seeding FAQs, help center, components page and home...`)
 
   const { faqs } = await seedCatalog({ payload, req, tenant, image: imageHomeDoc, context })
 

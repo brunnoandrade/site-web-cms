@@ -228,6 +228,51 @@ export interface Page {
      * Primeiro quadro do vídeo de celular, na mesma proporção dele. Sem ele, o celular usa o poster do computador.
      */
     posterMobile?: (number | null) | Media;
+    eyebrow?: string | null;
+    /**
+     * Desmarque "Mostrar o simulador" para escondê-lo da página; os campos continuam salvos. Com margem, taxa e prazo preenchidos, a pessoa digita o salário e o valor é estimado. Sem eles, o card só mostra o exemplo. O botão leva ao produto ou ao app.
+     */
+    simulator?: {
+      enabled?: boolean | null;
+      title?: string | null;
+      question?: string | null;
+      /**
+       * Valor inicial do campo. Ex.: R$ 1.500,00
+       */
+      example?: string | null;
+      /**
+       * Ex.: Você recebe até
+       */
+      resultLabel?: string | null;
+      /**
+       * Só aparece sem o cálculo. Ex.: R$ 14.850,00
+       */
+      resultValue?: string | null;
+      /**
+       * Ex.: 35
+       */
+      marginPercent?: number | null;
+      /**
+       * Ex.: 2,4. O cálculo não inclui IOF, tarifas nem seguro.
+       */
+      monthlyRatePercent?: number | null;
+      termMonths?: number | null;
+      button?: {
+        type?: ('reference' | 'custom') | null;
+        newTab?: boolean | null;
+        reference?:
+          | ({
+              relationTo: 'pages';
+              value: number | Page;
+            } | null)
+          | ({
+              relationTo: 'posts';
+              value: number | Post;
+            } | null);
+        url?: string | null;
+        label?: string | null;
+      };
+    };
     disclaimer?: string | null;
     disclaimerLink?: {
       type?: ('reference' | 'custom') | null;
@@ -242,7 +287,7 @@ export interface Page {
             value: number | Post;
           } | null);
       url?: string | null;
-      label: string;
+      label?: string | null;
     };
   };
   layout: (
@@ -259,6 +304,15 @@ export interface Page {
     | ContactsBlock
     | DocumentsBlock
     | TestimonialsBlock
+    | QuickLinksBlock
+    | ShowcaseBlock
+    | TabsBlock
+    | CarouselBlock
+    | AppPromoBlock
+    | SpotlightBlock
+    | VideoStepsBlock
+    | FaqTabsBlock
+    | FinalCtaBlock
     | ArchiveBlock
   )[];
   meta?: {
@@ -388,6 +442,10 @@ export interface Tenant {
      * Ligado: o rastreio começa negado (Consent Mode v2) e só é liberado se o visitante aceitar. Desligado: o rastreio carrega direto. Desligue se o GTM já traz a sua ferramenta de consentimento.
      */
     consentBanner?: boolean | null;
+    consentMessage?: string | null;
+    consentAcceptLabel?: string | null;
+    consentRefuseLabel?: string | null;
+    privacyLabel?: string | null;
     /**
      * Mostrado no banner. Caminho (/privacidade) ou URL completa.
      */
@@ -622,6 +680,53 @@ export interface Author {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users".
+ */
+export interface User {
+  id: number;
+  name?: string | null;
+  authProvider?: ('local' | 'sso') | null;
+  ssoSubject?: string | null;
+  ssoSessionVersion?: number | null;
+  ssoRefreshToken?: string | null;
+  ssoSyncedAt?: string | null;
+  /**
+   * Deixe vazio para usuários comuns: o acesso deles vem dos papéis em cada propriedade.
+   */
+  roles?: ('super-admin' | 'preview')[] | null;
+  tenants?:
+    | {
+        tenant: number | Tenant;
+        roles: ('admin' | 'editor' | 'seo')[];
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+  enableAPIKey?: boolean | null;
+  apiKey?: string | null;
+  apiKeyIndex?: string | null;
+  hasAPIKey?: boolean | null;
+  email: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+      }[]
+    | null;
+  password?: string | null;
+  collection: 'users';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "ContentBlock".
  */
 export interface ContentBlock {
@@ -738,6 +843,22 @@ export interface CardsBlock {
               | 'arrow-left-right'
               | 'clock'
               | 'landmark'
+              | 'wrench'
+              | 'dollar-sign'
+              | 'check'
+              | 'bar-chart'
+              | 'briefcase'
+              | 'users'
+              | 'id-card'
+              | 'heart'
+              | 'lock'
+              | 'laptop'
+              | 'accessibility'
+              | 'triangle-alert'
+              | 'diamond'
+              | 'tooth'
+              | 'bell'
+              | 'circle-check'
             )
           | null;
         background?: ('navy' | 'blue' | 'lilac' | 'white') | null;
@@ -1290,11 +1411,676 @@ export interface TestimonialsBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "QuickLinksBlock".
+ */
+export interface QuickLinksBlock {
+  eyebrow?: string | null;
+  heading: string;
+  items?:
+    | {
+        label: string;
+        icon?:
+          | (
+              | 'credit-card'
+              | 'qr-code'
+              | 'wallet'
+              | 'piggy-bank'
+              | 'banknote'
+              | 'receipt'
+              | 'smartphone'
+              | 'shield-check'
+              | 'car'
+              | 'percent'
+              | 'gift'
+              | 'arrow-left-right'
+              | 'clock'
+              | 'landmark'
+              | 'wrench'
+              | 'dollar-sign'
+              | 'check'
+              | 'bar-chart'
+              | 'briefcase'
+              | 'users'
+              | 'id-card'
+              | 'heart'
+              | 'lock'
+              | 'laptop'
+              | 'accessibility'
+              | 'triangle-alert'
+              | 'diamond'
+              | 'tooth'
+              | 'bell'
+              | 'circle-check'
+            )
+          | null;
+        link?: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: number | Post;
+              } | null);
+          url?: string | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  enableSearch?: boolean | null;
+  searchPlaceholder?: string | null;
+  searchLink?: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: number | Post;
+        } | null);
+    url?: string | null;
+  };
+  /**
+   * Identifier for in-page links. E.g. "solutions": a link to #solutions scrolls to this section. Lowercase letters, numbers and hyphens only.
+   */
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'quickLinks';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ShowcaseBlock".
+ */
+export interface ShowcaseBlock {
+  /**
+   * Enter adds a line break; **text** is shown in bold.
+   */
+  heading?: string | null;
+  enableSectionLink?: boolean | null;
+  sectionLink?: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: number | Post;
+        } | null);
+    url?: string | null;
+    label: string;
+  };
+  items?:
+    | {
+        eyebrow?: string | null;
+        icon?:
+          | (
+              | 'credit-card'
+              | 'qr-code'
+              | 'wallet'
+              | 'piggy-bank'
+              | 'banknote'
+              | 'receipt'
+              | 'smartphone'
+              | 'shield-check'
+              | 'car'
+              | 'percent'
+              | 'gift'
+              | 'arrow-left-right'
+              | 'clock'
+              | 'landmark'
+              | 'wrench'
+              | 'dollar-sign'
+              | 'check'
+              | 'bar-chart'
+              | 'briefcase'
+              | 'users'
+              | 'id-card'
+              | 'heart'
+              | 'lock'
+              | 'laptop'
+              | 'accessibility'
+              | 'triangle-alert'
+              | 'diamond'
+              | 'tooth'
+              | 'bell'
+              | 'circle-check'
+            )
+          | null;
+        title: string;
+        text?: string | null;
+        image?: (number | null) | Media;
+        background?: ('lilac' | 'mist' | 'navy' | 'white') | null;
+        enableLink?: boolean | null;
+        link?: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: number | Post;
+              } | null);
+          url?: string | null;
+          label: string;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Identifier for in-page links. E.g. "solutions": a link to #solutions scrolls to this section. Lowercase letters, numbers and hyphens only.
+   */
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'showcase';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TabsBlock".
+ */
+export interface TabsBlock {
+  ariaLabel?: string | null;
+  tabs?:
+    | {
+        label: string;
+        /**
+         * **text** is shown in bold.
+         */
+        heading: string;
+        text?: string | null;
+        image: number | Media;
+        /**
+         * Optional; used under 1024px.
+         */
+        imageMobile?: (number | null) | Media;
+        /**
+         * Optional, 16:9. Plays muted in a loop from 1024px, only while the tab is open; the image above shows while it loads and under 1024px.
+         */
+        video?: (number | null) | Media;
+        /**
+         * Optional, vertical 9:16. Plays muted in a loop under 1024px, only while the tab is open; without it, phones show the image only.
+         */
+        videoMobile?: (number | null) | Media;
+        enableLink?: boolean | null;
+        link?: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: number | Post;
+              } | null);
+          url?: string | null;
+          label: string;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Identifier for in-page links. E.g. "solutions": a link to #solutions scrolls to this section. Lowercase letters, numbers and hyphens only.
+   */
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'tabs';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CarouselBlock".
+ */
+export interface CarouselBlock {
+  /**
+   * **text** is shown in bold.
+   */
+  heading?: string | null;
+  ariaLabel?: string | null;
+  prevLabel?: string | null;
+  nextLabel?: string | null;
+  items?:
+    | {
+        title: string;
+        /**
+         * Optional. On desktop it opens under the title on hover; on phones it is always visible.
+         */
+        description?: string | null;
+        image?: (number | null) | Media;
+        icon?:
+          | (
+              | 'credit-card'
+              | 'qr-code'
+              | 'wallet'
+              | 'piggy-bank'
+              | 'banknote'
+              | 'receipt'
+              | 'smartphone'
+              | 'shield-check'
+              | 'car'
+              | 'percent'
+              | 'gift'
+              | 'arrow-left-right'
+              | 'clock'
+              | 'landmark'
+              | 'wrench'
+              | 'dollar-sign'
+              | 'check'
+              | 'bar-chart'
+              | 'briefcase'
+              | 'users'
+              | 'id-card'
+              | 'heart'
+              | 'lock'
+              | 'laptop'
+              | 'accessibility'
+              | 'triangle-alert'
+              | 'diamond'
+              | 'tooth'
+              | 'bell'
+              | 'circle-check'
+            )
+          | null;
+        tone?: ('onDark' | 'onLight') | null;
+        buttonLabel?: string | null;
+        link?: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: number | Post;
+              } | null);
+          url?: string | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Identifier for in-page links. E.g. "solutions": a link to #solutions scrolls to this section. Lowercase letters, numbers and hyphens only.
+   */
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'carousel';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "AppPromoBlock".
+ */
+export interface AppPromoBlock {
+  image: number | Media;
+  /**
+   * Up to 3, placed in order: top, left and bottom. Leave empty if they are already in the image.
+   */
+  chips?:
+    | {
+        label: string;
+        icon?:
+          | (
+              | 'credit-card'
+              | 'qr-code'
+              | 'wallet'
+              | 'piggy-bank'
+              | 'banknote'
+              | 'receipt'
+              | 'smartphone'
+              | 'shield-check'
+              | 'car'
+              | 'percent'
+              | 'gift'
+              | 'arrow-left-right'
+              | 'clock'
+              | 'landmark'
+              | 'wrench'
+              | 'dollar-sign'
+              | 'check'
+              | 'bar-chart'
+              | 'briefcase'
+              | 'users'
+              | 'id-card'
+              | 'heart'
+              | 'lock'
+              | 'laptop'
+              | 'accessibility'
+              | 'triangle-alert'
+              | 'diamond'
+              | 'tooth'
+              | 'bell'
+              | 'circle-check'
+            )
+          | null;
+        tone?: ('light' | 'blue' | 'white') | null;
+        id?: string | null;
+      }[]
+    | null;
+  avatars?: (number | null) | Media;
+  /**
+   * Enter adds a line break; **text** is bold.
+   */
+  heading: string;
+  features?:
+    | {
+        icon?:
+          | (
+              | 'credit-card'
+              | 'qr-code'
+              | 'wallet'
+              | 'piggy-bank'
+              | 'banknote'
+              | 'receipt'
+              | 'smartphone'
+              | 'shield-check'
+              | 'car'
+              | 'percent'
+              | 'gift'
+              | 'arrow-left-right'
+              | 'clock'
+              | 'landmark'
+              | 'wrench'
+              | 'dollar-sign'
+              | 'check'
+              | 'bar-chart'
+              | 'briefcase'
+              | 'users'
+              | 'id-card'
+              | 'heart'
+              | 'lock'
+              | 'laptop'
+              | 'accessibility'
+              | 'triangle-alert'
+              | 'diamond'
+              | 'tooth'
+              | 'bell'
+              | 'circle-check'
+            )
+          | null;
+        title: string;
+        text?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  enableLink?: boolean | null;
+  link?: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: number | Post;
+        } | null);
+    url?: string | null;
+    label: string;
+  };
+  /**
+   * Identifier for in-page links. E.g. "solutions": a link to #solutions scrolls to this section. Lowercase letters, numbers and hyphens only.
+   */
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'appPromo';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SpotlightBlock".
+ */
+export interface SpotlightBlock {
+  image?: (number | null) | Media;
+  /**
+   * Enter adds a line break; **text** is bold.
+   */
+  heading: string;
+  /**
+   * Keeps the Bradesco circle red under the blue glow. Uncheck when using another art.
+   */
+  keepCircle?: boolean | null;
+  text?: string | null;
+  enableLink?: boolean | null;
+  buttonIcon?:
+    | (
+        | 'credit-card'
+        | 'qr-code'
+        | 'wallet'
+        | 'piggy-bank'
+        | 'banknote'
+        | 'receipt'
+        | 'smartphone'
+        | 'shield-check'
+        | 'car'
+        | 'percent'
+        | 'gift'
+        | 'arrow-left-right'
+        | 'clock'
+        | 'landmark'
+        | 'wrench'
+        | 'dollar-sign'
+        | 'check'
+        | 'bar-chart'
+        | 'briefcase'
+        | 'users'
+        | 'id-card'
+        | 'heart'
+        | 'lock'
+        | 'laptop'
+        | 'accessibility'
+        | 'triangle-alert'
+        | 'diamond'
+        | 'tooth'
+        | 'bell'
+        | 'circle-check'
+      )
+    | null;
+  link?: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: number | Post;
+        } | null);
+    url?: string | null;
+    label: string;
+  };
+  /**
+   * Identifier for in-page links. E.g. "solutions": a link to #solutions scrolls to this section. Lowercase letters, numbers and hyphens only.
+   */
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'spotlight';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "VideoStepsBlock".
+ */
+export interface VideoStepsBlock {
+  eyebrow?: string | null;
+  /**
+   * Enter adds a line break (on desktop); **text** is shown in bold.
+   */
+  heading: string;
+  /**
+   * Last frame of the video (16:9): shown on phones, with "reduce motion" and if the video fails.
+   */
+  image: number | Media;
+  /**
+   * Optional, 16:9. Plays once, muted, when the section comes into view (from 1024px) and holds the last frame.
+   */
+  video?: (number | null) | Media;
+  steps?:
+    | {
+        icon?:
+          | (
+              | 'credit-card'
+              | 'qr-code'
+              | 'wallet'
+              | 'piggy-bank'
+              | 'banknote'
+              | 'receipt'
+              | 'smartphone'
+              | 'shield-check'
+              | 'car'
+              | 'percent'
+              | 'gift'
+              | 'arrow-left-right'
+              | 'clock'
+              | 'landmark'
+              | 'wrench'
+              | 'dollar-sign'
+              | 'check'
+              | 'bar-chart'
+              | 'briefcase'
+              | 'users'
+              | 'id-card'
+              | 'heart'
+              | 'lock'
+              | 'laptop'
+              | 'accessibility'
+              | 'triangle-alert'
+              | 'diamond'
+              | 'tooth'
+              | 'bell'
+              | 'circle-check'
+            )
+          | null;
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  enableLink?: boolean | null;
+  /**
+   * A WhatsApp link (wa.me or whatsapp.com) gets the WhatsApp icon.
+   */
+  link?: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: number | Post;
+        } | null);
+    url?: string | null;
+    label: string;
+  };
+  /**
+   * Identifier for in-page links. E.g. "solutions": a link to #solutions scrolls to this section. Lowercase letters, numbers and hyphens only.
+   */
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'videoSteps';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FaqTabsBlock".
+ */
+export interface FaqTabsBlock {
+  heading?: string | null;
+  groups?:
+    | {
+        label: string;
+        faqs: (number | Faq)[];
+        id?: string | null;
+      }[]
+    | null;
+  enableMoreLink?: boolean | null;
+  moreLink?: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: number | Post;
+        } | null);
+    url?: string | null;
+    label: string;
+  };
+  /**
+   * Identifier for in-page links. E.g. "solutions": a link to #solutions scrolls to this section. Lowercase letters, numbers and hyphens only.
+   */
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'faqTabs';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FinalCtaBlock".
+ */
+export interface FinalCtaBlock {
+  /**
+   * Enter adds a line break; **text** is bold.
+   */
+  heading: string;
+  text?: string | null;
+  /**
+   * Optional white image with transparent background (PNG or WebP). Defaults to the Digio logo.
+   */
+  watermark?: (number | null) | Media;
+  link: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: number | Post;
+        } | null);
+    url?: string | null;
+    label: string;
+  };
+  /**
+   * Identifier for in-page links. E.g. "solutions": a link to #solutions scrolls to this section. Lowercase letters, numbers and hyphens only.
+   */
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'finalCta';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "ArchiveBlock".
  */
 export interface ArchiveBlock {
   theme?: ('light' | 'lilac' | 'navy' | 'blue') | null;
-  variant?: ('grid' | 'carousel') | null;
+  variant?: ('grid' | 'carousel' | 'editorial') | null;
   eyebrow?: string | null;
   /**
    * Opcional. Ex.: https://medium.com/feed/@ubercontabrasil. Com o feed preenchido, os cards mostram os posts mais recentes do Medium (e abrem lá) em vez dos posts do CMS.
@@ -1326,7 +2112,7 @@ export interface ArchiveBlock {
       }[]
     | null;
   /**
-   * Aparece em cada cartão de post. Vazio: "Leia no Blog".
+   * Aparece em cada cartão de post. Vazio: "Leia no Blog" (no estilo Editorial, "Saiba mais").
    */
   readMoreLabel?: string | null;
   enableMoreLink?: boolean | null;
@@ -1414,9 +2200,69 @@ export interface Header {
     label: string;
   };
   /**
-   * Opcional. Sem logo, o layout usa a marca padrão da propriedade.
+   * Opcional, PNG ou WebP transparente. Sem ela, vale a marca padrão. No Uber Conta o cabeçalho é escuro: use a versão branca.
    */
   logo?: (number | null) | Media;
+  /**
+   * Opcional, normalmente a versão branca. Sem ela, vale a marca padrão.
+   */
+  logoDark?: (number | null) | Media;
+  categoriesLabel?: string | null;
+  promo?: {
+    enable?: boolean | null;
+    image?: (number | null) | Media;
+    icon?:
+      | (
+          | 'credit-card'
+          | 'qr-code'
+          | 'wallet'
+          | 'piggy-bank'
+          | 'banknote'
+          | 'receipt'
+          | 'smartphone'
+          | 'shield-check'
+          | 'car'
+          | 'percent'
+          | 'gift'
+          | 'arrow-left-right'
+          | 'clock'
+          | 'landmark'
+          | 'wrench'
+          | 'dollar-sign'
+          | 'check'
+          | 'bar-chart'
+          | 'briefcase'
+          | 'users'
+          | 'id-card'
+          | 'heart'
+          | 'lock'
+          | 'laptop'
+          | 'accessibility'
+          | 'triangle-alert'
+          | 'diamond'
+          | 'tooth'
+          | 'bell'
+          | 'circle-check'
+        )
+      | null;
+    title?: string | null;
+    description?: string | null;
+    link?: {
+      type?: ('reference' | 'custom') | null;
+      newTab?: boolean | null;
+      reference?:
+        | ({
+            relationTo: 'pages';
+            value: number | Page;
+          } | null)
+        | ({
+            relationTo: 'posts';
+            value: number | Post;
+          } | null);
+      url?: string | null;
+      label: string;
+    };
+  };
   navItems?:
     | {
         kind?: ('link' | 'mega') | null;
@@ -1439,6 +2285,86 @@ export interface Header {
           label: string;
           title?: string | null;
           description?: string | null;
+          /**
+           * Painel do Digio: lista de categorias à esquerda e, ao lado, os itens da categoria escolhida. Use "Colunas" só no layout Uber Conta.
+           */
+          categories?:
+            | {
+                label: string;
+                items?:
+                  | {
+                      icon?:
+                        | (
+                            | 'credit-card'
+                            | 'qr-code'
+                            | 'wallet'
+                            | 'piggy-bank'
+                            | 'banknote'
+                            | 'receipt'
+                            | 'smartphone'
+                            | 'shield-check'
+                            | 'car'
+                            | 'percent'
+                            | 'gift'
+                            | 'arrow-left-right'
+                            | 'clock'
+                            | 'landmark'
+                            | 'wrench'
+                            | 'dollar-sign'
+                            | 'check'
+                            | 'bar-chart'
+                            | 'briefcase'
+                            | 'users'
+                            | 'id-card'
+                            | 'heart'
+                            | 'lock'
+                            | 'laptop'
+                            | 'accessibility'
+                            | 'triangle-alert'
+                            | 'diamond'
+                            | 'tooth'
+                            | 'bell'
+                            | 'circle-check'
+                          )
+                        | null;
+                      description?: string | null;
+                      link: {
+                        type?: ('reference' | 'custom') | null;
+                        newTab?: boolean | null;
+                        reference?:
+                          | ({
+                              relationTo: 'pages';
+                              value: number | Page;
+                            } | null)
+                          | ({
+                              relationTo: 'posts';
+                              value: number | Post;
+                            } | null);
+                        url?: string | null;
+                        label: string;
+                      };
+                      id?: string | null;
+                    }[]
+                  | null;
+                id?: string | null;
+              }[]
+            | null;
+          enableFooterLink?: boolean | null;
+          footerLink?: {
+            type?: ('reference' | 'custom') | null;
+            newTab?: boolean | null;
+            reference?:
+              | ({
+                  relationTo: 'pages';
+                  value: number | Page;
+                } | null)
+              | ({
+                  relationTo: 'posts';
+                  value: number | Post;
+                } | null);
+            url?: string | null;
+            label: string;
+          };
           groups?:
             | {
                 label?: string | null;
@@ -1471,6 +2397,7 @@ export interface Header {
     | null;
   updatedAt: string;
   createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1480,6 +2407,9 @@ export interface Footer {
   id: number;
   tenant?: (number | null) | Tenant;
   tenantName?: string | null;
+  /**
+   * Digio: opcional, versão para fundo escuro (PNG ou WebP); sem ela, vale a marca padrão.
+   */
   logo?: (number | null) | Media;
   /**
    * Opcional. Sem ela, vale a logo principal em todas as telas.
@@ -1489,6 +2419,10 @@ export interface Footer {
   columns?:
     | {
         title: string;
+        /**
+         * No computador, fica abaixo da coluna anterior em vez de abrir uma nova.
+         */
+        stack?: boolean | null;
         links?:
           | {
               link: {
@@ -1517,6 +2451,39 @@ export interface Footer {
       }[]
     | null;
   legalText?: string | null;
+  socialsTitle?: string | null;
+  socials?:
+    | {
+        network: 'instagram' | 'tiktok' | 'x' | 'facebook' | 'linkedin' | 'youtube' | 'spotify';
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  serviceGroups?:
+    | {
+        title: string;
+        items: {
+          name?: string | null;
+          hours?: string | null;
+          lines?:
+            | {
+                label?: string | null;
+                phone: string;
+                id?: string | null;
+              }[]
+            | null;
+          linkLabel?: string | null;
+          linkUrl?: string | null;
+          id?: string | null;
+        }[];
+        id?: string | null;
+      }[]
+    | null;
+  address?: string | null;
+  /**
+   * **texto** fica em negrito.
+   */
+  credit?: string | null;
   navItems?:
     | {
         link: {
@@ -1539,53 +2506,7 @@ export interface Footer {
     | null;
   updatedAt: string;
   createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users".
- */
-export interface User {
-  id: number;
-  name?: string | null;
-  authProvider?: ('local' | 'sso') | null;
-  ssoSubject?: string | null;
-  ssoSessionVersion?: number | null;
-  ssoRefreshToken?: string | null;
-  ssoSyncedAt?: string | null;
-  /**
-   * Deixe vazio para usuários comuns: o acesso deles vem dos papéis em cada propriedade.
-   */
-  roles?: ('super-admin' | 'preview')[] | null;
-  tenants?:
-    | {
-        tenant: number | Tenant;
-        roles: ('admin' | 'editor' | 'seo')[];
-        id?: string | null;
-      }[]
-    | null;
-  updatedAt: string;
-  createdAt: string;
-  enableAPIKey?: boolean | null;
-  apiKey?: string | null;
-  apiKeyIndex?: string | null;
-  hasAPIKey?: boolean | null;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  resetPasswordRequestedAt?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  sessions?:
-    | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
-      }[]
-    | null;
-  password?: string | null;
-  collection: 'users';
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * Automatic copy of the posts used by the blog search, kept up to date whenever a post is saved, published or deleted. Do not edit it here: edit the post.
@@ -1867,6 +2788,29 @@ export interface PagesSelect<T extends boolean = true> {
         videoMobile?: T;
         poster?: T;
         posterMobile?: T;
+        eyebrow?: T;
+        simulator?:
+          | T
+          | {
+              enabled?: T;
+              title?: T;
+              question?: T;
+              example?: T;
+              resultLabel?: T;
+              resultValue?: T;
+              marginPercent?: T;
+              monthlyRatePercent?: T;
+              termMonths?: T;
+              button?:
+                | T
+                | {
+                    type?: T;
+                    newTab?: T;
+                    reference?: T;
+                    url?: T;
+                    label?: T;
+                  };
+            };
         disclaimer?: T;
         disclaimerLink?:
           | T
@@ -1894,6 +2838,15 @@ export interface PagesSelect<T extends boolean = true> {
         contacts?: T | ContactsBlockSelect<T>;
         documents?: T | DocumentsBlockSelect<T>;
         testimonials?: T | TestimonialsBlockSelect<T>;
+        quickLinks?: T | QuickLinksBlockSelect<T>;
+        showcase?: T | ShowcaseBlockSelect<T>;
+        tabs?: T | TabsBlockSelect<T>;
+        carousel?: T | CarouselBlockSelect<T>;
+        appPromo?: T | AppPromoBlockSelect<T>;
+        spotlight?: T | SpotlightBlockSelect<T>;
+        videoSteps?: T | VideoStepsBlockSelect<T>;
+        faqTabs?: T | FaqTabsBlockSelect<T>;
+        finalCta?: T | FinalCtaBlockSelect<T>;
         archive?: T | ArchiveBlockSelect<T>;
       };
   meta?:
@@ -2285,6 +3238,287 @@ export interface TestimonialsBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "QuickLinksBlock_select".
+ */
+export interface QuickLinksBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  items?:
+    | T
+    | {
+        label?: T;
+        icon?: T;
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+            };
+        id?: T;
+      };
+  enableSearch?: T;
+  searchPlaceholder?: T;
+  searchLink?:
+    | T
+    | {
+        type?: T;
+        newTab?: T;
+        reference?: T;
+        url?: T;
+      };
+  anchor?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ShowcaseBlock_select".
+ */
+export interface ShowcaseBlockSelect<T extends boolean = true> {
+  heading?: T;
+  enableSectionLink?: T;
+  sectionLink?:
+    | T
+    | {
+        type?: T;
+        newTab?: T;
+        reference?: T;
+        url?: T;
+        label?: T;
+      };
+  items?:
+    | T
+    | {
+        eyebrow?: T;
+        icon?: T;
+        title?: T;
+        text?: T;
+        image?: T;
+        background?: T;
+        enableLink?: T;
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+            };
+        id?: T;
+      };
+  anchor?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TabsBlock_select".
+ */
+export interface TabsBlockSelect<T extends boolean = true> {
+  ariaLabel?: T;
+  tabs?:
+    | T
+    | {
+        label?: T;
+        heading?: T;
+        text?: T;
+        image?: T;
+        imageMobile?: T;
+        video?: T;
+        videoMobile?: T;
+        enableLink?: T;
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+            };
+        id?: T;
+      };
+  anchor?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CarouselBlock_select".
+ */
+export interface CarouselBlockSelect<T extends boolean = true> {
+  heading?: T;
+  ariaLabel?: T;
+  prevLabel?: T;
+  nextLabel?: T;
+  items?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+        icon?: T;
+        tone?: T;
+        buttonLabel?: T;
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+            };
+        id?: T;
+      };
+  anchor?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "AppPromoBlock_select".
+ */
+export interface AppPromoBlockSelect<T extends boolean = true> {
+  image?: T;
+  chips?:
+    | T
+    | {
+        label?: T;
+        icon?: T;
+        tone?: T;
+        id?: T;
+      };
+  avatars?: T;
+  heading?: T;
+  features?:
+    | T
+    | {
+        icon?: T;
+        title?: T;
+        text?: T;
+        id?: T;
+      };
+  enableLink?: T;
+  link?:
+    | T
+    | {
+        type?: T;
+        newTab?: T;
+        reference?: T;
+        url?: T;
+        label?: T;
+      };
+  anchor?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SpotlightBlock_select".
+ */
+export interface SpotlightBlockSelect<T extends boolean = true> {
+  image?: T;
+  heading?: T;
+  keepCircle?: T;
+  text?: T;
+  enableLink?: T;
+  buttonIcon?: T;
+  link?:
+    | T
+    | {
+        type?: T;
+        newTab?: T;
+        reference?: T;
+        url?: T;
+        label?: T;
+      };
+  anchor?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "VideoStepsBlock_select".
+ */
+export interface VideoStepsBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  image?: T;
+  video?: T;
+  steps?:
+    | T
+    | {
+        icon?: T;
+        text?: T;
+        id?: T;
+      };
+  enableLink?: T;
+  link?:
+    | T
+    | {
+        type?: T;
+        newTab?: T;
+        reference?: T;
+        url?: T;
+        label?: T;
+      };
+  anchor?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FaqTabsBlock_select".
+ */
+export interface FaqTabsBlockSelect<T extends boolean = true> {
+  heading?: T;
+  groups?:
+    | T
+    | {
+        label?: T;
+        faqs?: T;
+        id?: T;
+      };
+  enableMoreLink?: T;
+  moreLink?:
+    | T
+    | {
+        type?: T;
+        newTab?: T;
+        reference?: T;
+        url?: T;
+        label?: T;
+      };
+  anchor?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FinalCtaBlock_select".
+ */
+export interface FinalCtaBlockSelect<T extends boolean = true> {
+  heading?: T;
+  text?: T;
+  watermark?: T;
+  link?:
+    | T
+    | {
+        type?: T;
+        newTab?: T;
+        reference?: T;
+        url?: T;
+        label?: T;
+      };
+  anchor?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "ArchiveBlock_select".
  */
 export interface ArchiveBlockSelect<T extends boolean = true> {
@@ -2555,6 +3789,26 @@ export interface HeaderSelect<T extends boolean = true> {
         label?: T;
       };
   logo?: T;
+  logoDark?: T;
+  categoriesLabel?: T;
+  promo?:
+    | T
+    | {
+        enable?: T;
+        image?: T;
+        icon?: T;
+        title?: T;
+        description?: T;
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+            };
+      };
   navItems?:
     | T
     | {
@@ -2574,6 +3828,38 @@ export interface HeaderSelect<T extends boolean = true> {
               label?: T;
               title?: T;
               description?: T;
+              categories?:
+                | T
+                | {
+                    label?: T;
+                    items?:
+                      | T
+                      | {
+                          icon?: T;
+                          description?: T;
+                          link?:
+                            | T
+                            | {
+                                type?: T;
+                                newTab?: T;
+                                reference?: T;
+                                url?: T;
+                                label?: T;
+                              };
+                          id?: T;
+                        };
+                    id?: T;
+                  };
+              enableFooterLink?: T;
+              footerLink?:
+                | T
+                | {
+                    type?: T;
+                    newTab?: T;
+                    reference?: T;
+                    url?: T;
+                    label?: T;
+                  };
               groups?:
                 | T
                 | {
@@ -2599,6 +3885,7 @@ export interface HeaderSelect<T extends boolean = true> {
       };
   updatedAt?: T;
   createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2614,6 +3901,7 @@ export interface FooterSelect<T extends boolean = true> {
     | T
     | {
         title?: T;
+        stack?: T;
         links?:
           | T
           | {
@@ -2632,6 +3920,38 @@ export interface FooterSelect<T extends boolean = true> {
         id?: T;
       };
   legalText?: T;
+  socialsTitle?: T;
+  socials?:
+    | T
+    | {
+        network?: T;
+        url?: T;
+        id?: T;
+      };
+  serviceGroups?:
+    | T
+    | {
+        title?: T;
+        items?:
+          | T
+          | {
+              name?: T;
+              hours?: T;
+              lines?:
+                | T
+                | {
+                    label?: T;
+                    phone?: T;
+                    id?: T;
+                  };
+              linkLabel?: T;
+              linkUrl?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  address?: T;
+  credit?: T;
   navItems?:
     | T
     | {
@@ -2648,6 +3968,7 @@ export interface FooterSelect<T extends boolean = true> {
       };
   updatedAt?: T;
   createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2686,6 +4007,10 @@ export interface TenantsSelect<T extends boolean = true> {
         gtmId?: T;
         ga4Id?: T;
         consentBanner?: T;
+        consentMessage?: T;
+        consentAcceptLabel?: T;
+        consentRefuseLabel?: T;
+        privacyLabel?: T;
         privacyUrl?: T;
       };
   company?:
@@ -2883,6 +4208,14 @@ export interface TaskSchedulePublish {
       | ({
           relationTo: 'help-topics';
           value: number | HelpTopic;
+        } | null)
+      | ({
+          relationTo: 'header';
+          value: number | Header;
+        } | null)
+      | ({
+          relationTo: 'footer';
+          value: number | Footer;
         } | null);
     global?: string | null;
     user?: {

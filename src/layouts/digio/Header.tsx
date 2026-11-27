@@ -1,9 +1,17 @@
-import { HeaderClient } from './Header.client'
-import { findOne } from '@/lib/cms'
+import { draftMode } from 'next/headers'
 import React from 'react'
 
-export async function Header({ tenant }: { tenant: string }) {
-  const headerData = (await findOne('header', { tenant, depth: 1 })) ?? {}
+import { findOne } from '@/lib/cms'
+import { getCMSPublicURL } from '@/utilities/getURL'
 
-  return <HeaderClient data={headerData} />
+import { HeaderClient } from './Header.client'
+import { HeaderPreview } from './Preview'
+
+export async function Header({ tenant }: { tenant: string }) {
+  const { isEnabled: draft } = await draftMode()
+  const data = await findOne('header', { tenant, depth: 1, draft })
+
+  if (draft && data) return <HeaderPreview cmsURL={getCMSPublicURL()} initialData={data} />
+
+  return <HeaderClient data={data ?? {}} />
 }

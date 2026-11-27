@@ -23,13 +23,16 @@ export const Archive: Block = {
       options: [
         { label: 'Grade de cards', value: 'grid' },
         { label: 'Carrossel (título à esquerda)', value: 'carousel' },
+        { label: 'Editorial (título no topo, 3 cards com descrição)', value: 'editorial' },
       ],
     },
     {
       name: 'eyebrow',
       label: 'Texto acima do título',
       type: 'text',
-      admin: { condition: (_, siblingData) => siblingData.variant === 'carousel' },
+      admin: {
+        condition: (_, siblingData) => ['carousel', 'editorial'].includes(siblingData.variant),
+      },
     },
     {
       name: 'feedUrl',
@@ -136,7 +139,8 @@ export const Archive: Block = {
       label: 'Texto do link dos cartões',
       admin: {
         placeholder: 'Leia no Blog',
-        description: 'Aparece em cada cartão de post. Vazio: "Leia no Blog".',
+        description:
+          'Aparece em cada cartão de post. Vazio: "Leia no Blog" (no estilo Editorial, "Saiba mais").',
       },
     },
     { name: 'enableMoreLink', type: 'checkbox', label: 'Botão "Ir para o blog"' },

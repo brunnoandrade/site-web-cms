@@ -18,6 +18,8 @@ Desktop da home: 76 (CLS 0,78) antes, 100 depois. O site atual tem TBT acima de 
 - **Página que lê `searchParams` precisa de `export const dynamic = 'force-dynamic'`** (blog, busca e categorias da central de ajuda, busca). Os dados continuam cacheados pelas tags do `lib/cms.ts`.
 - **Imagens de CMS passam pelo otimizador do Next**: `Picture` usa `getImageProps` (WebP em vários tamanhos, qualidade 75, `next.config.ts` → `images.qualities: [75, 100]`). SVG, GIF e imagem sem largura/altura no registro saem como enviados. A imagem da primeira tela usa `priority` (eager + `fetchPriority="high"`).
 - **Hero com vídeo precisa de poster** (campos `poster` e `posterMobile` do hero `fullscreen`): o primeiro quadro do vídeo, exportado como imagem. Ele pinta na hora (é o LCP) e a proporção dele reserva o espaço do vídeo (CLS 0). O vídeo só define o `src` depois da hidratação e o registro de mídia de vídeo não tem largura/altura, então sem poster o hero repete o LCP de 15 s e o CLS de 0,6 do site atual. Tem que ser o primeiro quadro de verdade, senão pisca.
+- **Não converter imagens do CMS ou do seed para WebP à mão**: o otimizador já entrega AVIF/WebP, e converter a origem só soma uma segunda compressão com perda. Só vale para o que **não passa pelo otimizador**: raster em `public/` e fundos por CSS (`url(...)`), que devem ser enviados já em WebP. Favicon, `apple-touch-icon`, ícones do manifest e imagem de compartilhamento ficam em PNG/JPG (compatibilidade). Onde só cabe uma URL (fundo por CSS, `poster` de vídeo) com imagem do CMS, use `optimizedUrl` (`components/Picture`).
+- **Todo `Media` de bloco deve informar `size`** com a largura exibida; em `object-cover` a imagem pode ser desenhada mais larga que a caixa (`coverWidth`). Sem `size`, vale `defaultSizes` (`utilities/imageSizes.ts`).
 - `<source>` do `Picture` leva `width` e `height` da variante mobile; sem isso o navegador reserva a proporção da imagem de desktop e a página salta.
 
 ## Cache e formatos (`next.config.ts`)
@@ -29,7 +31,7 @@ Desktop da home: 76 (CLS 0,78) antes, 100 depois. O site atual tem TBT acima de 
 
 ## Pendências
 
-- Mídia: o seed usa vídeos de 1,8 MB (hero e soluções); em produção, comprimir e usar `faststart`.
+- Mídia: todo vídeo entra comprimido no CMS (o site não recomprime). Os do seed do Uber Conta caíram de 72 MB para 5,3 MB sem diferença visível, com `ffmpeg -i original.mp4 -c:v libx264 -preset veryslow -crf 21 -profile:v high -pix_fmt yuv420p -movflags +faststart -an saida.mp4` (hero mobile reduzido para 720×1280 com `-vf scale=720:1280:flags=lanczos`). Depois de comprimir, conferir se o primeiro quadro ainda bate com o poster.
 - Ainda falham em todas as páginas: cache longo dos assets (CDN), JS não usado, CSS bloqueante e contraste em alguns trechos.
 - GTM/GA4 vêm da aba "Rastreio" de Propriedades (`src/components/Tracking`): carregados quando o navegador fica ocioso (`requestIdleCallback`, no máximo 4 s), nunca no preview. Sem ID, nada é carregado.
 - Colocar Lighthouse CI com limites (LCP < 2,5 s, CLS < 0,1, TBT < 200 ms).

@@ -42,7 +42,7 @@ export const AdminBar: React.FC<{
   return (
     <div
       // Hidden on small screens (max-width: 767px).
-      className={cn(baseClass, 'py-2 bg-black text-white max-md:hidden', {
+      className={cn(baseClass, 'sticky bottom-0 z-[70] py-2 bg-black text-white max-md:hidden', {
         block: show,
         hidden: !show,
       })}

@@ -1,18 +1,104 @@
 import type React from 'react'
 
+import { digioTokens } from './digioTokens'
+
 /**
  * Visual identity per property. Every preset overrides the color tokens of `globals.css`
  * (`@theme`), so the blocks keep their class names (`bg-navy-900`, `text-turquoise-400`, ...) and
  * only the palette changes. Token names are historical: `navy` is the dark section color,
  * `turquoise` the accent on dark backgrounds, `lilac` the light section color.
  *
+ * Themes must not affect each other: shared files keep their own value as the fallback of a
+ * variable, or use the `digio:` variant (docs/design-system.md, "Isolamento entre temas").
+ *
  * Adding a theme: add the preset here and its option in src/collections/Tenants.
  */
 export type ThemePreset = 'digio' | 'uber-conta'
 
 const themes: Record<ThemePreset, Record<string, string>> = {
-  // Same values as globals.css: nothing to override.
-  digio: {},
+  // Digio: every color comes from the design system tokens (lib/digioTokens.ts).
+  digio: {
+    ...digioTokens,
+    '--color-navy-950': 'var(--ds-color1-900)',
+    '--color-navy-900': 'var(--ds-color1-800)',
+    '--color-navy-800': 'var(--ds-color1-800)',
+    '--color-navy-700': 'var(--ds-color1-700)',
+    '--color-turquoise-400': 'var(--ds-color5-500)',
+    '--color-turquoise-300': 'var(--ds-color5-300)',
+    '--color-brand-blue': 'var(--ds-color1-500)',
+    '--color-brand-blue-dark': 'var(--ds-color1-600)',
+    '--color-coral-400': 'var(--ds-color2-400)',
+    '--color-lilac-100': 'var(--ds-gray-100)',
+    '--color-lilac-50': 'var(--ds-gray-50)',
+    '--color-mist': 'var(--ds-color1-200)',
+    '--color-ink-700': 'var(--ds-gray-700)',
+    '--color-ink-600': 'var(--ds-gray-500)',
+    // Semantic colors (shadcn/ui names), following the semantic tokens of the design system.
+    '--foreground': 'var(--ds-color1-800)',
+    '--card': 'var(--ds-gray-50)',
+    '--card-foreground': 'var(--ds-color1-800)',
+    '--popover-foreground': 'var(--ds-color1-800)',
+    '--primary': 'var(--ds-color2-500)',
+    '--secondary': 'var(--ds-gray-100)',
+    '--secondary-foreground': 'var(--ds-color1-800)',
+    '--muted': 'var(--ds-gray-100)',
+    '--muted-foreground': 'var(--ds-gray-500)',
+    '--accent': 'var(--ds-color5-500)',
+    '--accent-foreground': 'var(--ds-color1-800)',
+    '--destructive': 'var(--ds-color6-500)',
+    '--border': 'var(--ds-gray-200)',
+    '--input': 'var(--ds-gray-300)',
+    '--ring': 'var(--ds-color1-500)',
+    '--success': 'var(--ds-color4-500)',
+    '--warning': 'var(--ds-color3-500)',
+    '--error': 'var(--ds-color6-500)',
+    // Content width from 1280px: 1128px of content plus the 2rem side padding (design margin 76px).
+    '--container-max': '74.5rem',
+    // Corner radius scale of the design system: 8, 16, 20, 32px and round.
+    '--radius-3xl': '1.25rem',
+    // Vertical space of the sections from 992px: 80px, as in the home design.
+    '--section-py-lg': '5rem',
+    // Buttons: 8px corners, SemiBold.
+    '--button-radius': '0.5rem',
+    '--button-weight': '600',
+    '--button-px-lg': '1.25rem',
+    // Medium and small sizes: 48 and 40px high, 16 and 12px of side padding.
+    '--button-h-md': '3rem',
+    '--button-px-md': '1rem',
+    '--button-h-sm': '2.5rem',
+    '--button-px-sm': '0.75rem',
+    // Primary button (red, hover navy, darker red while pressed).
+    '--button-default-bg': 'var(--ds-color2-500)',
+    '--button-default-hover': 'var(--ds-color1-800)',
+    '--button-default-active': 'var(--ds-color2-600)',
+    '--button-accent-active': 'var(--ds-color2-600)',
+    '--button-accent-bg': 'var(--ds-color2-500)',
+    '--button-accent-fg': '#ffffff',
+    '--button-accent-hover': 'var(--ds-color1-800)',
+    // Tertiary (outline) button: 1px at 36% of the text color, solid on hover.
+    '--button-outline-width': '1px',
+    '--button-outline-border': 'color-mix(in srgb, currentColor 36%, transparent)',
+    // Card that turns blue on hover ("Empréstimos"): background and small label.
+    '--card-hover-bg': 'var(--ds-color1-500)',
+    '--card-hover-eyebrow': 'var(--ds-color5-100)',
+    // Component colors: each has the original value as fallback where it is used.
+    '--nav-hover': 'var(--ds-color5-500)',
+    // Measured on the home design: brighter than the nearest design system blue (color1-600).
+    '--footer-from': '#0051cb',
+    '--menu-panel-bg': 'var(--ds-gray-50)',
+    '--menu-promo-from': 'var(--ds-color1-600)',
+    '--menu-promo-to': 'var(--ds-color1-700)',
+    '--quick-links-hover': 'var(--ds-gray-200)',
+    '--quick-links-glow-to': 'var(--ds-color2-400)',
+    '--faq-tabs-active': 'var(--ds-color1-500)',
+    '--video-steps-bg': '#001435',
+    '--spotlight-bg': '#102258',
+    '--spotlight-glow-core': 'rgba(180, 208, 255, 0.85)',
+    '--spotlight-glow-from': 'rgba(20, 98, 240, 0.95)',
+    '--spotlight-glow-to': 'rgba(14, 72, 200, 0.5)',
+    '--final-cta-bg':
+      'linear-gradient(to bottom, var(--ds-gray-50) 0%, var(--ds-gray-50) 30%, var(--ds-color1-100) 47%, var(--ds-color1-200) 58%, var(--ds-color1-300) 66%, var(--ds-color1-400) 74%, var(--ds-color1-500) 85%, var(--footer-from) 100%)',
+  },
   'uber-conta': {
     '--color-navy-950': '#000000',
     '--color-navy-900': '#000000',

@@ -24,7 +24,14 @@ export const revalidatePost: CollectionAfterChangeHook<Post> = async ({
     if (previous && (previous !== current || doc._status !== 'published')) paths.add(previous)
 
     if (paths.size > 0) {
-      await revalidateWeb({ req, tenant: doc.tenant, paths: [...paths], tags })
+      // Menu and footer may link to a post: refresh them when its address changes.
+      const moved = previous && (previous !== current || doc._status !== 'published')
+      await revalidateWeb({
+        req,
+        tenant: doc.tenant,
+        paths: [...paths],
+        tags: moved ? [...tags, 'header', 'footer'] : tags,
+      })
     }
   }
   return doc
@@ -33,7 +40,12 @@ export const revalidatePost: CollectionAfterChangeHook<Post> = async ({
 export const revalidateDelete: CollectionAfterDeleteHook<Post> = async ({ doc, req }) => {
   if (!req.context.disableRevalidate) {
     const path = doc ? await routablePath(req, 'posts', doc) : null
-    await revalidateWeb({ req, tenant: doc?.tenant, paths: path ? [path] : [], tags })
+    await revalidateWeb({
+      req,
+      tenant: doc?.tenant,
+      paths: path ? [path] : [],
+      tags: [...tags, 'header', 'footer'],
+    })
   }
 
   return doc

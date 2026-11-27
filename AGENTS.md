@@ -87,6 +87,7 @@ O site precisa continuar no ar se o Payload cair. Páginas geradas estaticamente
 ## Convenções
 
 - Código e nomes técnicos em inglês; conteúdo e textos de UI em português.
+- **Temas isolados por propriedade**: mudar o visual de uma propriedade nunca pode alterar outra. Blocos, componentes e `globals.css` são compartilhados: valor atual como padrão de `var()`, variante da propriedade (`digio:`) ou `[data-theme='…']`; nunca trocar o padrão. Regra em `docs/design-system.md` ("Isolamento entre temas").
 - Commits pequenos, no padrão Conventional Commits.
 - Não criar nada transacional (simuladores, proposta, login de cliente, chatbot): isso é F2 em diante.
 - Trabalhar em etapas pequenas e parar para revisão ao fim de cada uma.

@@ -21,6 +21,22 @@ export const ICONS = [
   { value: 'arrow-left-right', label: t('Transferência', 'Transfer') },
   { value: 'clock', label: t('Atendimento 24h', '24h support') },
   { value: 'landmark', label: t('Banco', 'Bank') },
+  { value: 'wrench', label: t('Assistência', 'Assistance') },
+  { value: 'dollar-sign', label: t('Cifrão', 'Dollar sign') },
+  { value: 'check', label: t('Confirmação', 'Check') },
+  { value: 'bar-chart', label: t('Gráfico', 'Chart') },
+  { value: 'briefcase', label: t('Trabalho', 'Work') },
+  { value: 'users', label: t('Pessoas', 'People') },
+  { value: 'id-card', label: t('Documento', 'ID') },
+  { value: 'heart', label: t('Coração', 'Heart') },
+  { value: 'lock', label: t('Cadeado', 'Lock') },
+  { value: 'laptop', label: t('Notebook', 'Laptop') },
+  { value: 'accessibility', label: t('Acessibilidade', 'Accessibility') },
+  { value: 'triangle-alert', label: t('Alerta', 'Alert') },
+  { value: 'diamond', label: 'Pix' },
+  { value: 'tooth', label: t('Dente / odonto', 'Tooth / dental') },
+  { value: 'bell', label: t('Notificação', 'Notification') },
+  { value: 'circle-check', label: t('Aprovado', 'Approved') },
 ] as const
 
 export const iconField = (overrides: Partial<Field> = {}): Field =>

@@ -51,7 +51,7 @@ export default buildConfig({
     },
     meta: {
       titleSuffix: '- Digio',
-      icons: [{ rel: 'icon', type: 'image/svg+xml', url: '/brand/icon.svg' }],
+      icons: [{ rel: 'icon', type: 'image/svg+xml', url: '/brand/icon.svg?v=2' }],
     },
     importMap: {
       baseDir: path.resolve(dirname),

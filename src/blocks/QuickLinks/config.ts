@@ -1,0 +1,54 @@
+import type { Block } from 'payload'
+
+import { iconField } from '../../fields/icon'
+import { link } from '../../fields/link'
+import { t } from '../../utilities/labels'
+
+type Sibling = { enableSearch?: boolean }
+
+/** Shortcut bar over the bottom of the hero ("Do que você precisa?"): pills with icon and link. */
+export const QuickLinks: Block = {
+  slug: 'quickLinks',
+  interfaceName: 'QuickLinksBlock',
+  labels: {
+    singular: t('Barra de atalhos', 'Shortcut bar'),
+    plural: t('Barras de atalhos', 'Shortcut bars'),
+  },
+  fields: [
+    { name: 'eyebrow', label: t('Texto acima do título', 'Text above the title'), type: 'text' },
+    { name: 'heading', label: t('Título', 'Heading'), type: 'text', required: true },
+    {
+      name: 'items',
+      label: t('Atalhos', 'Shortcuts'),
+      type: 'array',
+      minRows: 1,
+      maxRows: 6,
+      fields: [
+        { name: 'label', label: t('Texto', 'Label'), type: 'text', required: true },
+        iconField(),
+        link({ appearances: false, disableLabel: true }),
+      ],
+    },
+    { name: 'enableSearch', label: t('Botão de busca', 'Search button'), type: 'checkbox' },
+    {
+      name: 'searchPlaceholder',
+      label: t('Texto de apoio da caixa de busca', 'Search box placeholder'),
+      type: 'text',
+      admin: {
+        placeholder: 'O que você procura?',
+        condition: (_: unknown, siblingData: Sibling) => Boolean(siblingData?.enableSearch),
+      },
+    },
+    link({
+      appearances: false,
+      disableLabel: true,
+      overrides: {
+        name: 'searchLink',
+        label: t('Destino da busca', 'Search destination'),
+        admin: {
+          condition: (_: unknown, siblingData: Sibling) => Boolean(siblingData?.enableSearch),
+        },
+      },
+    }),
+  ],
+}

@@ -2,13 +2,12 @@
 
 import type { Page, Post } from '@/payload-types'
 
-import { useLivePreview } from '@payloadcms/live-preview-react'
 import React from 'react'
 
 import { ArchiveBlockView } from '@/blocks/ArchiveBlock/View'
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { RenderHero } from '@/heros/RenderHero'
-import { relayRequest } from '@/lib/livePreviewRelay'
+import { useDocumentPreview } from '@/components/LivePreview/useDocumentPreview'
 
 type Props = {
   initialData: Page
@@ -24,7 +23,7 @@ type Props = {
 
 /**
  * Page body for the admin's live preview. It follows the form through postMessage
- * (useLivePreview), so editing a field re-renders in place: no router refresh, no reload.
+ * (useDocumentPreview), so editing a field re-renders in place: no router refresh, no reload.
  */
 export const LivePreviewPage: React.FC<Props> = ({
   initialData,
@@ -34,12 +33,7 @@ export const LivePreviewPage: React.FC<Props> = ({
   header,
   footer,
 }) => {
-  const { data } = useLivePreview<Page>({
-    initialData,
-    serverURL: cmsURL,
-    depth: 2,
-    requestHandler: relayRequest,
-  })
+  const data = useDocumentPreview<Page>('pages', initialData, cmsURL)
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- same contract as RenderBlocks `archive`
   const Archive = React.useMemo<React.FC<any>>(

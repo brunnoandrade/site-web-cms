@@ -1,6 +1,8 @@
 import type { CollectionConfig } from 'payload'
 
-import { anyone, tenantRoles } from '@/access/roles'
+import { tenantRoles } from '@/access/roles'
+import { layoutPreview, layoutReadAccess, layoutVersions } from '@/fields/layoutDrafts'
+import { iconField } from '@/fields/icon'
 import { link } from '@/fields/link'
 import { tenantName } from '@/fields/tenantName'
 import { revalidateHeader } from './hooks/revalidateHeader'
@@ -15,14 +17,15 @@ export const Header: CollectionConfig = {
   access: {
     create: tenantRoles(['admin', 'editor']),
     delete: tenantRoles(['admin']),
-    read: anyone,
+    ...layoutReadAccess,
     update: tenantRoles(['admin', 'editor']),
   },
   admin: {
     group: 'Layout',
     // Standard list (filtered by the selected property); the property and last change as columns.
     useAsTitle: 'tenantName',
-    defaultColumns: ['tenantName', 'updatedAt'],
+    defaultColumns: ['tenantName', '_status', 'updatedAt'],
+    ...layoutPreview('header'),
   },
   fields: [
     tenantName,
@@ -35,6 +38,7 @@ export const Header: CollectionConfig = {
       appearances: false,
       overrides: {
         name: 'cta',
+        label: 'Botão em destaque',
         admin: {
           condition: (_: unknown, siblingData: { enableCta?: boolean }) =>
             Boolean(siblingData?.enableCta),
@@ -43,10 +47,66 @@ export const Header: CollectionConfig = {
     }),
     {
       name: 'logo',
-      label: 'Logo',
+      label: 'Logo (Digio: fundo claro; Uber Conta: cabeçalho)',
       type: 'upload',
       relationTo: 'media',
-      admin: { description: 'Opcional. Sem logo, o layout usa a marca padrão da propriedade.' },
+      admin: {
+        description:
+          'Opcional, PNG ou WebP transparente. Sem ela, vale a marca padrão. No Uber Conta o cabeçalho é escuro: use a versão branca.',
+      },
+    },
+    {
+      name: 'logoDark',
+      label: 'Logo para fundo escuro, sobre o hero (layout Digio)',
+      type: 'upload',
+      relationTo: 'media',
+      admin: {
+        description: 'Opcional, normalmente a versão branca. Sem ela, vale a marca padrão.',
+      },
+    },
+    {
+      name: 'categoriesLabel',
+      label: 'Título da lista de categorias dos menus (layout Digio)',
+      type: 'text',
+      admin: { placeholder: 'Categorias' },
+    },
+    {
+      // Card on the right of every mega menu (Digio layout).
+      name: 'promo',
+      label: 'Card de destaque dos menus (layout Digio)',
+      type: 'group',
+      fields: [
+        { name: 'enable', label: 'Mostrar o card', type: 'checkbox' },
+        {
+          name: 'image',
+          label: 'Imagem',
+          type: 'upload',
+          relationTo: 'media',
+          admin: { condition: (_: unknown, s: { enable?: boolean }) => Boolean(s?.enable) },
+        },
+        iconField({
+          admin: { condition: (_: unknown, s: { enable?: boolean }) => Boolean(s?.enable) },
+        } as never),
+        {
+          name: 'title',
+          label: 'Título',
+          type: 'text',
+          admin: { condition: (_: unknown, s: { enable?: boolean }) => Boolean(s?.enable) },
+        },
+        {
+          name: 'description',
+          label: 'Descrição (aparece ao passar o mouse)',
+          type: 'textarea',
+          admin: { condition: (_: unknown, s: { enable?: boolean }) => Boolean(s?.enable) },
+        },
+        link({
+          appearances: false,
+          overrides: {
+            name: 'link',
+            admin: { condition: (_: unknown, s: { enable?: boolean }) => Boolean(s?.enable) },
+          },
+        }),
+      ],
     },
     {
       // A plain link, or a mega menu: a panel with a title, a description and columns of links.
@@ -91,10 +151,55 @@ export const Header: CollectionConfig = {
               required: true,
             },
             { name: 'title', label: 'Título do painel', type: 'text' },
-            { name: 'description', label: 'Descrição do painel', type: 'textarea' },
+            {
+              name: 'description',
+              label: 'Descrição do painel (layout Uber Conta)',
+              type: 'textarea',
+            },
+            {
+              // Digio layout: categories on the left, the links of the chosen one in the middle.
+              name: 'categories',
+              label: 'Categorias (layout Digio)',
+              type: 'array',
+              maxRows: 6,
+              admin: {
+                description:
+                  'Painel do Digio: lista de categorias à esquerda e, ao lado, os itens da categoria escolhida. Use "Colunas" só no layout Uber Conta.',
+                initCollapsed: true,
+              },
+              fields: [
+                { name: 'label', label: 'Nome da categoria', type: 'text', required: true },
+                {
+                  name: 'items',
+                  label: 'Itens',
+                  type: 'array',
+                  maxRows: 8,
+                  fields: [
+                    iconField(),
+                    { name: 'description', label: 'Descrição', type: 'textarea' },
+                    link({ appearances: false }),
+                  ],
+                },
+              ],
+            },
+            {
+              name: 'enableFooterLink',
+              label: 'Botão no fim da lista de categorias, ex.: Ver tudo (layout Digio)',
+              type: 'checkbox',
+            },
+            link({
+              appearances: false,
+              overrides: {
+                name: 'footerLink',
+                admin: {
+                  condition: (_: unknown, s: { enableFooterLink?: boolean }) =>
+                    Boolean(s?.enableFooterLink),
+                },
+              },
+            }),
             {
               name: 'groups',
-              label: 'Colunas',
+              label: 'Colunas (layout Uber Conta)',
               type: 'array',
               maxRows: 8,
               fields: [
@@ -123,6 +228,7 @@ export const Header: CollectionConfig = {
       },
     },
   ],
+  versions: layoutVersions,
   hooks: {
     afterChange: [revalidateHeader],
   },

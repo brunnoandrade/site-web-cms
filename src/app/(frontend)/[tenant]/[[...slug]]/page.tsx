@@ -8,6 +8,7 @@ import React, { cache } from 'react'
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { RenderHero } from '@/heros/RenderHero'
 import { findOne } from '@/lib/cms'
+import { getHeroGlow } from '@/lib/heroGlow'
 import { requireTenant } from '@/lib/tenant'
 import { pathsOf } from '@/lib/urlStyle'
 import { generateMeta } from '@/utilities/generateMeta'
@@ -89,7 +90,12 @@ export default async function Page({ params: paramsPromise }: Args) {
     <SiteChrome tenant={tenant.slug} bare={bare}>
       <article className={heroOffset}>
         {template !== 'noHero' && <RenderHero {...hero} />}
-        <RenderBlocks blocks={layout} tenant={tenant.slug} archive={ArchiveBlock} />
+        <RenderBlocks
+          blocks={layout}
+          tenant={tenant.slug}
+          archive={ArchiveBlock}
+          glow={await getHeroGlow(hero)}
+        />
       </article>
       <JsonLd
         data={[

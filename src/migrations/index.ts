@@ -5,6 +5,19 @@ import * as migration_20261106_172835_indexing_and_icons from './20261106_172835
 import * as migration_20261106_174703_remove_catalog_banners_redirects from './20261106_174703_remove_catalog_banners_redirects';
 import * as migration_20261113_122130_tenant_policies from './20261113_122130_tenant_policies';
 import * as migration_20261113_133609_manifest_icon_ai_crawlers from './20261113_133609_manifest_icon_ai_crawlers';
+import * as migration_20261124_224906_digio_home_blocks from './20261124_224906_digio_home_blocks';
+import * as migration_20261124_234547_digio_tabs_carousel from './20261124_234547_digio_tabs_carousel';
+import * as migration_20261125_121307_digio_home_sections from './20261125_121307_digio_home_sections';
+import * as migration_20261125_180121_digio_mega_menu from './20261125_180121_digio_mega_menu';
+import * as migration_20261125_185230_digio_promo_description from './20261125_185230_digio_promo_description';
+import * as migration_20261125_234225_digio_tabs_video from './20261125_234225_digio_tabs_video';
+import * as migration_20261125_234857_digio_carousel_description from './20261125_234857_digio_carousel_description';
+import * as migration_20261126_001210_digio_tooth_icon from './20261126_001210_digio_tooth_icon';
+import * as migration_20261126_001507_digio_block_labels from './20261126_001507_digio_block_labels';
+import * as migration_20261126_140238_digio_simulator from './20261126_140238_digio_simulator';
+import * as migration_20261126_144459_digio_video_steps from './20261126_144459_digio_video_steps';
+import * as migration_20261126_194436_home_editable_fields from './20261126_194436_home_editable_fields';
+import * as migration_20261126_195722_header_footer_drafts from './20261126_195722_header_footer_drafts';
 
 export const migrations = [
   {
@@ -40,6 +53,71 @@ export const migrations = [
   {
     up: migration_20261113_133609_manifest_icon_ai_crawlers.up,
     down: migration_20261113_133609_manifest_icon_ai_crawlers.down,
-    name: '20261113_133609_manifest_icon_ai_crawlers'
+    name: '20261113_133609_manifest_icon_ai_crawlers',
+  },
+  {
+    up: migration_20261124_224906_digio_home_blocks.up,
+    down: migration_20261124_224906_digio_home_blocks.down,
+    name: '20261124_224906_digio_home_blocks',
+  },
+  {
+    up: migration_20261124_234547_digio_tabs_carousel.up,
+    down: migration_20261124_234547_digio_tabs_carousel.down,
+    name: '20261124_234547_digio_tabs_carousel',
+  },
+  {
+    up: migration_20261125_121307_digio_home_sections.up,
+    down: migration_20261125_121307_digio_home_sections.down,
+    name: '20261125_121307_digio_home_sections',
+  },
+  {
+    up: migration_20261125_180121_digio_mega_menu.up,
+    down: migration_20261125_180121_digio_mega_menu.down,
+    name: '20261125_180121_digio_mega_menu',
+  },
+  {
+    up: migration_20261125_185230_digio_promo_description.up,
+    down: migration_20261125_185230_digio_promo_description.down,
+    name: '20261125_185230_digio_promo_description',
+  },
+  {
+    up: migration_20261125_234225_digio_tabs_video.up,
+    down: migration_20261125_234225_digio_tabs_video.down,
+    name: '20261125_234225_digio_tabs_video',
+  },
+  {
+    up: migration_20261125_234857_digio_carousel_description.up,
+    down: migration_20261125_234857_digio_carousel_description.down,
+    name: '20261125_234857_digio_carousel_description',
+  },
+  {
+    up: migration_20261126_001210_digio_tooth_icon.up,
+    down: migration_20261126_001210_digio_tooth_icon.down,
+    name: '20261126_001210_digio_tooth_icon',
+  },
+  {
+    up: migration_20261126_001507_digio_block_labels.up,
+    down: migration_20261126_001507_digio_block_labels.down,
+    name: '20261126_001507_digio_block_labels',
+  },
+  {
+    up: migration_20261126_140238_digio_simulator.up,
+    down: migration_20261126_140238_digio_simulator.down,
+    name: '20261126_140238_digio_simulator',
+  },
+  {
+    up: migration_20261126_144459_digio_video_steps.up,
+    down: migration_20261126_144459_digio_video_steps.down,
+    name: '20261126_144459_digio_video_steps',
+  },
+  {
+    up: migration_20261126_194436_home_editable_fields.up,
+    down: migration_20261126_194436_home_editable_fields.down,
+    name: '20261126_194436_home_editable_fields',
+  },
+  {
+    up: migration_20261126_195722_header_footer_drafts.up,
+    down: migration_20261126_195722_header_footer_drafts.down,
+    name: '20261126_195722_header_footer_drafts',
   },
 ];

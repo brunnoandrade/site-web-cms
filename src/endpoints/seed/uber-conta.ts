@@ -351,9 +351,10 @@ export async function seedUberConta({ payload, req, tenant, images, context }: A
     req,
     context,
     data: withTenant({
+      _status: 'published' as const,
       logo: logoHeader.id,
       enableCta: true,
-      cta: link('Abrir conta', APP_URL),
+      cta: { ...link('Abrir conta', APP_URL), newTab: true },
       navItems: [
         {
           kind: 'mega' as const,
@@ -435,6 +436,7 @@ export async function seedUberConta({ payload, req, tenant, images, context }: A
     req,
     context,
     data: withTenant({
+      _status: 'published' as const,
       logo: logoStacked.id,
       logoMobile: logoHorizontal.id,
       highlightImage: creditCard.id,
@@ -506,6 +508,7 @@ export async function seedUberConta({ payload, req, tenant, images, context }: A
         },
       ],
       legalText: '© 2026 Banco Digio S.A. - Instituição financeira. 27.098.060/0001-45.',
+      credit: 'Em parceria com a **Orbital**',
     }),
   })
 }

@@ -380,6 +380,43 @@ export const Tenants: CollectionConfig = {
                   },
                 },
                 {
+                  name: 'consentMessage',
+                  label: 'Texto do banner',
+                  type: 'textarea',
+                  admin: {
+                    placeholder:
+                      'Usamos cookies para medir o uso do site e melhorar a sua experiência.',
+                    condition: (_, siblingData) => Boolean(siblingData?.consentBanner),
+                  },
+                },
+                {
+                  name: 'consentAcceptLabel',
+                  label: 'Botão de aceitar',
+                  type: 'text',
+                  admin: {
+                    placeholder: 'Aceitar',
+                    condition: (_, siblingData) => Boolean(siblingData?.consentBanner),
+                  },
+                },
+                {
+                  name: 'consentRefuseLabel',
+                  label: 'Botão de recusar',
+                  type: 'text',
+                  admin: {
+                    placeholder: 'Recusar',
+                    condition: (_, siblingData) => Boolean(siblingData?.consentBanner),
+                  },
+                },
+                {
+                  name: 'privacyLabel',
+                  label: 'Texto do link da política',
+                  type: 'text',
+                  admin: {
+                    placeholder: 'Política de privacidade',
+                    condition: (_, siblingData) => Boolean(siblingData?.consentBanner),
+                  },
+                },
+                {
                   name: 'privacyUrl',
                   label: 'Link da política de privacidade',
                   type: 'text',

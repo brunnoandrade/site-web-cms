@@ -2,12 +2,11 @@
 
 import type { Post } from '@/payload-types'
 
-import { useLivePreview } from '@payloadcms/live-preview-react'
 import React from 'react'
 
 import { DefaultPostView } from '@/components/PostPage/DefaultPostView'
 import { UberPostView, type LatestPost } from '@/components/UberPost/View'
-import { relayRequest } from '@/lib/livePreviewRelay'
+import { useDocumentPreview } from '@/components/LivePreview/useDocumentPreview'
 
 type Props = {
   initialData: Post
@@ -20,15 +19,10 @@ type Props = {
 
 /**
  * Post body for the admin's live preview. It follows the form through postMessage
- * (useLivePreview), so editing a field re-renders in place: no router refresh, no reload.
+ * (useDocumentPreview), so editing a field re-renders in place: no router refresh, no reload.
  */
 export const LivePreviewPost: React.FC<Props> = ({ initialData, cmsURL, variant, latest }) => {
-  const { data } = useLivePreview<Post>({
-    initialData,
-    serverURL: cmsURL,
-    depth: 2,
-    requestHandler: relayRequest,
-  })
+  const data = useDocumentPreview<Post>('posts', initialData, cmsURL)
 
   return variant === 'uber' ? (
     <UberPostView post={data} latest={latest} />

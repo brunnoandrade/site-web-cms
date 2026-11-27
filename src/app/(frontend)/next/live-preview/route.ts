@@ -10,7 +10,7 @@ import { handleEndpoints } from 'payload'
  * the page, which is what `useLivePreview` needs. It reads only, and only in draft mode.
  */
 const MAX_DEPTH = 2
-const COLLECTIONS = ['pages', 'posts']
+const COLLECTIONS = ['pages', 'posts', 'header', 'footer']
 
 export async function POST(request: Request): Promise<Response> {
   const { isEnabled } = await draftMode()

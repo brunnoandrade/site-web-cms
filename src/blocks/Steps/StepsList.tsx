@@ -25,7 +25,7 @@ export const StepsList: React.FC<{ items: Items }> = ({ items }) => {
         {/* The phone mockup (440px box, as in the current site's CSS: -30px / -120px offsets). With the
             short title text on the left, that offset puts the phone midway between the text and the steps;
             centering it on the grid column would push it toward the steps. */}
-        <div className="-ml-[120px] -mt-[30px] h-[780px] w-[440px] bg-[url('/brand/uber-conta-phone-mockup.png')] bg-no-repeat pl-[60px] pt-[35px]">
+        <div className="-ml-[120px] -mt-[30px] h-[780px] w-[440px] bg-[url('/brand/uber-conta-phone-mockup.webp')] bg-no-repeat pl-[60px] pt-[35px]">
           <Picture
             alt={typeof current?.image === 'object' ? (current.image?.alt ?? '') : ''}
             className="mx-auto block h-auto w-[288px] rounded-[40px]"

@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
-import { anyone, tenantRoles } from '@/access/roles'
+import { tenantRoles } from '@/access/roles'
+import { layoutPreview, layoutReadAccess, layoutVersions } from '@/fields/layoutDrafts'
 import { link } from '@/fields/link'
 import { tenantName } from '@/fields/tenantName'
 import { revalidateFooter } from './hooks/revalidateFooter'
@@ -15,14 +16,15 @@ export const Footer: CollectionConfig = {
   access: {
     create: tenantRoles(['admin', 'editor']),
     delete: tenantRoles(['admin']),
-    read: anyone,
+    ...layoutReadAccess,
     update: tenantRoles(['admin', 'editor']),
   },
   admin: {
     group: 'Layout',
     // Standard list (filtered by the selected property); the property and last change as columns.
     useAsTitle: 'tenantName',
-    defaultColumns: ['tenantName', 'updatedAt'],
+    defaultColumns: ['tenantName', '_status', 'updatedAt'],
+    ...layoutPreview('footer'),
   },
   fields: [
     tenantName,
@@ -31,6 +33,10 @@ export const Footer: CollectionConfig = {
       label: 'Logo',
       type: 'upload',
       relationTo: 'media',
+      admin: {
+        description:
+          'Digio: opcional, versão para fundo escuro (PNG ou WebP); sem ela, vale a marca padrão.',
+      },
     },
     {
       name: 'logoMobile',
@@ -41,7 +47,7 @@ export const Footer: CollectionConfig = {
     },
     {
       name: 'highlightImage',
-      label: 'Imagem de destaque (ex.: cartão)',
+      label: 'Imagem de destaque, ex.: cartão (layout Uber Conta)',
       type: 'upload',
       relationTo: 'media',
     },
@@ -53,6 +59,14 @@ export const Footer: CollectionConfig = {
       maxRows: 6,
       fields: [
         { name: 'title', label: 'Título da coluna', type: 'text', required: true },
+        {
+          name: 'stack',
+          label: 'Empilhar sob a coluna anterior (Digio)',
+          type: 'checkbox',
+          admin: {
+            description: 'No computador, fica abaixo da coluna anterior em vez de abrir uma nova.',
+          },
+        },
         {
           name: 'links',
           label: 'Links',
@@ -80,6 +94,82 @@ export const Footer: CollectionConfig = {
       type: 'textarea',
     },
     {
+      name: 'socialsTitle',
+      label: 'Texto acima das redes sociais (layout Digio)',
+      type: 'text',
+      admin: { placeholder: 'Siga o Digio' },
+    },
+    {
+      name: 'socials',
+      label: 'Redes sociais (layout Digio)',
+      type: 'array',
+      maxRows: 8,
+      admin: { initCollapsed: true },
+      fields: [
+        {
+          name: 'network',
+          label: 'Rede',
+          type: 'select',
+          required: true,
+          options: ['instagram', 'tiktok', 'x', 'facebook', 'linkedin', 'youtube', 'spotify'].map(
+            (value) => ({ label: value, value }),
+          ),
+        },
+        { name: 'url', label: 'Endereço', type: 'text', required: true },
+      ],
+    },
+    {
+      // Digio: "Central de Atendimento", "SAC", "Ouvidoria"... A group with several items spans
+      // as many columns; on phones each group is an accordion.
+      name: 'serviceGroups',
+      label: 'Canais de atendimento, em grupos (layout Digio)',
+      type: 'array',
+      maxRows: 8,
+      admin: { initCollapsed: true },
+      fields: [
+        { name: 'title', label: 'Título do grupo', type: 'text', required: true },
+        {
+          name: 'items',
+          label: 'Canais',
+          type: 'array',
+          required: true,
+          minRows: 1,
+          maxRows: 4,
+          fields: [
+            { name: 'name', label: 'Nome (ex.: Empréstimos)', type: 'text' },
+            { name: 'hours', label: 'Horário', type: 'text' },
+            {
+              name: 'lines',
+              label: 'Telefones',
+              type: 'array',
+              maxRows: 4,
+              fields: [
+                {
+                  name: 'label',
+                  label: 'Descrição (ex.: Capitais e regiões metropolitanas)',
+                  type: 'text',
+                },
+                { name: 'phone', label: 'Telefone', type: 'text', required: true },
+              ],
+            },
+            { name: 'linkLabel', label: 'Texto do link (ex.: Acessar pelo link)', type: 'text' },
+            { name: 'linkUrl', label: 'Endereço do link', type: 'text' },
+          ],
+        },
+      ],
+    },
+    {
+      name: 'address',
+      label: 'Endereço (layout Digio)',
+      type: 'text',
+    },
+    {
+      name: 'credit',
+      label: 'Crédito (ex.: Em parceria com a **Orbital**)',
+      type: 'text',
+      admin: { description: '**texto** fica em negrito.' },
+    },
+    {
       name: 'navItems',
       label: 'Links da base (ex.: parceria, política)',
       type: 'array',
@@ -97,6 +187,7 @@ export const Footer: CollectionConfig = {
       },
     },
   ],
+  versions: layoutVersions,
   hooks: {
     afterChange: [revalidateFooter],
   },

@@ -16,6 +16,15 @@ import { TimelineBlock } from '@/blocks/Timeline/Component'
 import { ContactsBlock } from '@/blocks/Contacts/Component'
 import { DocumentsBlock } from '@/blocks/Documents/Component'
 import { StepsBlock } from '@/blocks/Steps/Component'
+import { QuickLinksBlock } from '@/blocks/QuickLinks/Component'
+import { CarouselBlock } from '@/blocks/Carousel/Component'
+import { TabsBlock } from '@/blocks/Tabs/Component'
+import { ShowcaseBlock } from '@/blocks/Showcase/Component'
+import { AppPromoBlock } from '@/blocks/AppPromo/Component'
+import { SpotlightBlock } from '@/blocks/Spotlight/Component'
+import { VideoStepsBlock } from '@/blocks/VideoSteps/Component'
+import { FaqTabsBlock } from '@/blocks/FaqTabs/Component'
+import { FinalCtaBlock } from '@/blocks/FinalCta/Component'
 import { TestimonialsBlock } from '@/blocks/Testimonials/Component'
 
 const blockComponents = {
@@ -32,10 +41,34 @@ const blockComponents = {
   contacts: ContactsBlock,
   documents: DocumentsBlock,
   testimonials: TestimonialsBlock,
+  quickLinks: QuickLinksBlock,
+  showcase: ShowcaseBlock,
+  tabs: TabsBlock,
+  carousel: CarouselBlock,
+  appPromo: AppPromoBlock,
+  spotlight: SpotlightBlock,
+  videoSteps: VideoStepsBlock,
+  faqTabs: FaqTabsBlock,
+  finalCta: FinalCtaBlock,
 }
 
 /** Blocks that render their own full-width section (or none), so they get no default one. */
-const ownSection = new Set(['partner', 'story', 'timeline', 'contacts', 'documents'])
+const ownSection = new Set([
+  'quickLinks',
+  'showcase',
+  'tabs',
+  'carousel',
+  'appPromo',
+  'spotlight',
+  'videoSteps',
+  'faqTabs',
+  'finalCta',
+  'partner',
+  'story',
+  'timeline',
+  'contacts',
+  'documents',
+])
 
 /** Image band with a mobile version (Uber Conta divider): 3rem above and below, not the 6rem section. */
 const isBand = (block: { blockType: string; mediaMobile?: unknown }) =>
@@ -51,8 +84,10 @@ export const RenderBlocks: React.FC<{
    */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- server and preview views take different props
   archive: React.ComponentType<any>
+  /** Colours taken from the hero image, for the shadow under the quick-links panel. */
+  glow?: { from: string; to: string }
 }> = (props) => {
-  const { blocks, tenant, archive } = props
+  const { blocks, tenant, archive, glow } = props
   const components = { ...blockComponents, archive }
 
   const hasBlocks = blocks && Array.isArray(blocks) && blocks.length > 0
@@ -67,7 +102,9 @@ export const RenderBlocks: React.FC<{
             const Block = components[blockType]
 
             if (Block) {
-              const rendered = <Block {...block} disableInnerContainer tenant={tenant} />
+              const rendered = (
+                <Block {...block} disableInnerContainer tenant={tenant} glow={glow} />
+              )
               const anchor = 'anchor' in block && block.anchor ? block.anchor : undefined
               // Blocks with a "theme" field render their own full-width Section; the others get
               // the default (white) section around them.

@@ -17,6 +17,8 @@ export interface Props {
   ref?: Ref<HTMLImageElement | HTMLVideoElement | null>
   resource?: MediaType | string | number | null // for Payload media
   size?: string // for NextImage only
+  /** Optimizer quality (values allowed in `images.qualities` of next.config). Default 75. */
+  quality?: 75 | 100
   src?: StaticImageData // for static media
   videoClassName?: string
 }

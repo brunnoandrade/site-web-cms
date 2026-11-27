@@ -25,6 +25,7 @@
     "test:sso": "python3 scripts/sso-smoke.py",
     "validate-urls": "tsx scripts/validate-urls.ts",
     "uber:seo": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/uber-seo.ts",
+    "digio:home": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/digio-home.ts",
     "uber:home": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/update-uber-home.ts",
     "uber:pages": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/uber-pages.ts",
     "urls:normalize": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/normalize-urls.ts",
@@ -38,6 +39,7 @@
   "dependencies": {
     "@payloadcms/admin-bar": "3.90.2",
     "@payloadcms/db-postgres": "3.90.2",
+    "@payloadcms/live-preview": "3.90.2",
     "@payloadcms/live-preview-react": "3.90.2",
     "@payloadcms/next": "3.90.2",
     "@payloadcms/plugin-multi-tenant": "3.90.2",

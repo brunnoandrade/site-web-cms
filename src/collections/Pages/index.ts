@@ -17,6 +17,15 @@ import { Timeline } from '../../blocks/Timeline/config'
 import { Contacts } from '../../blocks/Contacts/config'
 import { Documents } from '../../blocks/Documents/config'
 import { Steps } from '../../blocks/Steps/config'
+import { QuickLinks } from '../../blocks/QuickLinks/config'
+import { Carousel } from '../../blocks/Carousel/config'
+import { AppPromo } from '../../blocks/AppPromo/config'
+import { Spotlight } from '../../blocks/Spotlight/config'
+import { VideoSteps } from '../../blocks/VideoSteps/config'
+import { FaqTabs } from '../../blocks/FaqTabs/config'
+import { FinalCta } from '../../blocks/FinalCta/config'
+import { Tabs } from '../../blocks/Tabs/config'
+import { Showcase } from '../../blocks/Showcase/config'
 import { Testimonials } from '../../blocks/Testimonials/config'
 import { hero } from '@/heros/config'
 import { populatePublishedAt } from '../../hooks/populatePublishedAt'
@@ -129,6 +138,15 @@ export const Pages: CollectionConfig<'pages'> = {
                 Contacts,
                 Documents,
                 Testimonials,
+                QuickLinks,
+                Showcase,
+                Tabs,
+                Carousel,
+                AppPromo,
+                Spotlight,
+                VideoSteps,
+                FaqTabs,
+                FinalCta,
                 Archive,
               ].map(withAnchor),
               required: true,

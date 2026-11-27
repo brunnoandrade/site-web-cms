@@ -3,6 +3,7 @@ import type { Field, GroupField } from 'payload'
 import { hrefValidationMessage } from '@/routes'
 
 import deepMerge from '@/utilities/deepMerge'
+import { t } from '../utilities/labels'
 
 export type LinkAppearances = 'default' | 'outline'
 
@@ -17,13 +18,29 @@ export const appearanceOptions: Record<LinkAppearances, { label: string; value: 
   },
 }
 
+/**
+ * Postgres limits names to 63 characters. The default name is kept whenever it fits; only deeply
+ * nested links in version tables (header mega menu) get the shortened form.
+ */
+const linkTypeEnumName = ({ tableName }: { tableName?: string }) => {
+  const name = `enum_${tableName}_type`
+  return name.length <= 63 ? name : name.replace('_version_', '_').replace('_categories_', '_cat_')
+}
+
 type LinkType = (options?: {
   appearances?: LinkAppearances[] | false
   disableLabel?: boolean
   overrides?: Partial<GroupField>
+  /** `false`: the whole link may be left empty (the site then renders nothing). */
+  required?: boolean
 }) => Field
 
-export const link: LinkType = ({ appearances, disableLabel = false, overrides = {} } = {}) => {
+export const link: LinkType = ({
+  appearances,
+  disableLabel = false,
+  overrides = {},
+  required = true,
+} = {}) => {
   const linkResult: GroupField = {
     name: 'link',
     type: 'group',
@@ -37,6 +54,8 @@ export const link: LinkType = ({ appearances, disableLabel = false, overrides = 
           {
             name: 'type',
             type: 'radio',
+            enumName: linkTypeEnumName,
+            label: t('Tipo de link', 'Link type'),
             admin: {
               layout: 'horizontal',
               width: '50%',
@@ -44,11 +63,11 @@ export const link: LinkType = ({ appearances, disableLabel = false, overrides = 
             defaultValue: 'reference',
             options: [
               {
-                label: 'Internal link',
+                label: t('Página ou post do site', 'Internal link'),
                 value: 'reference',
               },
               {
-                label: 'Custom URL',
+                label: t('Endereço (URL)', 'Custom URL'),
                 value: 'custom',
               },
             ],
@@ -62,7 +81,7 @@ export const link: LinkType = ({ appearances, disableLabel = false, overrides = 
               },
               width: '50%',
             },
-            label: 'Open in new tab',
+            label: t('Abrir em nova aba', 'Open in new tab'),
           },
         ],
       },
@@ -76,9 +95,9 @@ export const link: LinkType = ({ appearances, disableLabel = false, overrides = 
       admin: {
         condition: (_, siblingData) => siblingData?.type === 'reference',
       },
-      label: 'Document to link to',
+      label: t('Página ou post', 'Document to link to'),
       relationTo: ['pages', 'posts'],
-      required: true,
+      required,
     },
     {
       name: 'url',
@@ -86,10 +105,10 @@ export const link: LinkType = ({ appearances, disableLabel = false, overrides = 
       admin: {
         condition: (_, siblingData) => siblingData?.type === 'custom',
       },
-      label: 'Custom URL',
-      required: true,
+      label: t('Endereço (URL)', 'Custom URL'),
+      required,
       // Allowlist of schemes: no javascript:, data:, //host.
-      validate: (value: unknown) => hrefValidationMessage(value),
+      validate: (value: unknown) => (!required && !value) || hrefValidationMessage(value),
     },
   ]
 
@@ -112,8 +131,8 @@ export const link: LinkType = ({ appearances, disableLabel = false, overrides = 
           admin: {
             width: '50%',
           },
-          label: 'Label',
-          required: true,
+          label: t('Texto do link', 'Label'),
+          required,
         },
       ],
     })

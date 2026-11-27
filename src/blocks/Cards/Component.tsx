@@ -7,7 +7,7 @@ import { ArrowRightIcon } from '@/components/ArrowRightIcon'
 import { Icon } from '@/components/Icon'
 import { CMSLink } from '@/components/Link'
 import { Media } from '@/components/Media'
-import { Picture } from '@/components/Picture'
+import { optimizedUrl, Picture } from '@/components/Picture'
 import { Section, SectionHeading, isDarkTheme } from '@/components/Section'
 import { Strip } from '@/components/Strip'
 import { HeroVideo } from '@/heros/FullscreenHero/HeroVideo'
@@ -59,7 +59,12 @@ const FeatureCard: React.FC<{ item: Item }> = ({ item }) => (
     </div>
     {item.image && typeof item.image === 'object' && (
       <div className="relative mt-auto aspect-[4/3]">
-        <Media fill imgClassName="object-cover" resource={item.image} />
+        <Media
+          fill
+          imgClassName="object-cover"
+          resource={item.image}
+          size="(min-width: 768px) 50vw, 100vw"
+        />
       </div>
     )}
   </CardLink>
@@ -191,7 +196,11 @@ const SimpleCard: React.FC<{ item: Item }> = ({ item }) => (
     item={item}
   >
     {item.image && typeof item.image === 'object' && (
-      <Media imgClassName="rounded-card" resource={item.image} />
+      <Media
+        imgClassName="rounded-card"
+        resource={item.image}
+        size="(min-width: 768px) 50vw, 100vw"
+      />
     )}
     <h3 className="text-xl font-semibold">{item.title}</h3>
     {item.text && <p className="font-[var(--weight-support,400)] text-ink-600">{item.text}</p>}
@@ -315,11 +324,7 @@ const BenefitsSection: React.FC<CardsBlockProps> = ({
               loop
               muted
               playsInline
-              poster={
-                typeof image === 'object' && image?.url
-                  ? getMediaUrl(image.url, image.updatedAt)
-                  : undefined
-              }
+              poster={optimizedUrl(image, 370)}
               src={getMediaUrl(video.url, video.updatedAt)}
             />
           </div>
@@ -483,13 +488,8 @@ const CardsBlockView: React.FC<CardsBlockProps> = ({
   // Uber Conta "relacionadas": image behind a centered heading and button, then the icon cards
   // under their own subheading.
   if (variant === 'icon' && !video && backgroundImage && typeof backgroundImage === 'object') {
-    const bg = backgroundImage.url
-      ? getMediaUrl(backgroundImage.url, backgroundImage.updatedAt)
-      : null
-    const bgMobile =
-      typeof backgroundImageMobile === 'object' && backgroundImageMobile?.url
-        ? getMediaUrl(backgroundImageMobile.url, backgroundImageMobile.updatedAt)
-        : null
+    const bg = optimizedUrl(backgroundImage)
+    const bgMobile = optimizedUrl(backgroundImageMobile)
     return (
       <Section
         className="pt-0 min-[992px]:bg-[image:var(--bg)] min-[992px]:bg-top min-[992px]:bg-no-repeat min-[992px]:[background-size:auto]"

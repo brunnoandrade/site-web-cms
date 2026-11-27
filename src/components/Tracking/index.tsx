@@ -11,6 +11,11 @@ type Props = {
   /** Ask for consent before tracking (Consent Mode v2 starts denied). */
   consentBanner?: boolean | null
   privacyUrl?: string | null
+  /** Banner texts from the property; empty fields use the defaults below. */
+  consentMessage?: string | null
+  consentAcceptLabel?: string | null
+  consentRefuseLabel?: string | null
+  privacyLabel?: string | null
 }
 
 type Choice = 'granted' | 'denied'
@@ -85,7 +90,17 @@ const loadScript = (src: string) => {
  * Loaded when the browser is idle, not during startup, so it does not weigh on the page load
  * (docs/desempenho.md). Without a GTM or GA4 ID nothing is loaded.
  */
-export const Tracking: React.FC<Props> = ({ tenant, gtmId, ga4Id, consentBanner, privacyUrl }) => {
+export const Tracking: React.FC<Props> = ({
+  tenant,
+  gtmId,
+  ga4Id,
+  consentBanner,
+  privacyUrl,
+  consentMessage,
+  consentAcceptLabel,
+  consentRefuseLabel,
+  privacyLabel,
+}) => {
   const enabled = Boolean(gtmId || ga4Id)
   // The server snapshot says "already chosen", so the banner never shows in the server HTML.
   const stored = useSyncExternalStore(
@@ -147,19 +162,19 @@ export const Tracking: React.FC<Props> = ({ tenant, gtmId, ga4Id, consentBanner,
     >
       <div className="container flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <p className="text-sm">
-          {texts.message}{' '}
+          {consentMessage || texts.message}{' '}
           {privacyUrl && (
             <a className="underline" href={privacyUrl}>
-              {texts.privacy}
+              {privacyLabel || texts.privacy}
             </a>
           )}
         </p>
         <div className="flex gap-2">
           <Button onClick={() => choose('denied')} size="sm" variant="outline">
-            {texts.refuse}
+            {consentRefuseLabel || texts.refuse}
           </Button>
           <Button onClick={() => choose('granted')} size="sm">
-            {texts.accept}
+            {consentAcceptLabel || texts.accept}
           </Button>
         </div>
       </div>

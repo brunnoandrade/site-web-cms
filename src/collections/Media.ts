@@ -12,6 +12,11 @@ import { fileURLToPath } from 'url'
 import { anyone, tenantRoles } from '../access/roles'
 import { setTenantPrefix } from '../hooks/setTenantPrefix'
 import { wpIdField } from '../fields/wpId'
+import { revalidateTenantContent } from '../hooks/revalidateTenantContent'
+
+// Images are embedded in pages, menu, footer, posts and help center: replacing or cropping a file
+// changes its URL, so everything that may show it is refreshed. A new upload is not shown anywhere.
+const revalidate = revalidateTenantContent(['posts', 'header', 'footer', 'help', 'authors'])
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -28,6 +33,10 @@ export const Media: CollectionConfig = {
   },
   hooks: {
     beforeValidate: [setTenantPrefix],
+    afterChange: [
+      (args) => (args.operation === 'update' ? revalidate.afterChange(args) : args.doc),
+    ],
+    afterDelete: [revalidate.afterDelete],
   },
   fields: [
     {

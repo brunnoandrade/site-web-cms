@@ -24,7 +24,12 @@ export const revalidatePage: CollectionAfterChangeHook<Page> = async ({
     }
 
     if (paths.length > 0) {
-      await revalidateWeb({ req, tenant: doc.tenant, paths, tags: ['pages', 'pages-sitemap'] })
+      // Menu and footer links point to pages: a new address (or one going offline) changes them.
+      const moved =
+        previousDoc?._status === 'published' &&
+        (previousDoc.slug !== doc.slug || doc._status !== 'published')
+      const tags = ['pages', 'pages-sitemap', ...(moved ? ['header', 'footer'] : [])]
+      await revalidateWeb({ req, tenant: doc.tenant, paths, tags })
     }
   }
   return doc
@@ -36,7 +41,7 @@ export const revalidateDelete: CollectionAfterDeleteHook<Page> = async ({ doc, r
       req,
       tenant: doc?.tenant,
       paths: [pagePath(doc?.slug)],
-      tags: ['pages', 'pages-sitemap'],
+      tags: ['pages', 'pages-sitemap', 'header', 'footer'],
     })
   }
 

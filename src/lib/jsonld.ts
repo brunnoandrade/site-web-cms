@@ -221,6 +221,7 @@ export const blogPostingNode = (
 ): Node => {
   const url = abs(tenant, path)
   const seo = documentSeo(post)
+  const shareImage = seoImage(tenant, seo.image)
   return clean({
     '@type': 'BlogPosting',
     '@id': `${url}#article`,
@@ -230,7 +231,7 @@ export const blogPostingNode = (
     description: seo.description,
     abstract: seo.description,
     articleBody,
-    image: absoluteUrl(tenant, seoImage(tenant, seo.image)),
+    image: shareImage && absoluteUrl(tenant, shareImage),
     datePublished: post.publishedAt,
     dateModified: post.updatedAt,
     inLanguage: localeOf(tenant),

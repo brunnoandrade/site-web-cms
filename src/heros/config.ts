@@ -9,6 +9,7 @@ import {
 
 import { link } from '@/fields/link'
 import { linkGroup } from '@/fields/linkGroup'
+import { t } from '../utilities/labels'
 
 export const hero: Field = {
   name: 'hero',
@@ -18,10 +19,10 @@ export const hero: Field = {
       name: 'type',
       type: 'select',
       defaultValue: 'lowImpact',
-      label: 'Type',
+      label: t('Tipo de hero', 'Hero type'),
       options: [
         {
-          label: 'None',
+          label: t('Sem hero', 'None'),
           value: 'none',
         },
         {
@@ -129,7 +130,7 @@ export const hero: Field = {
       type: 'upload',
       relationTo: 'media',
       admin: {
-        condition: (_, { type } = {}) => type === 'cover',
+        condition: (_, { type } = {}) => ['cover', 'brand'].includes(type),
         description: 'Usada em telas com menos de 992px; sem ela, vale a imagem principal.',
       },
     },
@@ -182,6 +183,75 @@ export const hero: Field = {
       },
     },
     {
+      name: 'eyebrow',
+      label: 'Texto acima do título',
+      type: 'text',
+      admin: { condition: (_, { type } = {}) => type === 'brand' },
+    },
+    {
+      // Card over the hero (Crédito do Trabalhador). With margin, rate and term it estimates the
+      // amount in the browser (src/lib/loanSimulator.ts). Nothing is sent: proposals are F2.
+      name: 'simulator',
+      label: 'Simulador',
+      type: 'group',
+      admin: {
+        condition: (_, { type } = {}) => type === 'brand',
+        description:
+          'Desmarque "Mostrar o simulador" para escondê-lo da página; os campos continuam salvos. Com margem, taxa e prazo preenchidos, a pessoa digita o salário e o valor é estimado. Sem eles, o card só mostra o exemplo. O botão leva ao produto ou ao app.',
+      },
+      fields: [
+        { name: 'enabled', label: 'Mostrar o simulador', type: 'checkbox' },
+        { name: 'title', label: 'Título', type: 'text' },
+        { name: 'question', label: 'Pergunta', type: 'text' },
+        {
+          name: 'example',
+          label: 'Valor de exemplo',
+          type: 'text',
+          admin: { description: 'Valor inicial do campo. Ex.: R$ 1.500,00' },
+        },
+        {
+          name: 'resultLabel',
+          label: 'Texto do resultado',
+          type: 'text',
+          admin: { description: 'Ex.: Você recebe até' },
+        },
+        {
+          name: 'resultValue',
+          label: 'Valor do resultado',
+          type: 'text',
+          admin: { description: 'Só aparece sem o cálculo. Ex.: R$ 14.850,00' },
+        },
+        {
+          name: 'marginPercent',
+          label: 'Margem: parcela máxima (% do salário)',
+          type: 'number',
+          min: 0,
+          max: 100,
+          admin: { description: 'Ex.: 35' },
+        },
+        {
+          name: 'monthlyRatePercent',
+          label: 'Taxa de juros (% ao mês)',
+          type: 'number',
+          min: 0,
+          admin: { description: 'Ex.: 2,4. O cálculo não inclui IOF, tarifas nem seguro.' },
+        },
+        {
+          name: 'termMonths',
+          label: 'Prazo (meses)',
+          type: 'number',
+          min: 1,
+          validate: (value: number | null | undefined) =>
+            value == null || (Number.isInteger(value) && value > 0) || 'Use um número inteiro.',
+        },
+        link({
+          appearances: false,
+          required: false,
+          overrides: { name: 'button', label: 'Botão (ex.: "Simular")' },
+        }),
+      ],
+    },
+    {
       name: 'disclaimer',
       label: 'Aviso legal (texto pequeno abaixo das chamadas)',
       type: 'textarea',
@@ -191,6 +261,7 @@ export const hero: Field = {
     },
     link({
       appearances: false,
+      required: false,
       overrides: {
         name: 'disclaimerLink',
         label: 'Link no aviso legal (ex.: "Saber mais.")',

@@ -66,15 +66,16 @@ const shareImageOf = (image?: Media | number | null): ShareImage | undefined => 
 
 /**
  * Share image: the page's own, then the property's default, then the property's app icon (its logo,
- * better than another brand's image), then the platform's.
+ * better than another brand's image). Without any of them, no image is sent.
  */
-export const seoShareImage = (tenant: Tenant, image?: Media | number | null): ShareImage =>
-  shareImageOf(image) ??
-  shareImageOf(tenant.seoDefaultImage) ??
-  shareImageOf(tenant.appIcon) ?? { url: '/website-template-OG.webp' }
+export const seoShareImage = (
+  tenant: Tenant,
+  image?: Media | number | null,
+): ShareImage | undefined =>
+  shareImageOf(image) ?? shareImageOf(tenant.seoDefaultImage) ?? shareImageOf(tenant.appIcon)
 
 export const seoImage = (tenant: Tenant, image?: Media | number | null) =>
-  seoShareImage(tenant, image).url
+  seoShareImage(tenant, image)?.url
 
 /** Description length that Google shows without cutting. */
 export const DESCRIPTION_MAX = 160
@@ -90,7 +91,11 @@ export const excerpt = (text: string, max = DESCRIPTION_MAX) => {
 
 type SeoDoc = {
   title?: string | null
-  meta?: { title?: string | null; description?: string | null; image?: Media | number | null } | null
+  meta?: {
+    title?: string | null
+    description?: string | null
+    image?: Media | number | null
+  } | null
   heroImage?: Media | number | null
   hero?: { media?: Media | number | null } | null
   content?: unknown
@@ -103,7 +108,8 @@ type SeoDoc = {
 export const documentSeo = (doc?: SeoDoc | null) => ({
   title: doc?.meta?.title || doc?.title,
   description:
-    doc?.meta?.description || (doc?.content ? excerpt(lexicalText((doc.content as { root?: unknown }).root)) : undefined),
+    doc?.meta?.description ||
+    (doc?.content ? excerpt(lexicalText((doc.content as { root?: unknown }).root)) : undefined),
   image: imageOf(doc?.meta?.image) ?? imageOf(doc?.heroImage) ?? imageOf(doc?.hero?.media),
 })
 
@@ -156,23 +162,16 @@ export const buildMetadata = ({
       description: description || undefined,
       url,
       siteName: tenant.name,
-      images: [
-        {
-          url: shareImage.url,
-          width: shareImage.width,
-          height: shareImage.height,
-          alt: shareImage.alt || shareTitle,
-        },
-      ],
+      images: shareImage && [{ ...shareImage, alt: shareImage.alt || shareTitle }],
       ...(type === 'article'
         ? { publishedTime: publishedTime ?? undefined, modifiedTime: modifiedTime ?? undefined }
         : {}),
     },
     twitter: {
-      card: 'summary_large_image',
+      card: shareImage ? 'summary_large_image' : 'summary',
       title: shareTitle,
       description: description || undefined,
-      images: [{ url: shareImage.url, alt: shareImage.alt || shareTitle }],
+      images: shareImage && [{ url: shareImage.url, alt: shareImage.alt || shareTitle }],
     },
   }
 }
