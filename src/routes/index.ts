@@ -131,10 +131,13 @@ export type UrlStyle = {
   flatPosts?: boolean
 }
 
-type TenantUrlFields = {
-  trailingSlash?: boolean | null
-  blogUrlStyle?: string | null
-} | null | undefined
+type TenantUrlFields =
+  | {
+      trailingSlash?: boolean | null
+      blogUrlStyle?: string | null
+    }
+  | null
+  | undefined
 
 /** The URL policy stored in a tenant document. */
 export const urlStyleOf = (tenant: TenantUrlFields): UrlStyle => ({

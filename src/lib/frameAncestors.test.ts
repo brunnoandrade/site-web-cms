@@ -9,7 +9,10 @@ describe('frameAncestors', () => {
 
   it('adds the origin of SERVER_URL and the admin host', () => {
     expect(
-      frameAncestors({ SERVER_URL: 'https://cms.hml.digio.com.br/', ADMIN_HOST: 'admin.digio.com.br' }),
+      frameAncestors({
+        SERVER_URL: 'https://cms.hml.digio.com.br/',
+        ADMIN_HOST: 'admin.digio.com.br',
+      }),
     ).toBe("'self' https://cms.hml.digio.com.br https://admin.digio.com.br")
   })
 

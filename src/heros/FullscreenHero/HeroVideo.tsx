@@ -26,7 +26,14 @@ type Props = {
  * must be that frame; without one the black hero shows until the first frame. With reduced motion it does not play
  * (it shows the first frame of the video). There is no pause button, like the current site.
  */
-export const HeroVideo: React.FC<Props> = ({ src, srcMobile, breakpoint = 768, className, aspectMobile, aspectDesktop }) => {
+export const HeroVideo: React.FC<Props> = ({
+  src,
+  srcMobile,
+  breakpoint = 768,
+  className,
+  aspectMobile,
+  aspectDesktop,
+}) => {
   const ref = useRef<HTMLVideoElement>(null)
 
   useEffect(() => {

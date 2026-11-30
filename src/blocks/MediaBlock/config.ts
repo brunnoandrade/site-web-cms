@@ -18,7 +18,10 @@ export const MediaBlock: Block = {
       label: 'Imagem (celular)',
       type: 'upload',
       relationTo: 'media',
-      admin: { description: 'Opcional. Usada em telas com menos de 992px; a imagem ocupa a largura do conteúdo.' },
+      admin: {
+        description:
+          'Opcional. Usada em telas com menos de 992px; a imagem ocupa a largura do conteúdo.',
+      },
     },
     {
       name: 'background',

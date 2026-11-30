@@ -8,7 +8,9 @@ const isWeak = (value: string | undefined) =>
  * (the `change-me` values of the .env.example files). Local http setups are not affected, and
  * the Docker build, which runs without secrets, is skipped.
  */
-export const assertStrongSecrets = (env: Record<string, string | undefined> = process.env): void => {
+export const assertStrongSecrets = (
+  env: Record<string, string | undefined> = process.env,
+): void => {
   if (env.NEXT_PHASE === 'phase-production-build') return
   if (env.NODE_ENV !== 'production' || !env.SERVER_URL?.startsWith('https://')) return
 

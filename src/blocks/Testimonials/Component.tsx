@@ -40,7 +40,10 @@ export const TestimonialsBlock: React.FC<TestimonialsBlockProps> = ({ theme, hea
   return (
     <Section theme={theme ?? 'blue'}>
       <div className="container">
-        <Carousel heading={<SectionHeading className="text-left">{heading}</SectionHeading>} label={heading}>
+        <Carousel
+          heading={<SectionHeading className="text-left">{heading}</SectionHeading>}
+          label={heading}
+        >
           {items.map((item, i) => (
             <figure
               key={item.id ?? i}

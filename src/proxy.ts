@@ -103,7 +103,5 @@ export async function proxy(request: NextRequest) {
 export const config = {
   // Everything except Next.js internals and static files. /admin, /auth and /api are matched on
   // purpose: see isAdminPath and isPublicApiPath.
-  matcher: [
-    '/((?!_next/|next/|brand/|fonts/|favicon\\.ico|favicon\\.svg).*)',
-  ],
+  matcher: ['/((?!_next/|next/|brand/|fonts/|favicon\\.ico|favicon\\.svg).*)'],
 }

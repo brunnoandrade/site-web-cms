@@ -12,11 +12,11 @@ const GAP = 20
  * slide is reachable). Round buttons (from 992px) and a dot indicator move one slide at a time; no
  * autoplay (WCAG 2.2.2). The heading sits on the left from 992px and the track bleeds to the right edge.
  */
-export const Carousel: React.FC<{ heading: React.ReactNode; label: string; children: React.ReactNode[] }> = ({
-  heading,
-  label,
-  children,
-}) => {
+export const Carousel: React.FC<{
+  heading: React.ReactNode
+  label: string
+  children: React.ReactNode[]
+}> = ({ heading, label, children }) => {
   const track = useRef<HTMLUListElement>(null)
   const [state, setState] = useState({ index: 0, pages: 1, start: true, end: false })
 

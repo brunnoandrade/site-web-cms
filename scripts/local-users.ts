@@ -24,12 +24,36 @@ type Profile = {
 
 const profiles: Profile[] = [
   { email: 'admin@digio.local', name: 'Super Admin', roles: ['super-admin'] },
-  { email: 'admin.digio@digio.local', name: 'Admin Digio', tenants: [{ slug: 'digio', roles: ['admin'] }] },
-  { email: 'editor.digio@digio.local', name: 'Editor Digio', tenants: [{ slug: 'digio', roles: ['editor'] }] },
-  { email: 'seo.digio@digio.local', name: 'SEO Digio', tenants: [{ slug: 'digio', roles: ['seo'] }] },
-  { email: 'admin.uber@digio.local', name: 'Admin Uber Conta', tenants: [{ slug: 'uber-conta', roles: ['admin'] }] },
-  { email: 'editor.uber@digio.local', name: 'Editor Uber Conta', tenants: [{ slug: 'uber-conta', roles: ['editor'] }] },
-  { email: 'seo.uber@digio.local', name: 'SEO Uber Conta', tenants: [{ slug: 'uber-conta', roles: ['seo'] }] },
+  {
+    email: 'admin.digio@digio.local',
+    name: 'Admin Digio',
+    tenants: [{ slug: 'digio', roles: ['admin'] }],
+  },
+  {
+    email: 'editor.digio@digio.local',
+    name: 'Editor Digio',
+    tenants: [{ slug: 'digio', roles: ['editor'] }],
+  },
+  {
+    email: 'seo.digio@digio.local',
+    name: 'SEO Digio',
+    tenants: [{ slug: 'digio', roles: ['seo'] }],
+  },
+  {
+    email: 'admin.uber@digio.local',
+    name: 'Admin Uber Conta',
+    tenants: [{ slug: 'uber-conta', roles: ['admin'] }],
+  },
+  {
+    email: 'editor.uber@digio.local',
+    name: 'Editor Uber Conta',
+    tenants: [{ slug: 'uber-conta', roles: ['editor'] }],
+  },
+  {
+    email: 'seo.uber@digio.local',
+    name: 'SEO Uber Conta',
+    tenants: [{ slug: 'uber-conta', roles: ['seo'] }],
+  },
   {
     email: 'multi@digio.local',
     name: 'Multi propriedade',

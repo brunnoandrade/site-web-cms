@@ -67,8 +67,7 @@ export const hero: Field = {
       name: 'media',
       type: 'upload',
       admin: {
-        condition: (_, { type } = {}) =>
-          ['brand', 'fullscreen', 'cover'].includes(type),
+        condition: (_, { type } = {}) => ['brand', 'fullscreen', 'cover'].includes(type),
       },
       relationTo: 'media',
       required: true,

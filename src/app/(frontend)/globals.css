@@ -255,7 +255,8 @@
 }
 
 /* Uber Conta: every clickable element shows the pointer (Tailwind 4 resets buttons to default). */
-[data-theme='uber-conta'] :is(a[href], button:not(:disabled), summary, [role='button']:not([aria-disabled='true'])) {
+[data-theme='uber-conta']
+  :is(a[href], button:not(:disabled), summary, [role='button']:not([aria-disabled='true'])) {
   cursor: pointer;
 }
 
@@ -510,7 +511,9 @@
   [role='button']:not([aria-disabled='true']),
   [role='tab'],
   [role='menuitem'],
-  input:is([type='button'], [type='submit'], [type='reset'], [type='checkbox'], [type='radio']):not(:disabled) {
+  input:is([type='button'], [type='submit'], [type='reset'], [type='checkbox'], [type='radio']):not(
+      :disabled
+    ) {
     cursor: pointer;
   }
   :disabled,

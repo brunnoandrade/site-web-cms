@@ -133,7 +133,9 @@ describe('url style per property', () => {
     )
     expect(withStyle('/pix?utm=a', {})).toBe('/pix/?utm=a')
     expect(withStyle('#secao', noSlash)).toBe('#secao')
-    expect(withStyle('https://uberconta.onelink.me/asYc/abc/', noSlash)).toBe('https://uberconta.onelink.me/asYc/abc/')
+    expect(withStyle('https://uberconta.onelink.me/asYc/abc/', noSlash)).toBe(
+      'https://uberconta.onelink.me/asYc/abc/',
+    )
     expect(withStyle('mailto:a@b.com', noSlash)).toBe('mailto:a@b.com')
   })
 })

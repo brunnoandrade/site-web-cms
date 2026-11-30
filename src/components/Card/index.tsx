@@ -59,7 +59,11 @@ export const Card: React.FC<{
         {titleToUse && (
           <h3 className="text-lg font-semibold leading-snug">
             {/* eslint-disable-next-line react-hooks/refs -- see card ref above */}
-            <Link className="focus-visible:underline group-hover:underline" href={href} ref={link.ref}>
+            <Link
+              className="focus-visible:underline group-hover:underline"
+              href={href}
+              ref={link.ref}
+            >
               {titleToUse}
             </Link>
           </h3>

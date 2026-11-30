@@ -1,7 +1,7 @@
 'use client'
 
 import { ArrowLeft, ArrowRight } from 'lucide-react'
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 
 import { cn } from '@/utilities/ui'
 
@@ -25,7 +25,6 @@ export const CarouselScroller: React.FC<{
   const count = children.length
   const loops = count > 1
   const reps = loops ? 3 : 1
-  const [ready, setReady] = useState(false)
 
   // Start on the middle set, with its first card at the container's edge, then show the row.
   useLayoutEffect(() => {
@@ -39,7 +38,8 @@ export const CarouselScroller: React.FC<{
     el?.querySelectorAll('[data-copy] a, [data-copy] button').forEach((node) =>
       node.setAttribute('tabindex', '-1'),
     )
-    setReady(true)
+    // Set on the DOM node, not in state: showing the row needs no new render.
+    el?.setAttribute('data-ready', '')
   }, [reps, count])
 
   // Past the middle set, jump one set back or forward: the cards are identical, so nothing moves.
@@ -100,7 +100,7 @@ export const CarouselScroller: React.FC<{
           // Digio phones: the current card sits in the middle, its neighbours peek on both sides.
           'digio:max-lg:px-[max(1rem,calc((100%-18.75rem)/2))] digio:max-lg:[scroll-padding-inline:0] digio:max-lg:[&>li]:snap-center',
           'transition-opacity duration-300',
-          !ready && 'opacity-0',
+          '[&:not([data-ready])]:opacity-0',
         )}
         data-carousel
         onScroll={onScroll}

@@ -11,7 +11,9 @@ const labels: Record<string, ReturnType<typeof t>> = {
 
 /** The plugin's own fields come with labels derived from their names (English): label them. */
 export const labelSearchField = (field: Field): Field =>
-  'name' in field && field.name && labels[field.name] ? { ...field, label: labels[field.name] } : field
+  'name' in field && field.name && labels[field.name]
+    ? { ...field, label: labels[field.name] }
+    : field
 
 export const searchFields: Field[] = [
   {

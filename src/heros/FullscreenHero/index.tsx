@@ -42,7 +42,8 @@ export const FullscreenHero: React.FC<Page['hero']> = ({
   const cover =
     'absolute inset-x-0 bottom-[100px] z-[1] h-auto w-full md:inset-x-auto md:bottom-auto md:right-0 md:top-0 md:h-full md:min-h-[900px] md:w-auto md:max-w-full md:object-cover'
   // Box of the video: its proportion is the poster's, so the space is reserved before the file loads.
-  const posterOf = (value: typeof poster) => (typeof value === 'object' && value?.width && value.height ? value : null)
+  const posterOf = (value: typeof poster) =>
+    typeof value === 'object' && value?.width && value.height ? value : null
   const mobilePoster = posterOf(posterMobile) ?? posterOf(poster)
   const desktopPoster = posterOf(poster)
   const cta = Array.isArray(links) ? links[0]?.link : undefined
@@ -67,8 +68,12 @@ export const FullscreenHero: React.FC<Page['hero']> = ({
             sizes="100vw"
           />
           <HeroVideo
-            aspectDesktop={desktopPoster ? `${desktopPoster.width} / ${desktopPoster.height}` : undefined}
-            aspectMobile={mobilePoster ? `${mobilePoster.width} / ${mobilePoster.height}` : undefined}
+            aspectDesktop={
+              desktopPoster ? `${desktopPoster.width} / ${desktopPoster.height}` : undefined
+            }
+            aspectMobile={
+              mobilePoster ? `${mobilePoster.width} / ${mobilePoster.height}` : undefined
+            }
             className={cover}
             src={videoSrc}
             srcMobile={videoMobileSrc}
@@ -106,7 +111,9 @@ export const FullscreenHero: React.FC<Page['hero']> = ({
               className="my-8 max-md:mb-4 max-md:mt-auto md:w-fit"
               size="lg"
             >
-              <ArrowRightIcon className={cn('size-[15px]', isAnchor ? 'rotate-90' : 'max-md:rotate-90')} />
+              <ArrowRightIcon
+                className={cn('size-[15px]', isAnchor ? 'rotate-90' : 'max-md:rotate-90')}
+              />
             </CMSLink>
           )}
 

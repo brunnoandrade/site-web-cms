@@ -17,7 +17,10 @@ export const Faq: Block = {
       defaultValue: 'cards',
       options: [
         {
-          label: t('Cards (uma aberta por vez, a primeira aberta)', 'Cards (one open at a time, first open)'),
+          label: t(
+            'Cards (uma aberta por vez, a primeira aberta)',
+            'Cards (one open at a time, first open)',
+          ),
           value: 'cards',
         },
       ],
@@ -32,13 +35,18 @@ export const Faq: Block = {
       required: true,
       minRows: 1,
     },
-    { name: 'enableMoreLink', label: t('Link "Outras dúvidas"', '"More questions" link'), type: 'checkbox' },
+    {
+      name: 'enableMoreLink',
+      label: t('Link "Outras dúvidas"', '"More questions" link'),
+      type: 'checkbox',
+    },
     link({
       appearances: false,
       overrides: {
         name: 'moreLink',
         admin: {
-          condition: (_: unknown, siblingData: { enableMoreLink?: boolean }) => Boolean(siblingData?.enableMoreLink),
+          condition: (_: unknown, siblingData: { enableMoreLink?: boolean }) =>
+            Boolean(siblingData?.enableMoreLink),
         },
       },
     }),

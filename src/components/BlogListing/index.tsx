@@ -65,7 +65,11 @@ export async function BlogListing({ tenant, category, page }: Props) {
         urls={urls}
         current={category}
         hero={blogPage?.hero}
-        heroNode={draft && blogPage ? <LivePreviewHero cmsURL={getCMSPublicURL()} initialData={blogPage} /> : undefined}
+        heroNode={
+          draft && blogPage ? (
+            <LivePreviewHero cmsURL={getCMSPublicURL()} initialData={blogPage} />
+          ) : undefined
+        }
         hrefFor={hrefFor}
         page={posts.page ?? 1}
         posts={posts.docs}

@@ -37,7 +37,11 @@ export const TimelineBlock: React.FC<Props> = ({ heading, text, items }) => (
               </h6>
             </div>
             <h3 className="m-0 text-xl font-semibold">{item.title}</h3>
-            {item.text && <p className="mb-0 mt-2 min-h-[95px] text-sm font-light text-[#4b4b4b]">{item.text}</p>}
+            {item.text && (
+              <p className="mb-0 mt-2 min-h-[95px] text-sm font-light text-[#4b4b4b]">
+                {item.text}
+              </p>
+            )}
           </div>
         ))}
       </Strip>

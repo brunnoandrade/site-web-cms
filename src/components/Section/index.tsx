@@ -20,7 +20,13 @@ type Props = React.HTMLAttributes<HTMLElement> & {
   spacing?: 'default' | 'none'
 }
 
-export const Section: React.FC<Props> = ({ theme, spacing = 'default', className, children, ...rest }) => (
+export const Section: React.FC<Props> = ({
+  theme,
+  spacing = 'default',
+  className,
+  children,
+  ...rest
+}) => (
   <section
     className={cn(themes[theme ?? 'light'], spacing === 'default' && 'section-spacing', className)}
     data-section-theme={theme ?? 'light'}
@@ -31,7 +37,10 @@ export const Section: React.FC<Props> = ({ theme, spacing = 'default', className
 )
 
 /** Section title: 32px on mobile, 48px on desktop (Uber Conta scale). */
-export const SectionHeading: React.FC<React.HTMLAttributes<HTMLHeadingElement>> = ({ className, ...rest }) => (
+export const SectionHeading: React.FC<React.HTMLAttributes<HTMLHeadingElement>> = ({
+  className,
+  ...rest
+}) => (
   <h2
     className={cn('text-3xl font-semibold tracking-tight md:text-title', className)}
     data-slot="section-heading"

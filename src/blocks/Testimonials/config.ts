@@ -9,7 +9,12 @@ export const Testimonials: Block = {
   labels: { singular: t('Depoimentos', 'Testimonials'), plural: t('Depoimentos', 'Testimonials') },
   fields: [
     sectionTheme('blue'),
-    { name: 'heading', label: t('Título da seção', 'Section heading'), type: 'text', required: true },
+    {
+      name: 'heading',
+      label: t('Título da seção', 'Section heading'),
+      type: 'text',
+      required: true,
+    },
     {
       name: 'items',
       label: t('Depoimentos', 'Testimonials'),
@@ -30,7 +35,11 @@ export const Testimonials: Block = {
           },
         },
         { name: 'author', label: t('Nome', 'Name'), type: 'text', required: true },
-        { name: 'detail', label: t('Complemento (ex.: cliente desde 2020)', 'Detail (e.g. customer since 2020)'), type: 'text' },
+        {
+          name: 'detail',
+          label: t('Complemento (ex.: cliente desde 2020)', 'Detail (e.g. customer since 2020)'),
+          type: 'text',
+        },
       ],
     },
   ],
