@@ -19,18 +19,19 @@ test.describe('website', () => {
   })
 
   test('pages render the blocks', async ({ page }) => {
-    await page.goto(`${DIGIO}/componentes/`)
-    await expect(page.getByRole('table')).toBeVisible()
-    await page.getByText('O cartão tem anuidade?').click()
-    await expect(page.getByText('Não. O cartão não tem anuidade.')).toBeVisible()
+    await page.goto(`${DIGIO}/`)
+    await expect(page.getByRole('heading', { name: 'Do que você precisa?' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Perguntas Frequentes' })).toBeVisible()
+    await page.getByText('O Digio é confiável?').click()
+    await expect(page.getByText('instituição financeira do Grupo Bradesco')).toBeVisible()
   })
 
   test('adds the trailing slash in one hop, keeping the query string', async ({ request }) => {
-    const res = await request.get(`${DIGIO}/componentes?utm_source=e2e`, { maxRedirects: 0 })
+    const res = await request.get(`${DIGIO}/central-de-ajuda?utm_source=e2e`, { maxRedirects: 0 })
     expect(res.status()).toBe(308)
     // Same-site redirects use a relative Location.
     expect(new URL(res.headers().location!, DIGIO).toString()).toBe(
-      `${DIGIO}/componentes/?utm_source=e2e`,
+      `${DIGIO}/central-de-ajuda/?utm_source=e2e`,
     )
   })
 
@@ -43,12 +44,12 @@ test.describe('website', () => {
     const robots = await (await request.get(`${UBER_CONTA}/robots.txt`)).text()
     expect(robots).toContain(`Sitemap: ${UBER_CONTA}/sitemap.xml`)
     expect(await (await request.get(`${DIGIO}/pages-sitemap.xml`)).text()).toContain(
-      `${DIGIO}/componentes/`,
+      `${DIGIO}/central-de-ajuda/`,
     )
     // /sitemap.xml lists the URLs directly, not just the child sitemaps.
     const all = await (await request.get(`${DIGIO}/sitemap.xml`)).text()
     expect(all).toContain('<urlset')
-    expect(all).toContain(`${DIGIO}/componentes/`)
+    expect(all).toContain(`${DIGIO}/central-de-ajuda/`)
   })
 
   test('blog keeps the WordPress URLs', async ({ page, request }) => {
@@ -79,7 +80,7 @@ test.describe('website', () => {
     request,
   }) => {
     await page.goto(`${DIGIO}/central-de-ajuda/`)
-    await expect(page.locator('h1')).toHaveText('Central de Ajuda')
+    await expect(page.locator('h1')).toHaveText('Qual sua dúvida?')
 
     await page.getByRole('link', { name: /Cartão Digio/ }).click()
     await expect(page).toHaveURL(`${DIGIO}/central-de-ajuda/cartao-digio/`)

@@ -4,8 +4,10 @@ import React from 'react'
 
 import { AdminBar } from '@/components/AdminBar'
 import { AnchorScroll } from '@/components/AnchorScroll'
+import { HandTalk } from '@/components/HandTalk'
 import { JsonLd } from '@/components/JsonLd'
 import { Tracking } from '@/components/Tracking'
+import { ClickEvents } from '@/components/Tracking/ClickEvents'
 import { appNode, siteNodes } from '@/lib/jsonld'
 import { siteSearchPath } from '@/lib/helpStyle'
 import { themeColorOf, themeStyle } from '@/lib/themes'
@@ -49,6 +51,9 @@ export default async function TenantLayout({ children, params }: Args) {
           preview: isEnabled,
         }}
       />
+      {/* Event names of the current Digio site (its GTM container). */}
+      {!isEnabled && tenant.slug === 'digio' && <ClickEvents />}
+      {!isEnabled && <HandTalk avatar={tenant.handTalk?.avatar} token={tenant.handTalk?.token} />}
       {!isEnabled && (
         <Tracking
           consentBanner={tenant.tracking?.consentBanner}

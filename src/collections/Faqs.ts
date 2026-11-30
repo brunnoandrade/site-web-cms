@@ -1,3 +1,10 @@
+import {
+  FixedToolbarFeature,
+  lexicalEditor,
+  OrderedListFeature,
+  UnorderedListFeature,
+  UploadFeature,
+} from '@payloadcms/richtext-lexical'
 import type { CollectionConfig } from 'payload'
 import { slug } from '../fields/slug'
 
@@ -20,14 +27,29 @@ export const Faqs: CollectionConfig = {
   admin: {
     group: t('Central de ajuda', 'Help center'),
     useAsTitle: 'question',
-    defaultColumns: ['question', 'category', 'updatedAt'],
+    defaultColumns: ['question', 'updatedAt'],
   },
   fields: [
     { name: 'question', label: t('Pergunta', 'Question'), type: 'text', required: true },
     // URL in the help center: /central-de-ajuda/<topico>/<slug>/ (see help-topics). Optional in
     // the database: FAQs used only in page blocks do not need one.
     slug({ useAsSlug: 'question', disableUnique: true, required: false }),
-    { name: 'answer', label: t('Resposta', 'Answer'), type: 'richText', required: true },
+    {
+      name: 'answer',
+      label: t('Resposta', 'Answer'),
+      type: 'richText',
+      required: true,
+      // Answers have numbered steps, bullet lists and screenshots.
+      editor: lexicalEditor({
+        features: ({ rootFeatures }) => [
+          ...rootFeatures,
+          OrderedListFeature(),
+          UnorderedListFeature(),
+          UploadFeature({ enabledCollections: ['media'] }),
+          FixedToolbarFeature(),
+        ],
+      }),
+    },
     {
       // Overrides of what the page would show in search results; empty uses the question/category.
       name: 'seo',
@@ -43,7 +65,11 @@ export const Faqs: CollectionConfig = {
       label: t('Categoria da ajuda', 'Help category'),
       type: 'relationship',
       relationTo: 'help-categories',
-      admin: { position: 'sidebar' },
+      admin: {
+        position: 'sidebar',
+        // Shown only for properties with the flat help center.
+        components: { Field: '@/components/admin/HelpCategoryField#HelpCategoryField' },
+      },
     },
   ],
   hooks: { afterChange: [revalidate.afterChange], afterDelete: [revalidate.afterDelete] },

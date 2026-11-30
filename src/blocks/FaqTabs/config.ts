@@ -8,8 +8,8 @@ export const FaqTabs: Block = {
   slug: 'faqTabs',
   interfaceName: 'FaqTabsBlock',
   labels: {
-    singular: t('Perguntas frequentes (abas)', 'FAQ (tabs)'),
-    plural: t('Perguntas frequentes (abas)', 'FAQ (tabs)'),
+    singular: t('Perguntas em abas', 'FAQ (tabs)'),
+    plural: t('Perguntas em abas', 'FAQ (tabs)'),
   },
   fields: [
     {

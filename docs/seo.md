@@ -90,7 +90,7 @@ Aba **Indexação e ícones** de Propriedades:
 
 ## Dados públicos das propriedades
 
-`src/endpoints/seed/tenant-profiles.ts` (aplicado pelo `bootstrap:dev` e por `npm run tenants:profile`) preenche em Propriedades o que vem dos sites atuais: GTM, empresa (razão social, CNPJ, endereço, SAC), redes sociais, descrição padrão e ícones. Fontes: rodapé, `<head>` e scripts de digio.com.br e ubercontabrasil.com.br.
+`src/endpoints/seed/tenant-profiles.ts` (aplicado pelo `bootstrap:dev` e por `npm run tenants:profile`) preenche em Propriedades o que vem dos sites atuais: GTM, Hand Talk (`docs/acessibilidade.md`), empresa (razão social, CNPJ, endereço, SAC), redes sociais, descrição padrão e ícones. Fontes: rodapé, `<head>` e scripts de digio.com.br e ubercontabrasil.com.br.
 
 - **GTM:** Digio `GTM-536PM49`; Uber Conta `GTM-PFPD9ZJ`. Não disparam em localhost (`NEXT_PUBLIC_TRACKING_ON_LOCALHOST=true` liga para testar).
 - **Banner de consentimento:** desligado nas duas (a ferramenta de consentimento do site atual vem pelo GTM; ver `docs/virada.md`).

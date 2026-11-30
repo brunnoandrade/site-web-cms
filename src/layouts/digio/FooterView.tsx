@@ -56,6 +56,7 @@ const Channels: React.FC<{ group: Group }> = ({ group }) => {
           {item.linkLabel && item.linkUrl && (
             <a
               className="inline-flex items-center gap-1.5 text-xs font-bold leading-5 transition-colors lg:mt-1 hover:text-[var(--nav-hover,#40ede2)]"
+              data-track-label={item.name || group.title}
               href={item.linkUrl}
               {...(/^https?:/.test(item.linkUrl)
                 ? { rel: 'noopener noreferrer', target: '_blank' }
@@ -90,10 +91,18 @@ export const FooterView: React.FC<{ data: Partial<FooterType> }> = ({ data: foot
   }
 
   return (
-    <footer className="mt-auto bg-gradient-to-b from-[var(--footer-from,#0047bd)] to-navy-900 text-white">
+    <footer
+      data-site-footer
+      className="mt-auto bg-gradient-to-b from-[var(--footer-from,#0047bd)] to-navy-900 text-white"
+    >
       <div className="container grid gap-10 pb-10 pt-12 lg:grid-cols-4 lg:gap-x-4 lg:pb-20 lg:pt-10">
         <div>
-          <Link aria-label="Digio, página inicial" className="block w-fit" href="/">
+          <Link
+            aria-label="Digio, página inicial"
+            className="block w-fit"
+            data-track-ignore
+            href="/"
+          >
             {footerData.logoMobile ? (
               <>
                 <BrandLogo className="h-12 max-lg:hidden" image={footerData.logo} variant="white" />

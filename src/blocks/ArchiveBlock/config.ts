@@ -2,6 +2,7 @@ import type { Block } from 'payload'
 
 import { link } from '../../fields/link'
 import { sectionTheme } from '../../fields/sectionTheme'
+import { t } from '../../utilities/labels'
 
 import {
   FixedToolbarFeature,
@@ -19,9 +20,8 @@ export const Archive: Block = {
       name: 'variant',
       label: 'Estilo',
       type: 'select',
-      defaultValue: 'grid',
+      defaultValue: 'editorial',
       options: [
-        { label: 'Grade de cards', value: 'grid' },
         { label: 'Carrossel (título à esquerda)', value: 'carousel' },
         { label: 'Editorial (título no topo, 3 cards com descrição)', value: 'editorial' },
       ],
@@ -30,9 +30,6 @@ export const Archive: Block = {
       name: 'eyebrow',
       label: 'Texto acima do título',
       type: 'text',
-      admin: {
-        condition: (_, siblingData) => ['carousel', 'editorial'].includes(siblingData.variant),
-      },
     },
     {
       name: 'feedUrl',
@@ -156,7 +153,7 @@ export const Archive: Block = {
     }),
   ],
   labels: {
-    plural: 'Archives',
-    singular: 'Archive',
+    plural: t('Posts do blog', 'Blog posts'),
+    singular: t('Posts do blog', 'Blog posts'),
   },
 }

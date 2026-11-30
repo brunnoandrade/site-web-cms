@@ -10,6 +10,8 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import type { Payload, Where } from 'payload'
 
+import { withFooterLinks, withHeaderLinks, withHomeLinks } from './digio-links'
+
 const dir = path.resolve(process.cwd(), 'src/endpoints/seed/digio-assets')
 
 const node = (text: string, bold = false) => ({
@@ -168,7 +170,7 @@ export async function seedDigioHome(payload: Payload) {
     await faq(
       'O que é o Digio?',
       'O Digio é um banco digital do Grupo Bradesco, com conta, cartão de crédito, empréstimos, seguros e investimentos. Você contrata e resolve tudo pelo app.',
-      { label: 'Conhecer o Digio', url: '/' },
+      { label: 'Conhecer o Digio', url: 'https://www.digio.com.br/conheca-o-digio' },
     ),
     await faq(
       'O Digio é confiável?',
@@ -284,7 +286,7 @@ export async function seedDigioHome(payload: Payload) {
         { label: 'Baixar o app', icon: 'smartphone' as const, link: custom('Baixar o app', '/') },
       ],
       enableSearch: true,
-      searchLink: custom('Buscar', '/search/'),
+      faqSearch: true,
     },
     {
       blockType: 'showcase' as const,
@@ -478,18 +480,18 @@ export async function seedDigioHome(payload: Payload) {
   const {
     docs: [home],
   } = await payload.find({ collection: 'pages', where, limit: 1, depth: 0 })
-  const data = {
+  const data = withHomeLinks({
     title: 'Home',
     slug: 'home',
     tenant: tenant.id,
     _status: 'published' as const,
     hero,
     layout,
-  }
+  })
   if (home) await payload.update({ collection: 'pages', id: home.id, data: data as never })
   else await payload.create({ collection: 'pages', data: data as never })
 
-  // Header: mega menus of the design (links point to "/" until the pages exist) and the CTA.
+  // Header: mega menus of the design and the CTA (destinations in digio-links.ts).
   type Entry = [title: string, icon: string, description: string]
   const entry = ([title, icon, description]: Entry) => ({
     icon,
@@ -535,7 +537,7 @@ export async function seedDigioHome(payload: Payload) {
       ...(footerLabel ? { footerLink: custom(footerLabel, '/') } : {}),
     },
   })
-  const header = {
+  const header = withHeaderLinks({
     _status: 'published' as const,
     tenant: tenant.id,
     enableCta: true,
@@ -619,7 +621,7 @@ export async function seedDigioHome(payload: Payload) {
         ],
       ]),
     ],
-  }
+  })
   const {
     docs: [existing],
   } = await payload.find({
@@ -638,7 +640,7 @@ export async function seedDigioHome(payload: Payload) {
     stack,
     links: labels.map((label) => ({ link: custom(label, '/') })),
   })
-  const footer = {
+  const footer = withFooterLinks({
     _status: 'published' as const,
     tenant: tenant.id,
     socials: ['instagram', 'tiktok', 'x', 'facebook', 'linkedin', 'youtube', 'spotify'].map(
@@ -736,7 +738,7 @@ export async function seedDigioHome(payload: Payload) {
     legalText: '© 2026 Banco Digio S.A. - Instituição financeira. 27.098.060/0001-45.',
     address: 'Alameda Xingu, 512 Alphaville/SP - 7° andar',
     credit: 'Em parceria com a **Orbital**',
-  }
+  })
   const {
     docs: [existingFooter],
   } = await payload.find({

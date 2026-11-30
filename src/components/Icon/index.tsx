@@ -28,6 +28,25 @@ import {
   Users,
   Wallet,
   Wrench,
+  ReceiptText,
+  MonitorSmartphone,
+  Gauge,
+  ShoppingBag,
+  Truck,
+  SmartphoneCharging,
+  ScanBarcode,
+  Nfc,
+  WalletCards,
+  HandCoins,
+  TrendingUp,
+  Handshake,
+  ShieldAlert,
+  BadgePercent,
+  Coins,
+  CalendarCheck,
+  RefreshCw,
+  Gem,
+  Repeat,
   createLucideIcon,
   type LucideProps,
 } from 'lucide-react'
@@ -44,7 +63,7 @@ const Tooth = createLucideIcon('Tooth', [
   ],
 ])
 
-// Same names as the CMS icon field (src/fields/icon.ts). Keep both lists in sync.
+// Same names as the CMS icon lists (ICONS and HELP_ICONS in src/fields/icon.ts). Keep both lists in sync.
 const icons = {
   accessibility: Accessibility,
   briefcase: Briefcase,
@@ -76,6 +95,25 @@ const icons = {
   smartphone: Smartphone,
   wallet: Wallet,
   wrench: Wrench,
+  'receipt-text': ReceiptText,
+  'monitor-smartphone': MonitorSmartphone,
+  gauge: Gauge,
+  'shopping-bag': ShoppingBag,
+  truck: Truck,
+  'smartphone-charging': SmartphoneCharging,
+  'scan-barcode': ScanBarcode,
+  nfc: Nfc,
+  'wallet-cards': WalletCards,
+  'hand-coins': HandCoins,
+  'trending-up': TrendingUp,
+  handshake: Handshake,
+  'shield-alert': ShieldAlert,
+  'badge-percent': BadgePercent,
+  coins: Coins,
+  'calendar-check': CalendarCheck,
+  'refresh-cw': RefreshCw,
+  gem: Gem,
+  repeat: Repeat,
 } as const
 
 export type IconName = keyof typeof icons

@@ -6,7 +6,7 @@ import type { Payload, PayloadRequest } from 'payload'
 
 import type { Media, Tenant } from '@/payload-types'
 
-import { custom, richText } from './home'
+import { custom, richText } from './lexical'
 import { href, richHeading } from './uber-product-page'
 
 type Args = {

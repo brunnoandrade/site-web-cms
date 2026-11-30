@@ -42,7 +42,11 @@ export const SimulatorCard: React.FC<Props> = (card) => {
   const prefix = <span className="font-normal text-black/40">R$</span>
 
   return (
-    <div className="mt-8 rounded-3xl bg-lilac-50 p-5 text-navy-900 shadow-xl max-lg:p-6 lg:absolute lg:bottom-[8.6rem] lg:right-8 lg:mt-0 lg:w-[16.9rem] digio:max-lg:relative digio:max-lg:rounded-2xl digio:max-lg:p-4 digio:max-lg:before:absolute digio:max-lg:before:-inset-x-4 digio:max-lg:before:-top-[1.0625rem] digio:max-lg:before:h-px digio:max-lg:before:bg-white/15">
+    <div
+      data-track-action="banner"
+      data-track-label={card.title || undefined}
+      className="mt-8 rounded-3xl bg-lilac-50 p-5 text-navy-900 shadow-xl max-lg:p-6 lg:absolute lg:bottom-[8.6rem] lg:right-8 lg:mt-0 lg:w-[16.9rem] digio:max-lg:relative digio:max-lg:rounded-2xl digio:max-lg:p-4 digio:max-lg:before:absolute digio:max-lg:before:-inset-x-4 digio:max-lg:before:-top-[1.0625rem] digio:max-lg:before:h-px digio:max-lg:before:bg-white/15"
+    >
       {card.title && <p className="text-base font-semibold digio:max-lg:text-sm">{card.title}</p>}
       {terms ? (
         <>

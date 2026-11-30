@@ -196,12 +196,14 @@ export const ShowcaseBlock: React.FC<ShowcaseBlockProps> = ({
           )}
         </div>
 
-        <ShowcaseTrack>
-          {[
-            ...(first ? [<WideCard item={first} key="wide" />] : []),
-            ...rest.map((item, i) => <TallCard item={item} key={item.id ?? i} />),
-          ]}
-        </ShowcaseTrack>
+        <div data-track-action="card">
+          <ShowcaseTrack>
+            {[
+              ...(first ? [<WideCard item={first} key="wide" />] : []),
+              ...rest.map((item, i) => <TallCard item={item} key={item.id ?? i} />),
+            ]}
+          </ShowcaseTrack>
+        </div>
       </div>
     </section>
   )

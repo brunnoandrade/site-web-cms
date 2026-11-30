@@ -18,7 +18,7 @@ export const hero: Field = {
     {
       name: 'type',
       type: 'select',
-      defaultValue: 'lowImpact',
+      defaultValue: 'none',
       label: t('Tipo de hero', 'Hero type'),
       options: [
         {
@@ -39,18 +39,6 @@ export const hero: Field = {
           // Uber Conta product pages: full-bleed cover image (desktop and mobile), tagline, title, text and one CTA.
           label: 'Imagem de capa (páginas de produto)',
           value: 'cover',
-        },
-        {
-          label: 'High Impact',
-          value: 'highImpact',
-        },
-        {
-          label: 'Medium Impact',
-          value: 'mediumImpact',
-        },
-        {
-          label: 'Low Impact',
-          value: 'lowImpact',
         },
       ],
       required: true,
@@ -80,7 +68,7 @@ export const hero: Field = {
       type: 'upload',
       admin: {
         condition: (_, { type } = {}) =>
-          ['brand', 'fullscreen', 'cover', 'highImpact', 'mediumImpact'].includes(type),
+          ['brand', 'fullscreen', 'cover'].includes(type),
       },
       relationTo: 'media',
       required: true,

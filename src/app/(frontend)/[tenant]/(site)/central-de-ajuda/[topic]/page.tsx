@@ -1,11 +1,9 @@
 import { hasFlatHelp } from '@/lib/helpStyle'
 import type { Metadata } from 'next'
-import { helpIndexPath, helpQuestionPath, helpTopicPath } from '@/routes'
-import Link from 'next/link'
+import { helpTopicPath } from '@/routes'
 import React from 'react'
 
-import { Breadcrumbs } from '@/components/Breadcrumbs'
-import RichText from '@/components/RichText'
+import { HelpHero, ThemeQuestions } from '@/components/HelpCenter'
 import { JsonLd } from '@/components/JsonLd'
 import { QuestionArticle, HelpBackBar } from '@/components/UberHelp'
 import { breadcrumbNode, qaPageNode } from '@/lib/jsonld'
@@ -66,34 +64,10 @@ export default async function HelpTopicPage({ params }: Args) {
   const questions = topicQuestions(topic)
 
   return (
-    <div className="container pt-16 pb-24">
-      <Breadcrumbs
-        items={[{ label: 'Central de Ajuda', href: helpIndexPath }, { label: topic.title }]}
-      />
-      <h1 className="mt-6 mb-4 text-4xl font-semibold">{topic.title}</h1>
-      {topic.summary && <p className="mb-8 text-lg text-muted-foreground">{topic.summary}</p>}
-      {topic.content && <RichText className="mb-8" data={topic.content} enableGutter={false} />}
-
-      {questions.length > 0 && (
-        <section aria-labelledby="perguntas">
-          <h2 id="perguntas" className="mb-4 text-2xl font-semibold">
-            Dúvidas sobre {topic.title}
-          </h2>
-          <ul className="divide-y divide-border border-y border-border">
-            {questions.map((faq) => (
-              <li key={faq.id}>
-                <Link
-                  className="block py-4 hover:underline"
-                  href={helpQuestionPath(topic.slug, faq.slug!)}
-                >
-                  {faq.question}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-    </div>
+    <>
+      <HelpHero titleAs="p" />
+      <ThemeQuestions questions={questions} topic={topic} />
+    </>
   )
 }
 

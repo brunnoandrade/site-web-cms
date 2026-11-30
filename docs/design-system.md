@@ -4,7 +4,7 @@ Cada propriedade tem um tema (`src/lib/themes.ts`) sobre os mesmos blocos. As se
 
 ## Isolamento entre temas (regra obrigatória)
 
-Cada propriedade tem o seu tema. Uma mudança no visual de uma **não pode alterar nenhuma outra**. Blocos, heros, componentes e `globals.css` são compartilhados: qualquer propriedade pode usar qualquer bloco, mesmo os criados para a Digio, e o tema é escolhido separadamente do layout de cabeçalho e rodapé.
+Cada propriedade tem o seu tema. Uma mudança no visual de uma **não pode alterar nenhuma outra**. Blocos, heros, componentes e `globals.css` são compartilhados no código, e o tema é escolhido separadamente do layout de cabeçalho e rodapé. Nas Páginas, cada tema só oferece os seus blocos ("Blocos por tema", abaixo).
 
 Para mudar o visual de uma propriedade:
 
@@ -21,6 +21,52 @@ Não fazer:
 - usar `--ds-*` fora do preset da Digio ou `ds-*` sem a variante `digio:`.
 
 `src/lib/themeIsolation.test.ts` confere as regras do `digio.css`, o uso dos tokens e das classes. Ele não detecta mudança em valor padrão: para isso, revisar o diff e conferir as outras propriedades no navegador.
+
+## Blocos por tema
+
+A gaveta **Adicionar Layout** das Páginas lista só os blocos do tema da propriedade da página (campo **Tema visual**), ao criar e ao editar; salvar com um bloco de outro tema dá erro de validação. A lista fica em `src/blocks/themeBlocks.ts`.
+
+| Tema | Blocos |
+|---|---|
+| `digio` | Barra de atalhos, Cards de destaque, Vídeo com passos, Carrossel de cards, App (foto e benefícios), Banner de destaque, Posts do blog, Perguntas em abas, Chamada final |
+| `uber-conta` | Cards, Depoimentos, Posts do blog, Mídia, Perguntas frequentes, Passo a passo, Imagem com texto, Contatos, Lista de documentos, Apresentação com vídeo, Foto com destaques, Linha do tempo |
+
+Os nomes são os mesmos do catálogo (abaixo), e a ordem da gaveta é a dele: a do primeiro uso nas páginas publicadas, a partir da home. A ordem é fixa, definida no campo `layout` de `collections/Pages`; ao reordenar uma home, ajustar lá. Nomes curtos (até cerca de 22 caracteres) não são cortados no cartão.
+
+Bloco ou tema novo precisa entrar na lista (`themeBlocks.test.ts` falha se um bloco ficar de fora). O filtro vale para as Páginas e o campo hero não é filtrado.
+
+## Catálogo no admin
+
+A tela **Design System** (`/admin/design-system`, no menu lateral logo abaixo de Propriedades) lista as propriedades do usuário em uma tabela com busca, no padrão das outras listagens; ao escolher uma (`?propriedade=<id>`; "Ver documentação do tema", na aba Aparência da propriedade, já abre a dela), mostra **o que ela usa hoje**, com o tema dela. Com uma propriedade aberta, o seletor de propriedade do menu acompanha: abrir a tela seleciona a propriedade nele e escolher outra troca o design system. Para voltar à lista, use "Design System" na trilha do topo ou no menu. É só leitura e aberta a todos os usuários da propriedade. Tudo o que demora mostra um indicador de carregamento: a abertura de uma propriedade, o catálogo, o exemplo ao vivo e as miniaturas.
+
+| Grupo | O que mostra |
+|---|---|
+| Exemplos → Blocos | Como a gaveta "Adicionar Layout": busca e grade com miniatura e nome. Cabeçalho, hero, cada bloco em uso, rodapé e a central de ajuda, com as variações em uso; o exemplo aberto é ao vivo, em 375, 768 ou 1280px |
+| Fundamentos | Cores (com inspeção), tipografia, cantos e ícones |
+| Componentes base | Botões (estados e tamanhos) |
+
+### Miniaturas
+
+Os cartões usam **imagens** (WebP de 480px em `public/brand/design-system/<propriedade>/`), para a galeria abrir sem renderizar páginas; só o exemplo aberto é ao vivo. Elas não se atualizam sozinhas: quando mudar a home, o cabeçalho, o rodapé, a central de ajuda ou o visual de um bloco, com o app no ar rode `npm run design-system:thumbs` (ou `tenant=digio`) e versione os arquivos. O índice é `lib/designSystem/thumbnails.json`; amostra sem imagem aparece como "Sem miniatura". Todas as imagens mostram a versão de computador (1280px), inclusive a de faixas finas como a Barra de atalhos.
+
+A gaveta **Adicionar Layout** das Páginas usa o mesmo comando: uma imagem 3:2 por bloco em `public/brand/design-system/blocks/`, tirada de uma página publicada que o usa (a Digio tem preferência), ligada ao bloco por `withThumbnail` (`lib/designSystem/blockThumbnails.ts`). Bloco oferecido a mais de um tema (hoje só Posts do blog, `archive`) tem uma imagem por tema (`blocks/` para o primeiro, `blocks-<tema>/` para os demais): como o Payload aceita um endereço fixo por bloco, o dele aponta para `/api/block-thumbnail/<bloco>`, que responde com a imagem da propriedade selecionada no admin (cookie `payload-tenant`), sem cache. A rota envia o arquivo em vez de redirecionar: com redirecionamento, o navegador reaproveita a imagem do outro tema enquanto o admin fica aberto. Para refazer só um bloco: `npm run design-system:thumbs block=archive`. Bloco novo precisa de um nome em `examples.ts` e de uma página publicada que o use; sem isso, fica o desenho padrão do Payload. Depois de gerar, reinicie o app se a gaveta ainda mostrar o anterior.
+
+Nas Páginas, o campo **Estilo** dos blocos Cards, Imagem com texto e Posts do blog mostra um cartão com imagem para cada opção (`components/admin/StylePicker`, ligado por `withStylePictures`). As imagens ficam em `public/brand/design-system/styles/`, saem do mesmo comando e vêm da primeira página publicada que usa o estilo (a Digio tem preferência): como Posts do blog é compartilhado, cada estilo dele aparece com o tema de quem o usa. Estilo novo precisa de uma página publicada que o use e de rodar o comando (sem imagem, o cartão mostra "Sem miniatura", e `blockThumbnails.test.ts` falha); bloco novo com estilos entra em `styledBlocks`.
+
+Os exemplos saem do conteúdo publicado: **todas as páginas publicadas** da propriedade (na Digio, só a `home`: `homeOnly` em `inUse`), o cabeçalho, o rodapé e a central de ajuda. A tela não informa a origem. Bloco que deixa de ser usado sai do catálogo; estilo ou fundo diferente de um bloco, e cada formato de hero, vira uma variação (`lib/designSystem/examples.ts`). Não há conteúdo inventado.
+
+Na Digio, `inUse` (`lib/designSystem/components.ts`) lista à mão os botões em uso (variantes `accent`, `outline`, `inverse` e `secondary`; tamanhos `sm`, `default` e `lg`): **atualizar quando um bloco passar a usar outro**. Os ícones são os escolhidos na home, no cabeçalho e nos temas da ajuda.
+
+| Parte | Onde |
+|---|---|
+| Tela do admin, com o iframe | `components/admin/DesignSystem` |
+| Catálogo, com o CSS e as fontes do site | `app/(frontend)/[tenant]/preview-design-system` e `components/DesignSystem` |
+| Tokens e estilos | `lib/designSystem/catalog.ts` (cor nova em `globals.css` precisa entrar; `catalog.test.ts` falha se faltar) |
+| Botões e fundos atrás deles | `lib/designSystem/components.ts` (variante nova quebra a checagem de tipos) |
+
+A rota do site só existe em draft mode, aberta pelo mesmo link assinado do preview. Hover, pressionado e foco aparecem parados porque o catálogo copia, só na própria tela, as regras CSS desses estados para o atributo `data-force` (`lib/designSystem/forcedStates.ts`).
+
+O preset do Uber Conta não define as cores semânticas (`--foreground`, `--primary`, `--secondary`...): o catálogo as mostra com o valor da base, marinho.
 
 ## Design system da Digio
 
@@ -130,19 +176,20 @@ Blog, central de ajuda e busca ficam em `app/(frontend)/[tenant]/(site)/`, cujo 
 | Bloco | Variações e uso | Referência no Uber Conta |
 |---|---|---|
 | Hero **Digio (fundo escuro)** | Título grande, texto, até 2 botões, imagem e aviso legal | Hero |
-| Cards: **destaque** | Card grande com cor de fundo (marinho, azul, lilás ou branco) e imagem | "Conta, cartão e mais" |
 | Cards: **produto** | Card branco com imagem e link "Conhecer →" | Produtos |
 | Cards: **ícones** | Card escuro com ícone turquesa e seta; título à esquerda | Grade de soluções |
-| Cards: **simples** | Título, texto e imagem opcional | — |
 | **Depoimentos** | Carrossel em faixa azul; `**texto**` fica em destaque. Sem rolagem automática (WCAG 2.2.2) | Depoimentos |
 | **Lista de posts** | Título e botão "Ir para o blog" à esquerda, 3 posts à direita | Blog |
-| **FAQ** | Duas colunas, perguntas em `<details>`, link "Outras dúvidas" | FAQ |
-| **Chamada (CTA)** e **Texto** | Com fundo da seção | — |
+| **FAQ** | Perguntas em cards (`<details>`, uma aberta por vez) e link "Outras dúvidas" | FAQ |
 
 Ícones disponíveis (lucide): `src/fields/icon.ts` e `src/components/Icon`.
 
 ## Exemplo
 
-O `bootstrap:dev` cria a home da Digio com todos esses blocos. Os depoimentos são **ilustrativos**: antes de publicar, trocar por depoimentos reais e autorizados.
+O `bootstrap:dev` cria a home de cada propriedade (a da Digio por `seedDigioHome`). Depoimentos de exemplo são **ilustrativos**: antes de publicar, trocar por depoimentos reais e autorizados.
 
 O site tem um único tema (claro). Não há seletor claro/escuro/automático: as cores variam só por seção.
+
+## Itens removidos (27/11/2026)
+
+Para manter só o que está em uso, saíram do código os blocos **Abas com imagem** (`tabs`), **Texto** (`content`) e **Chamada** (`cta`); os heros **High**, **Medium** e **Low Impact** (o padrão de página nova passou a ser "Sem hero"); os estilos **Simples** e **Destaque com imagem** de Cards (padrão agora: Produto), **Lista** de FAQ (só Cards) e **Grade** da lista de posts (padrão agora: Editorial); e a página de demonstração `componentes` e a landing de exemplo. A migração `remove_unused_blocks` converte o conteúdo que ainda usasse esses estilos (hero vira "Sem hero") e **apaga as tabelas dos blocos removidos**.

@@ -11,7 +11,7 @@ type BlockData = { variant?: string }
 const withVariant =
   (...variants: string[]) =>
   (data: unknown, _sibling: unknown, { blockData }: { blockData?: BlockData }) =>
-    variants.includes(blockData?.variant ?? 'simple')
+    variants.includes(blockData?.variant ?? 'product')
 
 export const Cards: Block = {
   slug: 'cards',
@@ -22,13 +22,8 @@ export const Cards: Block = {
       name: 'variant',
       label: t('Estilo', 'Style'),
       type: 'select',
-      defaultValue: 'simple',
+      defaultValue: 'product',
       options: [
-        { label: t('Simples', 'Simple'), value: 'simple' },
-        {
-          label: t('Destaque com imagem (cards grandes)', 'Feature with image (large cards)'),
-          value: 'feature',
-        },
         {
           label: t('Produto (imagem e link "Conhecer")', 'Product (image and "Learn more" link)'),
           value: 'product',
@@ -55,7 +50,10 @@ export const Cards: Block = {
       name: 'heading',
       label: t('Título da seção', 'Section heading'),
       type: 'textarea',
-      admin: { rows: 2, description: t('Enter cria uma quebra de linha.', 'Enter adds a line break.') },
+      admin: {
+        rows: 2,
+        description: t('Enter cria uma quebra de linha.', 'Enter adds a line break.'),
+      },
     },
     { name: 'intro', label: t('Texto de apoio', 'Intro text'), type: 'textarea' },
     {
@@ -195,7 +193,7 @@ export const Cards: Block = {
             { label: t('Lilás claro', 'Light lilac'), value: 'lilac' },
             { label: t('Branco', 'White'), value: 'white' },
           ],
-          admin: { condition: withVariant('feature', 'shortcut') },
+          admin: { condition: withVariant('shortcut') },
         },
         { name: 'enableLink', label: t('Com link', 'With link'), type: 'checkbox' },
         link({

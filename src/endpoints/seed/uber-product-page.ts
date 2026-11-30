@@ -1,6 +1,6 @@
 import { withStyle } from '@/routes'
 
-import { custom } from './home'
+import { custom } from './lexical'
 
 /**
  * A product page of the Uber Conta property, as extracted from the current site by

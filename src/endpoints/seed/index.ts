@@ -7,8 +7,6 @@ import type { Tenant, User } from '@/payload-types'
 
 import { seedUberConta } from './uber-conta'
 import { seedCatalog } from './catalog'
-import { home } from './home'
-import { landing } from './landing'
 import { image1 } from './image-1'
 import { image2 } from './image-2'
 import { imageHero1 } from './image-hero-1'
@@ -44,7 +42,7 @@ const categories = [
   { title: 'Segurança', slug: 'seguranca' },
 ]
 
-/** Property with the full demo content (blog, catalog, help center); Uber Conta has its own. */
+/** Property with the demo blog and help center; Uber Conta has its own content. */
 const MAIN_TENANT = 'digio'
 
 // Skips the website revalidation webhook: the website may not be running while seeding.
@@ -129,7 +127,7 @@ export const seed = async ({
     file: hero1Buffer,
   })
 
-  // The main property (digio) gets the full demo: blog, catalog, help center and components page.
+  // The main property (digio) gets the demo blog and help center.
   if (tenant.slug === 'uber-conta') {
     await seedUberConta({
       payload,
@@ -219,7 +217,7 @@ export const seed = async ({
       enableCta: true,
       cta: { type: 'custom' as const, label: 'Abrir conta', url: '/' },
       navItems: [
-        { link: { type: 'custom' as const, label: 'Cartão', url: '/componentes/' } },
+        { link: { type: 'custom' as const, label: 'Cartão', url: '/' } },
         { link: { type: 'custom' as const, label: 'Ajuda', url: '/central-de-ajuda/' } },
         { link: { type: 'custom' as const, label: 'Blog', url: '/blog/' } },
       ],
@@ -235,10 +233,10 @@ export const seed = async ({
         {
           title: 'Produtos',
           links: [
-            { link: { type: 'custom' as const, label: 'Cartão de crédito', url: '/componentes/' } },
-            { link: { type: 'custom' as const, label: 'Conta digital', url: '/componentes/' } },
+            { link: { type: 'custom' as const, label: 'Cartão de crédito', url: '/' } },
+            { link: { type: 'custom' as const, label: 'Conta digital', url: '/' } },
             {
-              link: { type: 'custom' as const, label: 'Empréstimo pessoal', url: '/componentes/' },
+              link: { type: 'custom' as const, label: 'Empréstimo pessoal', url: '/' },
             },
           ],
         },
@@ -274,27 +272,10 @@ export const seed = async ({
     }),
   })
 
-  payload.logger.info(`— Seeding FAQs, help center, components page and home...`)
+  payload.logger.info(`— Seeding FAQs and help center...`)
 
-  const { faqs } = await seedCatalog({ payload, req, tenant, image: imageHomeDoc, context })
-
-  await payload.create({
-    collection: 'pages',
-    depth: 0,
-    req,
-    context,
-    data: withTenant(
-      home({ heroImage: imageHomeDoc, cardImages: [image1Doc, image2Doc, image3Doc], faqs }),
-    ),
-  })
-
-  await payload.create({
-    collection: 'pages',
-    depth: 0,
-    req,
-    context,
-    data: withTenant(landing({ heroImage: imageHomeDoc })),
-  })
+  // The home comes from seedDigioHome (digio-home.ts), run after this seed.
+  await seedCatalog({ payload, req, tenant, context })
 
   payload.logger.info(`Seeded tenant "${tenant.slug}" successfully!`)
 }

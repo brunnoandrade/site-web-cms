@@ -63,12 +63,22 @@ export const getPagesSitemap = async (tenantSlug: string) => {
 
   const helpTopics = await find('help-topics', {
     tenant: tenant.slug,
-    depth: 1,
+    depth: 0,
     limit: 500,
     pagination: false,
     tags: ['help'],
     select: { slug: true, updatedAt: true, faqs: true },
   })
+  // Read apart, without the answers: populated in the topics they would not fit in the data cache.
+  const helpFaqs = await find('faqs', {
+    tenant: tenant.slug,
+    depth: 0,
+    limit: 2000,
+    pagination: false,
+    tags: ['faqs', 'help'],
+    select: { slug: true, updatedAt: true },
+  })
+  const helpFaqById = new Map(helpFaqs.docs.map((faq) => [faq.id, faq]))
 
   const dateFallback = (await sitemapDates(tenant)).pages
 
@@ -114,12 +124,17 @@ export const getPagesSitemap = async (tenantSlug: string) => {
             loc: `${SITE_URL}${urls.helpTopic(topic.slug)}`,
             lastmod: topic.updatedAt || dateFallback,
           },
-          ...(topic.faqs ?? [])
-            .filter((faq) => typeof faq === 'object' && faq.slug)
-            .map((faq) => ({
-              loc: `${SITE_URL}${urls.helpQuestion(topic.slug, (faq as { slug: string }).slug)}`,
-              lastmod: (faq as { updatedAt?: string }).updatedAt || dateFallback,
-            })),
+          ...(topic.faqs ?? []).flatMap((ref) => {
+            const faq = helpFaqById.get(typeof ref === 'object' ? ref.id : ref)
+            return faq?.slug
+              ? [
+                  {
+                    loc: `${SITE_URL}${urls.helpQuestion(topic.slug, faq.slug)}`,
+                    lastmod: faq.updatedAt || dateFallback,
+                  },
+                ]
+              : []
+          }),
         ]),
       ]
 
@@ -131,7 +146,6 @@ export const getPagesSitemap = async (tenantSlug: string) => {
     return true
   })
 }
-
 
 export const getPostsSitemap = async (tenantSlug: string) => {
   const tenant = await requireTenant(tenantSlug)
@@ -167,4 +181,3 @@ export const getPostsSitemap = async (tenantSlug: string) => {
 
   return sitemap
 }
-

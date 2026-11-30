@@ -110,6 +110,7 @@ export const FaqTabsClient: React.FC<{
                         'flex w-full items-center justify-between gap-4 py-5 text-left text-sm font-semibold transition-colors duration-300 group-hover:text-[var(--faq-tabs-active,#1a51eb)] focus-visible:text-[var(--faq-tabs-active,#1a51eb)] lg:text-base',
                         expanded ? 'text-[var(--faq-tabs-active,#1a51eb)]' : 'text-navy-900',
                       )}
+                      data-track-action="duvida"
                       onClick={() => setOpen(expanded ? null : i)}
                       type="button"
                     >

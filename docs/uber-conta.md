@@ -78,6 +78,15 @@ O site atual é Nuxt: cada HTML traz o conteúdo do Strapi em `<script id="__NUX
 
 Adicionar ou corrigir uma página: editar o JSON (ou o admin) e rodar o script da página. Os dados extraídos ficam versionados, então não dependem do site atual depois.
 
+### Trazer posts novos do blog atual
+
+1. `python3 scripts/uber-pages/extract_blog.py`: lê os posts do `sitemap.xml` do site atual, atualiza `data-help/blog.json` e baixa as imagens.
+2. `npm run uber:blog new`: cria só os posts (e as categorias deles) que o CMS ainda não tem. Não altera posts, categorias nem a página do blog existentes. Sem `new`, o script **grava por cima** de todo o blog.
+
+Última carga: 27/11/2026, 2 posts de Black Friday (13 no total).
+
+**Categorias e datas alinhadas em 27/11/2026** no ambiente local: 6 posts mudaram de categoria (2 também de data), `ganhos` foi criada e `vantagens`, `conta-digital`, `credito-pessoal` e `emprestimo` (sem posts) removidas. O modo `new` não faz esse alinhamento: mudanças em posts existentes são ajustadas no admin. Cada post tem uma categoria (a primeira do site atual), então `seguranca` e `emprestimos`, que lá são secundárias, não aparecem no filtro.
+
 ### Blocos e recursos criados para essas páginas
 
 - Hero `cover` ("Imagem de capa"): desktop/mobile, texto branco ou preto, logo, aviso legal, altura cheia ou **meia altura** com caixa de busca (central de ajuda e blog).

@@ -39,6 +39,30 @@ export const ICONS = [
   { value: 'circle-check', label: t('Aprovado', 'Approved') },
 ] as const
 
+/** Help center themes: the shared icons plus the ones only a theme needs. */
+export const HELP_ICONS = [
+  ...ICONS,
+  { value: 'receipt-text', label: t('Fatura', 'Statement') },
+  { value: 'monitor-smartphone', label: t('Cartão virtual', 'Virtual card') },
+  { value: 'gauge', label: t('Limite', 'Limit') },
+  { value: 'shopping-bag', label: t('Loja', 'Store') },
+  { value: 'truck', label: t('Entrega', 'Delivery') },
+  { value: 'smartphone-charging', label: t('Recarga', 'Top-up') },
+  { value: 'scan-barcode', label: t('Código de barras', 'Barcode') },
+  { value: 'nfc', label: t('Aproximação', 'Contactless') },
+  { value: 'wallet-cards', label: t('Carteiras digitais', 'Digital wallets') },
+  { value: 'hand-coins', label: t('Recebimento', 'Receiving') },
+  { value: 'trending-up', label: t('Rendimento', 'Yield') },
+  { value: 'handshake', label: t('Acordo', 'Agreement') },
+  { value: 'shield-alert', label: t('Contestação', 'Dispute') },
+  { value: 'badge-percent', label: 'Cashback' },
+  { value: 'coins', label: t('Moedas', 'Coins') },
+  { value: 'calendar-check', label: t('Débito automático', 'Direct debit') },
+  { value: 'refresh-cw', label: t('Rotativo', 'Revolving') },
+  { value: 'gem', label: t('Premium', 'Premium') },
+  { value: 'repeat', label: t('Recorrência', 'Recurring') },
+] as const
+
 export const iconField = (overrides: Partial<Field> = {}): Field =>
   ({
     name: 'icon',

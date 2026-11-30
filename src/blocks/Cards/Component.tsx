@@ -6,7 +6,6 @@ import type { CardsBlock as CardsBlockProps } from '@/payload-types'
 import { ArrowRightIcon } from '@/components/ArrowRightIcon'
 import { Icon } from '@/components/Icon'
 import { CMSLink } from '@/components/Link'
-import { Media } from '@/components/Media'
 import { optimizedUrl, Picture } from '@/components/Picture'
 import { Section, SectionHeading, isDarkTheme } from '@/components/Section'
 import { Strip } from '@/components/Strip'
@@ -22,13 +21,6 @@ const gridColumns = {
   '4': 'md:grid-cols-2 lg:grid-cols-4',
 }
 
-const featureColors: Record<NonNullable<Item['background']>, string> = {
-  navy: 'bg-navy-900 text-white',
-  blue: 'bg-brand-blue text-white',
-  lilac: 'bg-lilac-100 text-navy-900',
-  white: 'bg-white text-navy-900 border border-[#dde1f3]',
-}
-
 /** Wraps the card in its link (the whole card is clickable, one link per card). */
 const CardLink: React.FC<{ item: Item; className: string; children: React.ReactNode }> = ({
   item,
@@ -42,33 +34,6 @@ const CardLink: React.FC<{ item: Item; className: string; children: React.ReactN
   ) : (
     <div className={className}>{children}</div>
   )
-
-const FeatureCard: React.FC<{ item: Item }> = ({ item }) => (
-  <CardLink
-    className={cn(
-      'flex h-full min-h-[26rem] flex-col overflow-hidden rounded-card transition-transform hover:-translate-y-1',
-      featureColors[item.background ?? 'navy'],
-    )}
-    item={item}
-  >
-    <div className="p-6 md:p-8">
-      <h3 className="text-2xl font-semibold leading-tight">{item.title}</h3>
-      {item.text && (
-        <p className="mt-2 text-sm font-[var(--weight-support,400)] opacity-85">{item.text}</p>
-      )}
-    </div>
-    {item.image && typeof item.image === 'object' && (
-      <div className="relative mt-auto aspect-[4/3]">
-        <Media
-          fill
-          imgClassName="object-cover"
-          resource={item.image}
-          size="(min-width: 768px) 50vw, 100vw"
-        />
-      </div>
-    )}
-  </CardLink>
-)
 
 /**
  * Uber Conta lending card, like the current site: white card (350px tall from 768px) with title,
@@ -190,26 +155,12 @@ const IconCard: React.FC<{ item: Item; dark: boolean; related?: boolean }> = ({
   )
 }
 
-const SimpleCard: React.FC<{ item: Item }> = ({ item }) => (
-  <CardLink
-    className="flex h-full flex-col gap-3 rounded-card border border-[#dde1f3] bg-white p-6 text-navy-900"
-    item={item}
-  >
-    {item.image && typeof item.image === 'object' && (
-      <Media
-        imgClassName="rounded-card"
-        resource={item.image}
-        size="(min-width: 768px) 50vw, 100vw"
-      />
-    )}
-    <h3 className="text-xl font-semibold">{item.title}</h3>
-    {item.text && <p className="font-[var(--weight-support,400)] text-ink-600">{item.text}</p>}
-  </CardLink>
-)
-
 /** Text with line breaks from the CMS; `hideBelow` is the class that hides the break on small screens. */
-const Lines: React.FC<{ text: string; hideBelow?: string }> = ({ text, hideBelow }) => {
-  const lines = text.split('\n')
+const Lines: React.FC<{ text: string | null | undefined; hideBelow?: string }> = ({
+  text,
+  hideBelow,
+}) => {
+  const lines = text?.split('\n') ?? []
   return (
     <>
       {lines.map((line, i) => (
@@ -638,10 +589,8 @@ const CardsBlockView: React.FC<CardsBlockProps> = ({
         >
           {items.map((item, i) => (
             <li key={item.id ?? i}>
-              {variant === 'feature' && <FeatureCard item={item} />}
-              {variant === 'product' && <ProductCard item={item} />}
+              {(!variant || variant === 'product') && <ProductCard item={item} />}
               {variant === 'icon' && <IconCard dark={dark} item={item} />}
-              {(!variant || variant === 'simple') && <SimpleCard item={item} />}
             </li>
           ))}
         </ul>

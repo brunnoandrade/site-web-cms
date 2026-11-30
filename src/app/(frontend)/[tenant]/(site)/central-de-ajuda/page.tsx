@@ -1,11 +1,11 @@
 import { hasFlatHelp } from '@/lib/helpStyle'
 import type { Metadata } from 'next'
-import { helpIndexPath, helpTopicPath } from '@/routes'
-import Link from 'next/link'
+import { helpIndexPath } from '@/routes'
 import React from 'react'
 
 import { ArchiveBlock } from '@/blocks/ArchiveBlock/Component'
 import { RenderBlocks } from '@/blocks/RenderBlocks'
+import { HelpHero, ThemeCards } from '@/components/HelpCenter'
 import { CategoryCards } from '@/components/UberHelp'
 import { JsonLd } from '@/components/JsonLd'
 import { RenderHero } from '@/heros/RenderHero'
@@ -54,57 +54,38 @@ export default async function HelpCenter({ params }: Args) {
     find('help-categories', { tenant: tenant.slug, limit: 100, sort: 'order', tags: ['help'] }),
     find('help-topics', {
       tenant: tenant.slug,
-      depth: 0,
+      depth: 1,
       limit: 200,
       sort: 'order',
       tags: ['help'],
-      select: { title: true, slug: true, summary: true, category: true },
+      // The questions are left out: only the cards of the themes are shown here.
+      select: {
+        title: true,
+        slug: true,
+        summary: true,
+        category: true,
+        iconType: true,
+        icon: true,
+        iconName: true,
+      },
     }),
   ])
 
   const topicsOf = (categoryID: number) =>
-    topics.docs.filter((topic) => topic.category === categoryID)
+    topics.docs.filter((topic) => {
+      const { category } = topic
+      return (typeof category === 'object' ? category.id : category) === categoryID
+    })
 
   return (
-    <div className="container pt-16 pb-24">
-      <h1 className="mb-4 text-4xl font-semibold">Central de Ajuda</h1>
-      <p className="mb-12 text-lg text-muted-foreground">
-        Selecione um tema para ver as dúvidas mais comuns.
-      </p>
-
-      {categories.docs.map((category) => {
-        const items = topicsOf(category.id)
-        if (items.length === 0) return null
-        return (
-          <section
-            key={category.id}
-            aria-labelledby={`categoria-${category.slug}`}
-            className="mb-12"
-          >
-            <h2 id={`categoria-${category.slug}`} className="mb-4 text-2xl font-semibold">
-              {category.title}
-            </h2>
-            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {items.map((topic) => (
-                <li key={topic.id}>
-                  <Link
-                    className="block h-full rounded border border-border bg-card p-4 hover:border-primary"
-                    href={helpTopicPath(topic.slug)}
-                  >
-                    <span className="block font-medium">{topic.title}</span>
-                    {topic.summary && (
-                      <span className="mt-1 block text-sm text-muted-foreground">
-                        {topic.summary}
-                      </span>
-                    )}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )
-      })}
-    </div>
+    <>
+      <HelpHero />
+      <ThemeCards
+        groups={categories.docs
+          .map(({ id, slug, title }) => ({ id, slug: slug!, title, topics: topicsOf(id) }))
+          .filter((group) => group.topics.length > 0)}
+      />
+    </>
   )
 }
 

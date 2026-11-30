@@ -14,9 +14,8 @@ export const Faq: Block = {
       name: 'variant',
       label: t('Estilo', 'Style'),
       type: 'select',
-      defaultValue: 'list',
+      defaultValue: 'cards',
       options: [
-        { label: t('Lista com divisórias', 'List with dividers'), value: 'list' },
         {
           label: t('Cards (uma aberta por vez, a primeira aberta)', 'Cards (one open at a time, first open)'),
           value: 'cards',

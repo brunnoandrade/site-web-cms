@@ -1,4 +1,5 @@
 import type { CollectionBeforeChangeHook, CollectionConfig } from 'payload'
+import { HELP_ICONS } from '../fields/icon'
 import { slug } from '../fields/slug'
 import { ValidationError } from 'payload'
 
@@ -89,6 +90,41 @@ export const HelpTopics: CollectionConfig = {
       type: 'number',
       defaultValue: 0,
       admin: { position: 'sidebar' },
+    },
+    {
+      // Which of the two below the site shows. The other one keeps its value.
+      name: 'iconType',
+      label: t('Exibir no card', 'Show on the card'),
+      type: 'radio',
+      defaultValue: 'icon',
+      options: [
+        { value: 'icon', label: t('Ícone', 'Icon') },
+        { value: 'image', label: t('Imagem', 'Image') },
+      ],
+      admin: { layout: 'horizontal' },
+    },
+    {
+      name: 'iconName',
+      label: t('Ícone', 'Icon'),
+      type: 'select',
+      options: HELP_ICONS.map(({ value, label }) => ({ value, label })),
+      admin: {
+        components: { Field: '@/components/admin/IconPicker#IconPicker' },
+        condition: (_, siblingData) => siblingData?.iconType !== 'image',
+      },
+    },
+    {
+      name: 'icon',
+      label: t('Imagem', 'Image'),
+      type: 'upload',
+      relationTo: 'media',
+      admin: {
+        condition: (_, siblingData) => siblingData?.iconType === 'image',
+        description: t(
+          'PNG ou SVG com fundo transparente: com o mouse sobre o card, a imagem fica branca.',
+          'PNG or SVG with a transparent background: on card hover the image turns white.',
+        ),
+      },
     },
     { name: 'summary', label: t('Resumo', 'Summary'), type: 'textarea' },
     { name: 'content', label: t('Conteúdo', 'Content'), type: 'richText' },

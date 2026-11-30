@@ -10,6 +10,7 @@ import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997e
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { LinkFeatureClient as LinkFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { StylePicker as StylePicker_cc2dba5fc12754d5f2da0e4e00ea7fe4 } from '@/components/admin/StylePicker'
 import { OverviewComponent as OverviewComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { MetaTitleComponent as MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { MetaDescriptionComponent as MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
@@ -29,8 +30,11 @@ import { StrikethroughFeatureClient as StrikethroughFeatureClient_e70f5e05f09f93
 import { BlockquoteFeatureClient as BlockquoteFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { OrderedListFeatureClient as OrderedListFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { UnorderedListFeatureClient as UnorderedListFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { HelpCategoryField as HelpCategoryField_a5ae534426d6b3fd14646344bb3b24ff } from '@/components/admin/HelpCategoryField'
+import { IconPicker as IconPicker_bd0ae5956302eca83f799992f4a1fc25 } from '@/components/admin/IconPicker'
 import { RowLabel as RowLabel_ec255a65fa6fa8d1faeb09cf35284224 } from '@/Header/RowLabel'
 import { RowLabel as RowLabel_1f6ff6ff633e3695d348f4f3c58f1466 } from '@/Footer/RowLabel'
+import { DesignSystemTenantLink as DesignSystemTenantLink_9858ae706fc829ff0f0fce8edb3c434e } from '@/components/admin/DesignSystem/TenantLink'
 import { RobotsPreview as RobotsPreview_d64811e7b1f8b03b4c2a7b94781bbdbd } from '@/components/admin/RobotsPreview'
 import { WatchTenantCollection as WatchTenantCollection_1d0591e3cf4f332c83a86da13a0de59a } from '@payloadcms/plugin-multi-tenant/client'
 import { LinkToDoc as LinkToDoc_aead06e4cbf6b2620c5c51c9ab283634 } from '@payloadcms/plugin-search/client'
@@ -40,8 +44,10 @@ import { DigioIcon as DigioIcon_f77ec3bc2a97fef187a7c13c91615578 } from '@/compo
 import { DigioLogo as DigioLogo_f77ec3bc2a97fef187a7c13c91615578 } from '@/components/DigioLogo'
 import { LayoutViewRedirect as LayoutViewRedirect_e702b297d527b6f3a017d71c6ee45cbb } from '@/components/admin/LayoutViewRedirect'
 import { default as default_91c3143ace9a9166d2a5f1b2748f6cd7 } from '@/components/SsoLogin'
+import { DesignSystemNavLink as DesignSystemNavLink_04b9c2fe7d68c15921acdd1580b33095 } from '@/components/admin/DesignSystem/NavLink'
 import { TenantSelector as TenantSelector_d6d5f193a167989e2ee7d14202901e62 } from '@payloadcms/plugin-multi-tenant/rsc'
 import { TenantSelectionProvider as TenantSelectionProvider_d6d5f193a167989e2ee7d14202901e62 } from '@payloadcms/plugin-multi-tenant/rsc'
+import { DesignSystemView as DesignSystemView_c14bbaa4b73fe2cbb91df5b4a3e9b801 } from '@/components/admin/DesignSystem/View'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
 
@@ -59,6 +65,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#LinkFeatureClient": LinkFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "@/components/admin/StylePicker#StylePicker": StylePicker_cc2dba5fc12754d5f2da0e4e00ea7fe4,
   "@payloadcms/plugin-seo/client#OverviewComponent": OverviewComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#MetaTitleComponent": MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#MetaDescriptionComponent": MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860,
@@ -78,8 +85,11 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#BlockquoteFeatureClient": BlockquoteFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#OrderedListFeatureClient": OrderedListFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#UnorderedListFeatureClient": UnorderedListFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "@/components/admin/HelpCategoryField#HelpCategoryField": HelpCategoryField_a5ae534426d6b3fd14646344bb3b24ff,
+  "@/components/admin/IconPicker#IconPicker": IconPicker_bd0ae5956302eca83f799992f4a1fc25,
   "@/Header/RowLabel#RowLabel": RowLabel_ec255a65fa6fa8d1faeb09cf35284224,
   "@/Footer/RowLabel#RowLabel": RowLabel_1f6ff6ff633e3695d348f4f3c58f1466,
+  "@/components/admin/DesignSystem/TenantLink#DesignSystemTenantLink": DesignSystemTenantLink_9858ae706fc829ff0f0fce8edb3c434e,
   "@/components/admin/RobotsPreview#RobotsPreview": RobotsPreview_d64811e7b1f8b03b4c2a7b94781bbdbd,
   "@payloadcms/plugin-multi-tenant/client#WatchTenantCollection": WatchTenantCollection_1d0591e3cf4f332c83a86da13a0de59a,
   "@payloadcms/plugin-search/client#LinkToDoc": LinkToDoc_aead06e4cbf6b2620c5c51c9ab283634,
@@ -89,8 +99,10 @@ export const importMap = {
   "@/components/DigioLogo#DigioLogo": DigioLogo_f77ec3bc2a97fef187a7c13c91615578,
   "@/components/admin/LayoutViewRedirect#LayoutViewRedirect": LayoutViewRedirect_e702b297d527b6f3a017d71c6ee45cbb,
   "@/components/SsoLogin#default": default_91c3143ace9a9166d2a5f1b2748f6cd7,
+  "@/components/admin/DesignSystem/NavLink#DesignSystemNavLink": DesignSystemNavLink_04b9c2fe7d68c15921acdd1580b33095,
   "@payloadcms/plugin-multi-tenant/rsc#TenantSelector": TenantSelector_d6d5f193a167989e2ee7d14202901e62,
   "@payloadcms/plugin-multi-tenant/rsc#TenantSelectionProvider": TenantSelectionProvider_d6d5f193a167989e2ee7d14202901e62,
+  "@/components/admin/DesignSystem/View#DesignSystemView": DesignSystemView_c14bbaa4b73fe2cbb91df5b4a3e9b801,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24
 }

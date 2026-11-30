@@ -181,11 +181,11 @@ export const Strip: React.FC<Props> = ({
                 className={cn(
                   'h-2 rounded-[5px] transition-all duration-200 motion-reduce:transition-none',
                   i === state.index
-                    ? cn('w-[30px]', tone === 'dark' ? 'bg-black' : 'bg-white')
+                    ? cn('w-[30px]', tone === 'dark' ? 'bg-black digio:bg-navy-900' : 'bg-white')
                     : cn(
                         'w-2',
                         tone === 'dark'
-                          ? 'bg-[#e8e8e8] hover:bg-black'
+                          ? 'bg-[#e8e8e8] hover:bg-black digio:hover:bg-navy-900'
                           : 'bg-white/20 hover:bg-white',
                       ),
                 )}

@@ -7,7 +7,7 @@ import { t } from '../utilities/labels'
 
 const revalidate = revalidateTenantContent(['help'])
 
-/** Categories used to navigate the help center (no search of its own in F1). */
+/** Categories used to navigate the help center (search: components/FaqSearch). */
 export const HelpCategories: CollectionConfig = {
   slug: 'help-categories',
   labels: {

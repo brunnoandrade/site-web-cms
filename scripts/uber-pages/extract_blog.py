@@ -1,6 +1,6 @@
 """
 Extracts the Uber Conta blog from the current site into scripts/uber-pages/data-help/blog.json
-(hero, categories, posts with their HTML) and downloads the images. Posts are the 11 of the
+(hero, categories, posts with their HTML) and downloads the images. Posts are the ones in the
 sitemap. Usage: python3 scripts/uber-pages/extract_blog.py
 """
 import json, os, re, sys
@@ -8,17 +8,11 @@ import json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import extract as ex  # noqa: E402
 
-SLUGS = '''antecipe-seu-saque-aniversario-fgts-com-a-uber-conta
-autoatendimento-o-que-e-e-quais-sao-as-vantagens
-cashback-uber-conta-como-economizar-e-ter-dinheiro-de-volta
-cdb-uber-conta-voce-dirige-seu-dinheiro-rende
-mensalidade-uber-conta-isencao-valores-e-muito-mais
-os-5-erros-financeiros-que-fazem-motoristas-perder-dinheiro-sem-perceber
-quais-sao-as-vantagens-da-uber-conta
-seguro-celular-uber-conta-proteja-sua-ferramenta-indispensavel
-tudo-sobre-o-uber-conta-credito-pessoal
-uber-conta-credito-rapido-tudo-o-que-voce-precisa-saber
-uber-conta-km-de-vantagens-como-abastecer-com-cashback'''.split()
+
+
+def post_slugs():
+    """Posts listed in the sitemap of the current site."""
+    return sorted(set(re.findall(r'<loc>[^<]*/blog/([^<?/]+)/?</loc>', ex.fetch('/sitemap.xml').decode())))
 
 
 def async_data(path):
@@ -50,7 +44,7 @@ def main():
             out['metaDescription'] = r.get('description')
             out['hero'] = {'tagline': c.get('tagline'), 'title': c['title'], 'text': c.get('text'), 'image': img, 'imageMobile': mob}
     posts, categories = [], {}
-    for slug in SLUGS:
+    for slug in post_slugs():
         for r in async_data('/blog/' + slug):
             if isinstance(r, dict) and 'data' in r and isinstance(r['data'], dict) and 'post' in r['data']:
                 p = r['data']['post']

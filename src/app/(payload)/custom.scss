@@ -26,3 +26,225 @@
     height: auto;
   }
 }
+
+// Icon grid (components/admin/IconPicker).
+.icon-picker {
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+    gap: 6px;
+    margin: 0;
+    border: 1px solid var(--theme-elevation-150);
+    border-radius: var(--style-radius-m);
+    padding: 8px;
+  }
+
+  // Read by screen readers; the visible label is above.
+  &__legend {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  &__option {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    border: 1px solid transparent;
+    border-radius: var(--style-radius-s);
+    color: var(--theme-text);
+    cursor: pointer;
+
+    input {
+      position: absolute;
+      inset: 0;
+      margin: 0;
+      opacity: 0;
+      cursor: inherit;
+    }
+
+    &:hover {
+      background: var(--theme-elevation-100);
+    }
+
+    &:has(input:checked) {
+      border-color: var(--theme-text);
+      background: var(--theme-elevation-150);
+    }
+
+    &:has(input:focus-visible) {
+      outline: 2px solid var(--theme-text);
+      outline-offset: 2px;
+    }
+  }
+
+  fieldset:disabled &__option {
+    cursor: default;
+    opacity: 0.6;
+  }
+
+  &__footer {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--base);
+    padding-top: 6px;
+
+    button {
+      border: 0;
+      background: transparent;
+      color: var(--theme-text);
+      cursor: pointer;
+      padding: 0;
+      text-decoration: underline;
+    }
+  }
+}
+
+// Style cards of a block (components/admin/StylePicker).
+.style-picker {
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+    margin: 0;
+    border: 0;
+    padding: 0;
+  }
+
+  // Read by screen readers; the visible label is above.
+  &__legend {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  &__option {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border: 1px solid var(--theme-elevation-150);
+    border-radius: var(--style-radius-m);
+    padding: 8px;
+    color: var(--theme-text);
+    cursor: pointer;
+
+    input {
+      position: absolute;
+      inset: 0;
+      margin: 0;
+      opacity: 0;
+      cursor: inherit;
+    }
+
+    img,
+    .style-picker__empty {
+      display: block;
+      width: 100%;
+      aspect-ratio: 3 / 2;
+      border-radius: var(--style-radius-s);
+      background: var(--theme-elevation-50);
+      object-fit: cover;
+    }
+
+    &:hover {
+      border-color: var(--theme-elevation-400);
+    }
+
+    &:has(input:checked) {
+      border-color: var(--theme-text);
+      box-shadow: 0 0 0 1px var(--theme-text);
+    }
+
+    &:has(input:focus-visible) {
+      outline: 2px solid var(--theme-text);
+      outline-offset: 2px;
+    }
+  }
+
+  &__empty {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    color: var(--theme-elevation-500);
+  }
+
+  fieldset:disabled &__option {
+    cursor: default;
+    opacity: 0.6;
+  }
+}
+
+// Design system screen (components/admin/DesignSystem).
+.design-system {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - var(--app-header-height) - var(--base) * 2);
+  min-height: 480px;
+
+  &__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--base);
+    padding-bottom: var(--base);
+
+    h1 {
+      margin: 0;
+      font-size: var(--font-size-h4, 1.25rem);
+    }
+  }
+
+  &__widths {
+    display: flex;
+    gap: 4px;
+
+    button {
+      border: 1px solid var(--theme-elevation-150);
+      border-radius: var(--style-radius-s);
+      background: transparent;
+      color: var(--theme-text);
+      cursor: pointer;
+      padding: 4px 10px;
+
+      &[aria-pressed='true'] {
+        background: var(--theme-elevation-150);
+      }
+    }
+  }
+
+  &__stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+
+    iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      border: 1px solid var(--theme-elevation-150);
+      border-radius: var(--style-radius-m);
+      transform-origin: top left;
+    }
+  }
+
+  // Covers the frame while the catalog, or another property, loads.
+  &__loading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--theme-bg);
+  }
+}

@@ -24,7 +24,7 @@ const pill =
  */
 export const QuickLinksBlock: React.FC<
   QuickLinksBlockProps & { glow?: { from: string; to: string } }
-> = ({ glow, eyebrow, heading, items, enableSearch, searchLink, searchPlaceholder }) => {
+> = ({ glow, eyebrow, heading, items, enableSearch, faqSearch, searchLink, searchPlaceholder }) => {
   const reference = searchLink?.type === 'reference' ? searchLink.reference : undefined
   const searchHref =
     reference && typeof reference.value === 'object' && reference.value.slug
@@ -32,6 +32,8 @@ export const QuickLinksBlock: React.FC<
       : searchLink?.url
   // The box submits to this address; only an allowed scheme is rendered.
   const searchAction = enableSearch && searchHref && isSafeHref(searchHref) ? searchHref : null
+  // The help center box needs no destination: each suggestion has its own page.
+  const showSearch = Boolean(enableSearch && (faqSearch || searchAction))
 
   const title = (
     <div>
@@ -67,17 +69,17 @@ export const QuickLinksBlock: React.FC<
             {/* The title stays on screen while the search box is open. */}
             <div className="flex items-center justify-between gap-4 max-lg:mb-6">
               {title}
-              {searchAction && (
+              {showSearch && (
                 <div className="lg:hidden">
                   <QuickSearchButton layout="phone" />
                 </div>
               )}
             </div>
             {/* Phones: the box opens in its own row, under the title. */}
-            {searchAction && (
+            {showSearch && (
               <QuickSearchPhoneRow>
                 <QuickSearchForm
-                  action={searchAction}
+                  action={faqSearch ? null : searchAction}
                   layout="phone"
                   placeholder={searchPlaceholder}
                 />
@@ -95,16 +97,16 @@ export const QuickLinksBlock: React.FC<
                       </CMSLink>
                     </li>
                   ))}
-                  {searchAction && (
+                  {showSearch && (
                     <li className="max-lg:hidden">
                       <QuickSearchButton layout="desktop" />
                     </li>
                   )}
                 </ul>
               </QuickSearchCovered>
-              {searchAction && (
+              {showSearch && (
                 <QuickSearchForm
-                  action={searchAction}
+                  action={faqSearch ? null : searchAction}
                   layout="desktop"
                   placeholder={searchPlaceholder}
                 />

@@ -1,8 +1,11 @@
 import type { Block } from 'payload'
 
+import { t } from '../../utilities/labels'
+
 export const MediaBlock: Block = {
   slug: 'mediaBlock',
   interfaceName: 'MediaBlock',
+  labels: { singular: t('Mídia', 'Media'), plural: t('Mídias', 'Media') },
   fields: [
     {
       name: 'media',

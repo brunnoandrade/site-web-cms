@@ -59,13 +59,14 @@ export const Media: CollectionConfig = {
         },
       }),
     },
-    wpIdField,
+    // Technical ID: shown on the document only, not as a column of the media list.
+    { ...wpIdField, admin: { ...wpIdField.admin, disableListColumn: true } },
     {
       // Original URL in WordPress: the migration reuses the file instead of uploading it again.
       name: 'wpSourceUrl',
       type: 'text',
       index: true,
-      admin: { hidden: true },
+      admin: { hidden: true, disableListColumn: true, disableListFilter: true },
       access: { create: () => false, update: () => false },
     },
   ],

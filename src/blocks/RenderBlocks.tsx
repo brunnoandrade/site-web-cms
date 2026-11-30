@@ -6,8 +6,6 @@ import type { Page } from '@/payload-types'
 
 import { CardsBlock } from '@/blocks/Cards/Component'
 import { FaqBlock } from '@/blocks/Faq/Component'
-import { CallToActionBlock } from '@/blocks/CallToAction/Component'
-import { ContentBlock } from '@/blocks/Content/Component'
 import { MediaBlock } from '@/blocks/MediaBlock/Component'
 import { ImageContentBlock } from '@/blocks/ImageContent/Component'
 import { PartnerBlock } from '@/blocks/Partner/Component'
@@ -18,7 +16,6 @@ import { DocumentsBlock } from '@/blocks/Documents/Component'
 import { StepsBlock } from '@/blocks/Steps/Component'
 import { QuickLinksBlock } from '@/blocks/QuickLinks/Component'
 import { CarouselBlock } from '@/blocks/Carousel/Component'
-import { TabsBlock } from '@/blocks/Tabs/Component'
 import { ShowcaseBlock } from '@/blocks/Showcase/Component'
 import { AppPromoBlock } from '@/blocks/AppPromo/Component'
 import { SpotlightBlock } from '@/blocks/Spotlight/Component'
@@ -30,8 +27,6 @@ import { TestimonialsBlock } from '@/blocks/Testimonials/Component'
 const blockComponents = {
   cards: CardsBlock,
   faq: FaqBlock,
-  content: ContentBlock,
-  cta: CallToActionBlock,
   mediaBlock: MediaBlock,
   steps: StepsBlock,
   imageContent: ImageContentBlock,
@@ -43,7 +38,6 @@ const blockComponents = {
   testimonials: TestimonialsBlock,
   quickLinks: QuickLinksBlock,
   showcase: ShowcaseBlock,
-  tabs: TabsBlock,
   carousel: CarouselBlock,
   appPromo: AppPromoBlock,
   spotlight: SpotlightBlock,
@@ -56,7 +50,6 @@ const blockComponents = {
 const ownSection = new Set([
   'quickLinks',
   'showcase',
-  'tabs',
   'carousel',
   'appPromo',
   'spotlight',

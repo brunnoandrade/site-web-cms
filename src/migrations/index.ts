@@ -19,6 +19,12 @@ import * as migration_20261126_144459_digio_video_steps from './20261126_144459_
 import * as migration_20261126_194436_home_editable_fields from './20261126_194436_home_editable_fields';
 import * as migration_20261126_195722_header_footer_drafts from './20261126_195722_header_footer_drafts';
 import * as migration_20261126_210529_version_author from './20261126_210529_version_author';
+import * as migration_20261127_140315_digio_help_center from './20261127_140315_digio_help_center';
+import * as migration_20261127_141854_digio_help_icons from './20261127_141854_digio_help_icons';
+import * as migration_20261127_184038_remove_unused_blocks from './20261127_184038_remove_unused_blocks';
+import * as migration_20261127_185243_remove_cards_feature from './20261127_185243_remove_cards_feature';
+import * as migration_20261127_192101_digio_help_icon_type from './20261127_192101_digio_help_icon_type';
+import * as migration_20261130_171900_hand_talk from './20261130_171900_hand_talk';
 
 export const migrations = [
   {
@@ -124,6 +130,36 @@ export const migrations = [
   {
     up: migration_20261126_210529_version_author.up,
     down: migration_20261126_210529_version_author.down,
-    name: '20261126_210529_version_author'
+    name: '20261126_210529_version_author',
+  },
+  {
+    up: migration_20261127_140315_digio_help_center.up,
+    down: migration_20261127_140315_digio_help_center.down,
+    name: '20261127_140315_digio_help_center',
+  },
+  {
+    up: migration_20261127_141854_digio_help_icons.up,
+    down: migration_20261127_141854_digio_help_icons.down,
+    name: '20261127_141854_digio_help_icons',
+  },
+  {
+    up: migration_20261127_184038_remove_unused_blocks.up,
+    down: migration_20261127_184038_remove_unused_blocks.down,
+    name: '20261127_184038_remove_unused_blocks',
+  },
+  {
+    up: migration_20261127_185243_remove_cards_feature.up,
+    down: migration_20261127_185243_remove_cards_feature.down,
+    name: '20261127_185243_remove_cards_feature',
+  },
+  {
+    up: migration_20261127_192101_digio_help_icon_type.up,
+    down: migration_20261127_192101_digio_help_icon_type.down,
+    name: '20261127_192101_digio_help_icon_type',
+  },
+  {
+    up: migration_20261130_171900_hand_talk.up,
+    down: migration_20261130_171900_hand_talk.down,
+    name: '20261130_171900_hand_talk'
   },
 ];

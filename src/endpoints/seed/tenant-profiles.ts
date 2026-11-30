@@ -20,6 +20,7 @@ const company = {
 type Profile = {
   slug: string
   tracking: { gtmId: string; privacyUrl?: string }
+  handTalk?: { token: string; avatar: 'MAYA' | 'HUGO' }
   sacPhone: string
   seoDefaultDescription: string
   socials: {
@@ -42,6 +43,7 @@ export const tenantProfiles: Profile[] = [
   {
     slug: 'digio',
     tracking: { gtmId: 'GTM-536PM49' },
+    handTalk: { token: '4f24a51e499245b90ec748d233807813', avatar: 'MAYA' },
     // SAC Digio (the number the Uber Conta pages list for the bank).
     sacPhone: '0800 333 8735',
     seoDefaultDescription:
@@ -129,6 +131,7 @@ export const seedTenantProfiles = async (payload: Payload) => {
       id: tenant.id,
       data: {
         tracking: { ...profile.tracking, consentBanner: false },
+        handTalk: profile.handTalk ?? { token: null, avatar: 'MAYA' },
         company: { ...company, sacPhone: profile.sacPhone },
         socials: profile.socials,
         seoDefaultDescription: profile.seoDefaultDescription,

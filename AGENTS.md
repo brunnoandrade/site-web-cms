@@ -6,7 +6,7 @@ Contexto para agentes de IA (Claude Code, GitHub Copilot, etc.). Leia este arqui
 
 Novo site institucional da Digio (substitui o site atual).
 Escopo desta entrega: **F0 (fundação) + F1 (evolução do site)**, não transacional.
-Detalhes em `docs/escopo.md`; virada em ondas em `docs/virada.md`; decisões e aderência ao SoAD em `docs/gaps-soad.md`; revisão de segurança, correções e pendências em `docs/seguranca.md`; propriedade Uber Conta em `docs/uber-conta.md`; autoria no histórico de versões em `docs/historico-de-versoes.md`; SEO (título, JSON-LD, mapas do site, conferência contra o site atual) em `docs/seo.md`; desempenho (Lighthouse, linha de base, regras de 404, imagens e hero com vídeo) em `docs/desempenho.md`.
+Detalhes em `docs/escopo.md`; virada em ondas em `docs/virada.md`; decisões e aderência ao SoAD em `docs/gaps-soad.md`; revisão de segurança, correções e pendências em `docs/seguranca.md`; propriedade Uber Conta em `docs/uber-conta.md`; central de ajuda da Digio (carga e busca) em `docs/central-de-ajuda-digio.md`; autoria no histórico de versões em `docs/historico-de-versoes.md`; acessibilidade (Libras e recursos assistivos) em `docs/acessibilidade.md`; SEO (título, JSON-LD, mapas do site, conferência contra o site atual) em `docs/seo.md`; desempenho (Lighthouse, linha de base, regras de 404, imagens e hero com vídeo) em `docs/desempenho.md`.
 
 ## Stack
 
@@ -38,7 +38,7 @@ Coleções:
 - `pages`: blocos, slug, SEO, rascunho/versões
 - `posts`, `categories`, `authors` (blog; `authors` são perfis públicos, separados dos usuários do admin)
 - `media`
-- `faqs`, `help-categories`, `help-topics` (central de ajuda, ~29 tópicos, navegação por categoria, sem busca própria)
+- `faqs`, `help-categories`, `help-topics` (central de ajuda, ~29 tópicos, navegação por categoria, busca de perguntas por sugestão; `docs/central-de-ajuda-digio.md`)
 - `search` (índice da busca do blog, criado pelo plugin de busca a cada post salvo; escondido do admin, só leitura; reindexar: botão do plugin, desligado com a tela escondida)
 - `tenants` (propriedades: nome, slug, URL pública, domínios) e `users`
   - papéis globais: `super-admin` (todas as propriedades) e `preview` (conta de serviço, só leitura);
@@ -47,7 +47,7 @@ Coleções:
 
 Toda coleção de conteúdo tem o campo `tenant`; slugs são únicos por tenant. No site, as rotas ficam em `app/(frontend)/[tenant]/...` e o `proxy.ts` reescreve o domínio da requisição para o tenant.
 
-Blocos (~10): hero (campo da página), `cards`, `faq`, `cta`, `content` (texto rico), `mediaBlock`, `archive` (lista de posts). Formulários (plugin form-builder, `formBlock` e envios) foram removidos por enquanto e voltam em fase posterior. Rótulos do admin em português (padrão) e inglês: `t(pt, en)` de `src/utilities/labels.ts`.
+Blocos: hero (campo da página), `cards`, `faq`, `mediaBlock`, `archive` (lista de posts) e os blocos de cada propriedade (`src/blocks`). Formulários (plugin form-builder, `formBlock` e envios) foram removidos por enquanto e voltam em fase posterior. Rótulos do admin em português (padrão) e inglês: `t(pt, en)` de `src/utilities/labels.ts`.
 
 ## Rotas (manter URLs atuais)
 
@@ -82,7 +82,7 @@ O site precisa continuar no ar se o Payload cair. Páginas geradas estaticamente
 - Vitest para regras de URL, hooks e scripts.
 - Playwright para e2e das rotas principais.
 - Lighthouse CI com os limiares de Core Web Vitals.
-- Acessibilidade WCAG 2.2 AA; integração com Octagora (Libras).
+- Acessibilidade WCAG 2.2 AA; Libras e recursos assistivos pelo plugin Hand Talk, configurado por propriedade (`docs/acessibilidade.md`).
 
 ## Convenções
 

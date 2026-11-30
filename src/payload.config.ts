@@ -45,6 +45,15 @@ export default buildConfig({
       },
       // "Entrar com SSO" below the local login form (see src/auth).
       afterLogin: ['@/components/SsoLogin'],
+      // Design system of the selected property, open to every admin user.
+      afterNavLinks: ['@/components/admin/DesignSystem/NavLink#DesignSystemNavLink'],
+      views: {
+        designSystem: {
+          Component: '@/components/admin/DesignSystem/View#DesignSystemView',
+          path: '/design-system',
+          meta: { title: 'Design System' },
+        },
+      },
       // Local and SSO accounts have separate logouts.
       logout: {
         Button: '@/components/LogoutButton',

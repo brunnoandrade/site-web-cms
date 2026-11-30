@@ -140,6 +140,15 @@ export const Tenants: CollectionConfig = {
               },
             },
             {
+              name: 'designSystemLink',
+              type: 'ui',
+              admin: {
+                components: {
+                  Field: '@/components/admin/DesignSystem/TenantLink#DesignSystemTenantLink',
+                },
+              },
+            },
+            {
               name: 'themeColor',
               label: 'Cor do navegador',
               type: 'text',
@@ -424,6 +433,43 @@ export const Tenants: CollectionConfig = {
                     description: 'Mostrado no banner. Caminho (/privacidade) ou URL completa.',
                     condition: (_, siblingData) => Boolean(siblingData?.consentBanner),
                   },
+                },
+              ],
+            },
+          ],
+        },
+        {
+          label: 'Acessibilidade',
+          description:
+            'Plugin Hand Talk: tradução para Libras e recursos assistivos. Não é carregado no preview do admin; sem token: sem plugin.',
+          fields: [
+            {
+              name: 'handTalk',
+              label: 'Hand Talk',
+              type: 'group',
+              fields: [
+                {
+                  name: 'token',
+                  label: 'Token do plugin',
+                  type: 'text',
+                  validate: matches(
+                    /^[a-f0-9]{32}$/,
+                    'Formato: 32 caracteres, de 0 a 9 e de a a f.',
+                  ),
+                  admin: {
+                    description:
+                      'Fornecido pela Hand Talk. Fica visível no código do site (não é segredo).',
+                  },
+                },
+                {
+                  name: 'avatar',
+                  label: 'Avatar',
+                  type: 'select',
+                  defaultValue: 'MAYA',
+                  options: [
+                    { label: 'Maya', value: 'MAYA' },
+                    { label: 'Hugo', value: 'HUGO' },
+                  ],
                 },
               ],
             },

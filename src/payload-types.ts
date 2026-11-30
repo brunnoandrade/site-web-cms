@@ -160,7 +160,7 @@ export interface Page {
    */
   template?: ('default' | 'noHero' | 'landing') | null;
   hero: {
-    type: 'none' | 'brand' | 'fullscreen' | 'cover' | 'highImpact' | 'mediumImpact' | 'lowImpact';
+    type: 'none' | 'brand' | 'fullscreen' | 'cover';
     richText?: {
       root: {
         type: string;
@@ -291,29 +291,26 @@ export interface Page {
     };
   };
   layout: (
-    | ContentBlock
+    | QuickLinksBlock
+    | ShowcaseBlock
+    | VideoStepsBlock
+    | CarouselBlock
+    | AppPromoBlock
+    | SpotlightBlock
     | CardsBlock
-    | CallToActionBlock
+    | TestimonialsBlock
+    | ArchiveBlock
+    | FaqTabsBlock
+    | FinalCtaBlock
     | MediaBlock
     | FaqBlock
     | StepsBlock
     | ImageContentBlock
+    | ContactsBlock
+    | DocumentsBlock
     | PartnerBlock
     | StoryBlock
     | TimelineBlock
-    | ContactsBlock
-    | DocumentsBlock
-    | TestimonialsBlock
-    | QuickLinksBlock
-    | ShowcaseBlock
-    | TabsBlock
-    | CarouselBlock
-    | AppPromoBlock
-    | SpotlightBlock
-    | VideoStepsBlock
-    | FaqTabsBlock
-    | FinalCtaBlock
-    | ArchiveBlock
   )[];
   meta?: {
     title?: string | null;
@@ -452,6 +449,13 @@ export interface Tenant {
      * Mostrado no banner. Caminho (/privacidade) ou URL completa.
      */
     privacyUrl?: string | null;
+  };
+  handTalk?: {
+    /**
+     * Fornecido pela Hand Talk. Fica visível no código do site (não é segredo).
+     */
+    token?: string | null;
+    avatar?: ('MAYA' | 'HUGO') | null;
   };
   company?: {
     legalName?: string | null;
@@ -731,690 +735,6 @@ export interface User {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ContentBlock".
- */
-export interface ContentBlock {
-  theme?: ('light' | 'lilac' | 'navy' | 'blue') | null;
-  columns?:
-    | {
-        size?: ('oneThird' | 'half' | 'twoThirds' | 'full') | null;
-        richText?: {
-          root: {
-            type: string;
-            children: {
-              type: any;
-              version: number;
-              [k: string]: unknown;
-            }[];
-            direction: ('ltr' | 'rtl') | null;
-            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-            indent: number;
-            version: number;
-          };
-          [k: string]: unknown;
-        } | null;
-        enableLink?: boolean | null;
-        link?: {
-          type?: ('reference' | 'custom') | null;
-          newTab?: boolean | null;
-          reference?:
-            | ({
-                relationTo: 'pages';
-                value: number | Page;
-              } | null)
-            | ({
-                relationTo: 'posts';
-                value: number | Post;
-              } | null);
-          url?: string | null;
-          label: string;
-          /**
-           * Choose how the link should be rendered.
-           */
-          appearance?: ('default' | 'outline') | null;
-        };
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Identifier for in-page links. E.g. "solutions": a link to #solutions scrolls to this section. Lowercase letters, numbers and hyphens only.
-   */
-  anchor?: string | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'content';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "CardsBlock".
- */
-export interface CardsBlock {
-  variant?: ('simple' | 'feature' | 'product' | 'icon' | 'benefits' | 'shortcut') | null;
-  theme?: ('light' | 'lilac' | 'navy' | 'blue') | null;
-  /**
-   * Enter adds a line break.
-   */
-  heading?: string | null;
-  intro?: string | null;
-  /**
-   * Optional. Loops silently: behind the heading (solutions) or instead of the side image (benefits).
-   */
-  video?: (number | null) | Media;
-  /**
-   * Optional. Used under 992px, usually square and shown after the button. Without it the main video is used.
-   */
-  videoMobile?: (number | null) | Media;
-  image?: (number | null) | Media;
-  /**
-   * Optional. Image behind the heading (a video, when set, takes precedence).
-   */
-  backgroundImage?: (number | null) | Media;
-  /**
-   * Optional. Used under 992px (usually portrait); without it the main image is used.
-   */
-  backgroundImageMobile?: (number | null) | Media;
-  legend?: string | null;
-  listHeading?: string | null;
-  columns?: ('2' | '3' | '4') | null;
-  items?:
-    | {
-        /**
-         * Enter adds a line break (shown from 768px; on phones the text runs on one line).
-         */
-        title: string;
-        /**
-         * Enter adds a line break (shown from 992px).
-         */
-        text?: string | null;
-        image?: (number | null) | Media;
-        /**
-         * Optional. Used under 768px; without it the main image is used.
-         */
-        imageMobile?: (number | null) | Media;
-        icon?:
-          | (
-              | 'credit-card'
-              | 'qr-code'
-              | 'wallet'
-              | 'piggy-bank'
-              | 'banknote'
-              | 'receipt'
-              | 'smartphone'
-              | 'shield-check'
-              | 'car'
-              | 'percent'
-              | 'gift'
-              | 'arrow-left-right'
-              | 'clock'
-              | 'landmark'
-              | 'wrench'
-              | 'dollar-sign'
-              | 'check'
-              | 'bar-chart'
-              | 'briefcase'
-              | 'users'
-              | 'id-card'
-              | 'heart'
-              | 'lock'
-              | 'laptop'
-              | 'accessibility'
-              | 'triangle-alert'
-              | 'diamond'
-              | 'tooth'
-              | 'bell'
-              | 'circle-check'
-            )
-          | null;
-        background?: ('navy' | 'blue' | 'lilac' | 'white') | null;
-        enableLink?: boolean | null;
-        link?: {
-          type?: ('reference' | 'custom') | null;
-          newTab?: boolean | null;
-          reference?:
-            | ({
-                relationTo: 'pages';
-                value: number | Page;
-              } | null)
-            | ({
-                relationTo: 'posts';
-                value: number | Post;
-              } | null);
-          url?: string | null;
-          label: string;
-        };
-        id?: string | null;
-      }[]
-    | null;
-  enableSectionLink?: boolean | null;
-  sectionLink?: {
-    type?: ('reference' | 'custom') | null;
-    newTab?: boolean | null;
-    reference?:
-      | ({
-          relationTo: 'pages';
-          value: number | Page;
-        } | null)
-      | ({
-          relationTo: 'posts';
-          value: number | Post;
-        } | null);
-    url?: string | null;
-    label: string;
-  };
-  /**
-   * Identifier for in-page links. E.g. "solutions": a link to #solutions scrolls to this section. Lowercase letters, numbers and hyphens only.
-   */
-  anchor?: string | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'cards';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "CallToActionBlock".
- */
-export interface CallToActionBlock {
-  theme?: ('light' | 'lilac' | 'navy' | 'blue') | null;
-  richText?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  links?:
-    | {
-        link: {
-          type?: ('reference' | 'custom') | null;
-          newTab?: boolean | null;
-          reference?:
-            | ({
-                relationTo: 'pages';
-                value: number | Page;
-              } | null)
-            | ({
-                relationTo: 'posts';
-                value: number | Post;
-              } | null);
-          url?: string | null;
-          label: string;
-          /**
-           * Choose how the link should be rendered.
-           */
-          appearance?: ('default' | 'outline') | null;
-        };
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Identifier for in-page links. E.g. "solutions": a link to #solutions scrolls to this section. Lowercase letters, numbers and hyphens only.
-   */
-  anchor?: string | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'cta';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "MediaBlock".
- */
-export interface MediaBlock {
-  media: number | Media;
-  /**
-   * Opcional. Usada em telas com menos de 992px; a imagem ocupa a largura do conteúdo.
-   */
-  mediaMobile?: (number | null) | Media;
-  /**
-   * Só para a faixa com imagem de celular (Uber Conta).
-   */
-  background?: ('white' | 'grey') | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'mediaBlock';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "FaqBlock".
- */
-export interface FaqBlock {
-  theme?: ('light' | 'lilac' | 'navy' | 'blue') | null;
-  variant?: ('list' | 'cards') | null;
-  heading?: string | null;
-  faqs: (number | Faq)[];
-  enableMoreLink?: boolean | null;
-  moreLink?: {
-    type?: ('reference' | 'custom') | null;
-    newTab?: boolean | null;
-    reference?:
-      | ({
-          relationTo: 'pages';
-          value: number | Page;
-        } | null)
-      | ({
-          relationTo: 'posts';
-          value: number | Post;
-        } | null);
-    url?: string | null;
-    label: string;
-  };
-  /**
-   * Identifier for in-page links. E.g. "solutions": a link to #solutions scrolls to this section. Lowercase letters, numbers and hyphens only.
-   */
-  anchor?: string | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'faq';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "faqs".
- */
-export interface Faq {
-  id: number;
-  tenant?: (number | null) | Tenant;
-  question: string;
-  /**
-   * When enabled, the slug will auto-generate from the title field on save and autosave.
-   */
-  generateSlug?: boolean | null;
-  slug?: string | null;
-  answer: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  };
-  seo?: {
-    title?: string | null;
-    description?: string | null;
-  };
-  category?: (number | null) | HelpCategory;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "help-categories".
- */
-export interface HelpCategory {
-  id: number;
-  tenant?: (number | null) | Tenant;
-  title: string;
-  /**
-   * When enabled, the slug will auto-generate from the title field on save and autosave.
-   */
-  generateSlug?: boolean | null;
-  slug: string;
-  description?: string | null;
-  icon?: (number | null) | Media;
-  seo?: {
-    title?: string | null;
-    description?: string | null;
-  };
-  /**
-   * Lower comes first.
-   */
-  order?: number | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "StepsBlock".
- */
-export interface StepsBlock {
-  theme?: ('light' | 'lilac' | 'navy' | 'blue') | null;
-  heading: string;
-  intro?: string | null;
-  enableLink?: boolean | null;
-  link?: {
-    type?: ('reference' | 'custom') | null;
-    newTab?: boolean | null;
-    reference?:
-      | ({
-          relationTo: 'pages';
-          value: number | Page;
-        } | null)
-      | ({
-          relationTo: 'posts';
-          value: number | Post;
-        } | null);
-    url?: string | null;
-    label: string;
-  };
-  items?:
-    | {
-        title: string;
-        text?: string | null;
-        /**
-         * Shown inside the phone next to the list while the step is open (above the text on phones).
-         */
-        image?: (number | null) | Media;
-        /**
-         * Optional. Used under 992px.
-         */
-        imageMobile?: (number | null) | Media;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Identifier for in-page links. E.g. "solutions": a link to #solutions scrolls to this section. Lowercase letters, numbers and hyphens only.
-   */
-  anchor?: string | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'steps';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ImageContentBlock".
- */
-export interface ImageContentBlock {
-  variant?: ('card' | 'section') | null;
-  theme?: ('light' | 'lilac' | 'navy' | 'blue') | null;
-  image: number | Media;
-  /**
-   * Optional. Used under 992px.
-   */
-  imageMobile?: (number | null) | Media;
-  logo?: (number | null) | Media;
-  eyebrow?: string | null;
-  /**
-   * Enter adds a line break.
-   */
-  heading: string;
-  text?: string | null;
-  items?:
-    | {
-        icon?: (number | null) | Media;
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
-  enableLink?: boolean | null;
-  link?: {
-    type?: ('reference' | 'custom') | null;
-    newTab?: boolean | null;
-    reference?:
-      | ({
-          relationTo: 'pages';
-          value: number | Page;
-        } | null)
-      | ({
-          relationTo: 'posts';
-          value: number | Post;
-        } | null);
-    url?: string | null;
-    label: string;
-  };
-  legend?: string | null;
-  /**
-   * Identifier for in-page links. E.g. "solutions": a link to #solutions scrolls to this section. Lowercase letters, numbers and hyphens only.
-   */
-  anchor?: string | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'imageContent';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "PartnerBlock".
- */
-export interface PartnerBlock {
-  /**
-   * Enter adds a line break. Text between **double asterisks** is blue.
-   */
-  heading: string;
-  /**
-   * A blank line separates paragraphs.
-   */
-  text?: string | null;
-  enableLink?: boolean | null;
-  link?: {
-    type?: ('reference' | 'custom') | null;
-    newTab?: boolean | null;
-    reference?:
-      | ({
-          relationTo: 'pages';
-          value: number | Page;
-        } | null)
-      | ({
-          relationTo: 'posts';
-          value: number | Post;
-        } | null);
-    url?: string | null;
-    label: string;
-  };
-  video?: (number | null) | Media;
-  videoMobile?: (number | null) | Media;
-  /**
-   * Identifier for in-page links. E.g. "solutions": a link to #solutions scrolls to this section. Lowercase letters, numbers and hyphens only.
-   */
-  anchor?: string | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'partner';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "StoryBlock".
- */
-export interface StoryBlock {
-  image: number | Media;
-  /**
-   * Optional. Used under 992px.
-   */
-  imageMobile?: (number | null) | Media;
-  /**
-   * Enter adds a line break.
-   */
-  heading: string;
-  text?: string | null;
-  items?:
-    | {
-        icon?: (number | null) | Media;
-        title: string;
-        text?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Identifier for in-page links. E.g. "solutions": a link to #solutions scrolls to this section. Lowercase letters, numbers and hyphens only.
-   */
-  anchor?: string | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'story';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "TimelineBlock".
- */
-export interface TimelineBlock {
-  /**
-   * Enter adds a line break.
-   */
-  heading: string;
-  /**
-   * A blank line separates paragraphs.
-   */
-  text?: string | null;
-  items?:
-    | {
-        icon?: (number | null) | Media;
-        period: string;
-        title: string;
-        text?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Identifier for in-page links. E.g. "solutions": a link to #solutions scrolls to this section. Lowercase letters, numbers and hyphens only.
-   */
-  anchor?: string | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'timeline';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ContactsBlock".
- */
-export interface ContactsBlock {
-  eyebrow?: string | null;
-  heading: string;
-  /**
-   * A blank line separates paragraphs.
-   */
-  text?: string | null;
-  enableLink?: boolean | null;
-  link?: {
-    type?: ('reference' | 'custom') | null;
-    newTab?: boolean | null;
-    reference?:
-      | ({
-          relationTo: 'pages';
-          value: number | Page;
-        } | null)
-      | ({
-          relationTo: 'posts';
-          value: number | Post;
-        } | null);
-    url?: string | null;
-    label: string;
-  };
-  groups?:
-    | {
-        title?: string | null;
-        entries?:
-          | {
-              title: string;
-              description?: string | null;
-              phone?: string | null;
-              icon?: (number | null) | Media;
-              enableLink?: boolean | null;
-              link?: {
-                type?: ('reference' | 'custom') | null;
-                newTab?: boolean | null;
-                reference?:
-                  | ({
-                      relationTo: 'pages';
-                      value: number | Page;
-                    } | null)
-                  | ({
-                      relationTo: 'posts';
-                      value: number | Post;
-                    } | null);
-                url?: string | null;
-              };
-              id?: string | null;
-            }[]
-          | null;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Identifier for in-page links. E.g. "solutions": a link to #solutions scrolls to this section. Lowercase letters, numbers and hyphens only.
-   */
-  anchor?: string | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'contacts';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "DocumentsBlock".
- */
-export interface DocumentsBlock {
-  groups?:
-    | {
-        title: string;
-        items?:
-          | {
-              title: string;
-              icon?: (number | null) | Media;
-              /**
-               * One link opens directly ("Access"); more than one opens a menu with each link label.
-               */
-              links?:
-                | {
-                    link: {
-                      type?: ('reference' | 'custom') | null;
-                      newTab?: boolean | null;
-                      reference?:
-                        | ({
-                            relationTo: 'pages';
-                            value: number | Page;
-                          } | null)
-                        | ({
-                            relationTo: 'posts';
-                            value: number | Post;
-                          } | null);
-                      url?: string | null;
-                      label: string;
-                    };
-                    id?: string | null;
-                  }[]
-                | null;
-              id?: string | null;
-            }[]
-          | null;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Identifier for in-page links. E.g. "solutions": a link to #solutions scrolls to this section. Lowercase letters, numbers and hyphens only.
-   */
-  anchor?: string | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'documents';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "TestimonialsBlock".
- */
-export interface TestimonialsBlock {
-  theme?: ('light' | 'lilac' | 'navy' | 'blue') | null;
-  heading: string;
-  items?:
-    | {
-        /**
-         * Use real, authorized testimonials. Text between **double asterisks** is highlighted.
-         */
-        quote: string;
-        author: string;
-        detail?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Identifier for in-page links. E.g. "solutions": a link to #solutions scrolls to this section. Lowercase letters, numbers and hyphens only.
-   */
-  anchor?: string | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'testimonials';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "QuickLinksBlock".
  */
 export interface QuickLinksBlock {
@@ -1475,6 +795,10 @@ export interface QuickLinksBlock {
       }[]
     | null;
   enableSearch?: boolean | null;
+  /**
+   * Suggests questions while typing; choosing one opens its answer page.
+   */
+  faqSearch?: boolean | null;
   searchPlaceholder?: string | null;
   searchLink?: {
     type?: ('reference' | 'custom') | null;
@@ -1593,57 +917,88 @@ export interface ShowcaseBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "TabsBlock".
+ * via the `definition` "VideoStepsBlock".
  */
-export interface TabsBlock {
-  ariaLabel?: string | null;
-  tabs?:
+export interface VideoStepsBlock {
+  eyebrow?: string | null;
+  /**
+   * Enter adds a line break (on desktop); **text** is shown in bold.
+   */
+  heading: string;
+  /**
+   * Last frame of the video (16:9): shown on phones, with "reduce motion" and if the video fails.
+   */
+  image: number | Media;
+  /**
+   * Optional, 16:9. Plays once, muted, when the section comes into view (from 1024px) and holds the last frame.
+   */
+  video?: (number | null) | Media;
+  steps?:
     | {
-        label: string;
-        /**
-         * **text** is shown in bold.
-         */
-        heading: string;
-        text?: string | null;
-        image: number | Media;
-        /**
-         * Optional; used under 1024px.
-         */
-        imageMobile?: (number | null) | Media;
-        /**
-         * Optional, 16:9. Plays muted in a loop from 1024px, only while the tab is open; the image above shows while it loads and under 1024px.
-         */
-        video?: (number | null) | Media;
-        /**
-         * Optional, vertical 9:16. Plays muted in a loop under 1024px, only while the tab is open; without it, phones show the image only.
-         */
-        videoMobile?: (number | null) | Media;
-        enableLink?: boolean | null;
-        link?: {
-          type?: ('reference' | 'custom') | null;
-          newTab?: boolean | null;
-          reference?:
-            | ({
-                relationTo: 'pages';
-                value: number | Page;
-              } | null)
-            | ({
-                relationTo: 'posts';
-                value: number | Post;
-              } | null);
-          url?: string | null;
-          label: string;
-        };
+        icon?:
+          | (
+              | 'credit-card'
+              | 'qr-code'
+              | 'wallet'
+              | 'piggy-bank'
+              | 'banknote'
+              | 'receipt'
+              | 'smartphone'
+              | 'shield-check'
+              | 'car'
+              | 'percent'
+              | 'gift'
+              | 'arrow-left-right'
+              | 'clock'
+              | 'landmark'
+              | 'wrench'
+              | 'dollar-sign'
+              | 'check'
+              | 'bar-chart'
+              | 'briefcase'
+              | 'users'
+              | 'id-card'
+              | 'heart'
+              | 'lock'
+              | 'laptop'
+              | 'accessibility'
+              | 'triangle-alert'
+              | 'diamond'
+              | 'tooth'
+              | 'bell'
+              | 'circle-check'
+            )
+          | null;
+        text: string;
         id?: string | null;
       }[]
     | null;
+  enableLink?: boolean | null;
+  /**
+   * A WhatsApp link (wa.me or whatsapp.com) gets the WhatsApp icon.
+   */
+  link?: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: number | Post;
+        } | null);
+    url?: string | null;
+    label: string;
+  };
   /**
    * Identifier for in-page links. E.g. "solutions": a link to #solutions scrolls to this section. Lowercase letters, numbers and hyphens only.
    */
   anchor?: string | null;
   id?: string | null;
   blockName?: string | null;
-  blockType: 'tabs';
+  blockType: 'videoSteps';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1921,24 +1276,51 @@ export interface SpotlightBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "VideoStepsBlock".
+ * via the `definition` "CardsBlock".
  */
-export interface VideoStepsBlock {
-  eyebrow?: string | null;
+export interface CardsBlock {
+  variant?: ('product' | 'icon' | 'benefits' | 'shortcut') | null;
+  theme?: ('light' | 'lilac' | 'navy' | 'blue') | null;
   /**
-   * Enter adds a line break (on desktop); **text** is shown in bold.
+   * Enter adds a line break.
    */
-  heading: string;
+  heading?: string | null;
+  intro?: string | null;
   /**
-   * Last frame of the video (16:9): shown on phones, with "reduce motion" and if the video fails.
-   */
-  image: number | Media;
-  /**
-   * Optional, 16:9. Plays once, muted, when the section comes into view (from 1024px) and holds the last frame.
+   * Optional. Loops silently: behind the heading (solutions) or instead of the side image (benefits).
    */
   video?: (number | null) | Media;
-  steps?:
+  /**
+   * Optional. Used under 992px, usually square and shown after the button. Without it the main video is used.
+   */
+  videoMobile?: (number | null) | Media;
+  image?: (number | null) | Media;
+  /**
+   * Optional. Image behind the heading (a video, when set, takes precedence).
+   */
+  backgroundImage?: (number | null) | Media;
+  /**
+   * Optional. Used under 992px (usually portrait); without it the main image is used.
+   */
+  backgroundImageMobile?: (number | null) | Media;
+  legend?: string | null;
+  listHeading?: string | null;
+  columns?: ('2' | '3' | '4') | null;
+  items?:
     | {
+        /**
+         * Enter adds a line break (shown from 768px; on phones the text runs on one line).
+         */
+        title: string;
+        /**
+         * Enter adds a line break (shown from 992px).
+         */
+        text?: string | null;
+        image?: (number | null) | Media;
+        /**
+         * Optional. Used under 768px; without it the main image is used.
+         */
+        imageMobile?: (number | null) | Media;
         icon?:
           | (
               | 'credit-card'
@@ -1973,15 +1355,28 @@ export interface VideoStepsBlock {
               | 'circle-check'
             )
           | null;
-        text: string;
+        background?: ('navy' | 'blue' | 'lilac' | 'white') | null;
+        enableLink?: boolean | null;
+        link?: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: number | Post;
+              } | null);
+          url?: string | null;
+          label: string;
+        };
         id?: string | null;
       }[]
     | null;
-  enableLink?: boolean | null;
-  /**
-   * A WhatsApp link (wa.me or whatsapp.com) gets the WhatsApp icon.
-   */
-  link?: {
+  enableSectionLink?: boolean | null;
+  sectionLink?: {
     type?: ('reference' | 'custom') | null;
     newTab?: boolean | null;
     reference?:
@@ -2002,81 +1397,33 @@ export interface VideoStepsBlock {
   anchor?: string | null;
   id?: string | null;
   blockName?: string | null;
-  blockType: 'videoSteps';
+  blockType: 'cards';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "FaqTabsBlock".
+ * via the `definition` "TestimonialsBlock".
  */
-export interface FaqTabsBlock {
-  heading?: string | null;
-  groups?:
-    | {
-        label: string;
-        faqs: (number | Faq)[];
-        id?: string | null;
-      }[]
-    | null;
-  enableMoreLink?: boolean | null;
-  moreLink?: {
-    type?: ('reference' | 'custom') | null;
-    newTab?: boolean | null;
-    reference?:
-      | ({
-          relationTo: 'pages';
-          value: number | Page;
-        } | null)
-      | ({
-          relationTo: 'posts';
-          value: number | Post;
-        } | null);
-    url?: string | null;
-    label: string;
-  };
-  /**
-   * Identifier for in-page links. E.g. "solutions": a link to #solutions scrolls to this section. Lowercase letters, numbers and hyphens only.
-   */
-  anchor?: string | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'faqTabs';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "FinalCtaBlock".
- */
-export interface FinalCtaBlock {
-  /**
-   * Enter adds a line break; **text** is bold.
-   */
+export interface TestimonialsBlock {
+  theme?: ('light' | 'lilac' | 'navy' | 'blue') | null;
   heading: string;
-  text?: string | null;
-  /**
-   * Optional white image with transparent background (PNG or WebP). Defaults to the Digio logo.
-   */
-  watermark?: (number | null) | Media;
-  link: {
-    type?: ('reference' | 'custom') | null;
-    newTab?: boolean | null;
-    reference?:
-      | ({
-          relationTo: 'pages';
-          value: number | Page;
-        } | null)
-      | ({
-          relationTo: 'posts';
-          value: number | Post;
-        } | null);
-    url?: string | null;
-    label: string;
-  };
+  items?:
+    | {
+        /**
+         * Use real, authorized testimonials. Text between **double asterisks** is highlighted.
+         */
+        quote: string;
+        author: string;
+        detail?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   /**
    * Identifier for in-page links. E.g. "solutions": a link to #solutions scrolls to this section. Lowercase letters, numbers and hyphens only.
    */
   anchor?: string | null;
   id?: string | null;
   blockName?: string | null;
-  blockType: 'finalCta';
+  blockType: 'testimonials';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2084,7 +1431,7 @@ export interface FinalCtaBlock {
  */
 export interface ArchiveBlock {
   theme?: ('light' | 'lilac' | 'navy' | 'blue') | null;
-  variant?: ('grid' | 'carousel' | 'editorial') | null;
+  variant?: ('carousel' | 'editorial') | null;
   eyebrow?: string | null;
   /**
    * Opcional. Ex.: https://medium.com/feed/@ubercontabrasil. Com o feed preenchido, os cards mostram os posts mais recentes do Medium (e abrem lá) em vez dos posts do CMS.
@@ -2145,6 +1492,505 @@ export interface ArchiveBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FaqTabsBlock".
+ */
+export interface FaqTabsBlock {
+  heading?: string | null;
+  groups?:
+    | {
+        label: string;
+        faqs: (number | Faq)[];
+        id?: string | null;
+      }[]
+    | null;
+  enableMoreLink?: boolean | null;
+  moreLink?: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: number | Post;
+        } | null);
+    url?: string | null;
+    label: string;
+  };
+  /**
+   * Identifier for in-page links. E.g. "solutions": a link to #solutions scrolls to this section. Lowercase letters, numbers and hyphens only.
+   */
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'faqTabs';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "faqs".
+ */
+export interface Faq {
+  id: number;
+  tenant?: (number | null) | Tenant;
+  question: string;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug?: string | null;
+  answer: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  seo?: {
+    title?: string | null;
+    description?: string | null;
+  };
+  category?: (number | null) | HelpCategory;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "help-categories".
+ */
+export interface HelpCategory {
+  id: number;
+  tenant?: (number | null) | Tenant;
+  title: string;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  description?: string | null;
+  icon?: (number | null) | Media;
+  seo?: {
+    title?: string | null;
+    description?: string | null;
+  };
+  /**
+   * Lower comes first.
+   */
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FinalCtaBlock".
+ */
+export interface FinalCtaBlock {
+  /**
+   * Enter adds a line break; **text** is bold.
+   */
+  heading: string;
+  text?: string | null;
+  /**
+   * Optional white image with transparent background (PNG or WebP). Defaults to the Digio logo.
+   */
+  watermark?: (number | null) | Media;
+  link: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: number | Post;
+        } | null);
+    url?: string | null;
+    label: string;
+  };
+  /**
+   * Identifier for in-page links. E.g. "solutions": a link to #solutions scrolls to this section. Lowercase letters, numbers and hyphens only.
+   */
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'finalCta';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MediaBlock".
+ */
+export interface MediaBlock {
+  media: number | Media;
+  /**
+   * Opcional. Usada em telas com menos de 992px; a imagem ocupa a largura do conteúdo.
+   */
+  mediaMobile?: (number | null) | Media;
+  /**
+   * Só para a faixa com imagem de celular (Uber Conta).
+   */
+  background?: ('white' | 'grey') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'mediaBlock';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FaqBlock".
+ */
+export interface FaqBlock {
+  theme?: ('light' | 'lilac' | 'navy' | 'blue') | null;
+  variant?: 'cards' | null;
+  heading?: string | null;
+  faqs: (number | Faq)[];
+  enableMoreLink?: boolean | null;
+  moreLink?: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: number | Post;
+        } | null);
+    url?: string | null;
+    label: string;
+  };
+  /**
+   * Identifier for in-page links. E.g. "solutions": a link to #solutions scrolls to this section. Lowercase letters, numbers and hyphens only.
+   */
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'faq';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "StepsBlock".
+ */
+export interface StepsBlock {
+  theme?: ('light' | 'lilac' | 'navy' | 'blue') | null;
+  heading: string;
+  intro?: string | null;
+  enableLink?: boolean | null;
+  link?: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: number | Post;
+        } | null);
+    url?: string | null;
+    label: string;
+  };
+  items?:
+    | {
+        title: string;
+        text?: string | null;
+        /**
+         * Shown inside the phone next to the list while the step is open (above the text on phones).
+         */
+        image?: (number | null) | Media;
+        /**
+         * Optional. Used under 992px.
+         */
+        imageMobile?: (number | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Identifier for in-page links. E.g. "solutions": a link to #solutions scrolls to this section. Lowercase letters, numbers and hyphens only.
+   */
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'steps';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ImageContentBlock".
+ */
+export interface ImageContentBlock {
+  variant?: ('card' | 'section') | null;
+  theme?: ('light' | 'lilac' | 'navy' | 'blue') | null;
+  image: number | Media;
+  /**
+   * Optional. Used under 992px.
+   */
+  imageMobile?: (number | null) | Media;
+  logo?: (number | null) | Media;
+  eyebrow?: string | null;
+  /**
+   * Enter adds a line break.
+   */
+  heading: string;
+  text?: string | null;
+  items?:
+    | {
+        icon?: (number | null) | Media;
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  enableLink?: boolean | null;
+  link?: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: number | Post;
+        } | null);
+    url?: string | null;
+    label: string;
+  };
+  legend?: string | null;
+  /**
+   * Identifier for in-page links. E.g. "solutions": a link to #solutions scrolls to this section. Lowercase letters, numbers and hyphens only.
+   */
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'imageContent';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContactsBlock".
+ */
+export interface ContactsBlock {
+  eyebrow?: string | null;
+  heading: string;
+  /**
+   * A blank line separates paragraphs.
+   */
+  text?: string | null;
+  enableLink?: boolean | null;
+  link?: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: number | Post;
+        } | null);
+    url?: string | null;
+    label: string;
+  };
+  groups?:
+    | {
+        title?: string | null;
+        entries?:
+          | {
+              title: string;
+              description?: string | null;
+              phone?: string | null;
+              icon?: (number | null) | Media;
+              enableLink?: boolean | null;
+              link?: {
+                type?: ('reference' | 'custom') | null;
+                newTab?: boolean | null;
+                reference?:
+                  | ({
+                      relationTo: 'pages';
+                      value: number | Page;
+                    } | null)
+                  | ({
+                      relationTo: 'posts';
+                      value: number | Post;
+                    } | null);
+                url?: string | null;
+              };
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Identifier for in-page links. E.g. "solutions": a link to #solutions scrolls to this section. Lowercase letters, numbers and hyphens only.
+   */
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'contacts';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "DocumentsBlock".
+ */
+export interface DocumentsBlock {
+  groups?:
+    | {
+        title: string;
+        items?:
+          | {
+              title: string;
+              icon?: (number | null) | Media;
+              /**
+               * One link opens directly ("Access"); more than one opens a menu with each link label.
+               */
+              links?:
+                | {
+                    link: {
+                      type?: ('reference' | 'custom') | null;
+                      newTab?: boolean | null;
+                      reference?:
+                        | ({
+                            relationTo: 'pages';
+                            value: number | Page;
+                          } | null)
+                        | ({
+                            relationTo: 'posts';
+                            value: number | Post;
+                          } | null);
+                      url?: string | null;
+                      label: string;
+                    };
+                    id?: string | null;
+                  }[]
+                | null;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Identifier for in-page links. E.g. "solutions": a link to #solutions scrolls to this section. Lowercase letters, numbers and hyphens only.
+   */
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'documents';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PartnerBlock".
+ */
+export interface PartnerBlock {
+  /**
+   * Enter adds a line break. Text between **double asterisks** is blue.
+   */
+  heading: string;
+  /**
+   * A blank line separates paragraphs.
+   */
+  text?: string | null;
+  enableLink?: boolean | null;
+  link?: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: number | Post;
+        } | null);
+    url?: string | null;
+    label: string;
+  };
+  video?: (number | null) | Media;
+  videoMobile?: (number | null) | Media;
+  /**
+   * Identifier for in-page links. E.g. "solutions": a link to #solutions scrolls to this section. Lowercase letters, numbers and hyphens only.
+   */
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'partner';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "StoryBlock".
+ */
+export interface StoryBlock {
+  image: number | Media;
+  /**
+   * Optional. Used under 992px.
+   */
+  imageMobile?: (number | null) | Media;
+  /**
+   * Enter adds a line break.
+   */
+  heading: string;
+  text?: string | null;
+  items?:
+    | {
+        icon?: (number | null) | Media;
+        title: string;
+        text?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Identifier for in-page links. E.g. "solutions": a link to #solutions scrolls to this section. Lowercase letters, numbers and hyphens only.
+   */
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'story';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TimelineBlock".
+ */
+export interface TimelineBlock {
+  /**
+   * Enter adds a line break.
+   */
+  heading: string;
+  /**
+   * A blank line separates paragraphs.
+   */
+  text?: string | null;
+  items?:
+    | {
+        icon?: (number | null) | Media;
+        period: string;
+        title: string;
+        text?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Identifier for in-page links. E.g. "solutions": a link to #solutions scrolls to this section. Lowercase letters, numbers and hyphens only.
+   */
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'timeline';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "help-topics".
  */
 export interface HelpTopic {
@@ -2158,6 +2004,64 @@ export interface HelpTopic {
   slug: string;
   category: number | HelpCategory;
   order?: number | null;
+  iconType?: ('icon' | 'image') | null;
+  iconName?:
+    | (
+        | 'credit-card'
+        | 'qr-code'
+        | 'wallet'
+        | 'piggy-bank'
+        | 'banknote'
+        | 'receipt'
+        | 'smartphone'
+        | 'shield-check'
+        | 'car'
+        | 'percent'
+        | 'gift'
+        | 'arrow-left-right'
+        | 'clock'
+        | 'landmark'
+        | 'wrench'
+        | 'dollar-sign'
+        | 'check'
+        | 'bar-chart'
+        | 'briefcase'
+        | 'users'
+        | 'id-card'
+        | 'heart'
+        | 'lock'
+        | 'laptop'
+        | 'accessibility'
+        | 'triangle-alert'
+        | 'diamond'
+        | 'tooth'
+        | 'bell'
+        | 'circle-check'
+        | 'receipt-text'
+        | 'monitor-smartphone'
+        | 'gauge'
+        | 'shopping-bag'
+        | 'truck'
+        | 'smartphone-charging'
+        | 'scan-barcode'
+        | 'nfc'
+        | 'wallet-cards'
+        | 'hand-coins'
+        | 'trending-up'
+        | 'handshake'
+        | 'shield-alert'
+        | 'badge-percent'
+        | 'coins'
+        | 'calendar-check'
+        | 'refresh-cw'
+        | 'gem'
+        | 'repeat'
+      )
+    | null;
+  /**
+   * PNG or SVG with a transparent background: on card hover the image turns white.
+   */
+  icon?: (number | null) | Media;
   summary?: string | null;
   content?: {
     root: {
@@ -2835,29 +2739,26 @@ export interface PagesSelect<T extends boolean = true> {
   layout?:
     | T
     | {
-        content?: T | ContentBlockSelect<T>;
+        quickLinks?: T | QuickLinksBlockSelect<T>;
+        showcase?: T | ShowcaseBlockSelect<T>;
+        videoSteps?: T | VideoStepsBlockSelect<T>;
+        carousel?: T | CarouselBlockSelect<T>;
+        appPromo?: T | AppPromoBlockSelect<T>;
+        spotlight?: T | SpotlightBlockSelect<T>;
         cards?: T | CardsBlockSelect<T>;
-        cta?: T | CallToActionBlockSelect<T>;
+        testimonials?: T | TestimonialsBlockSelect<T>;
+        archive?: T | ArchiveBlockSelect<T>;
+        faqTabs?: T | FaqTabsBlockSelect<T>;
+        finalCta?: T | FinalCtaBlockSelect<T>;
         mediaBlock?: T | MediaBlockSelect<T>;
         faq?: T | FaqBlockSelect<T>;
         steps?: T | StepsBlockSelect<T>;
         imageContent?: T | ImageContentBlockSelect<T>;
+        contacts?: T | ContactsBlockSelect<T>;
+        documents?: T | DocumentsBlockSelect<T>;
         partner?: T | PartnerBlockSelect<T>;
         story?: T | StoryBlockSelect<T>;
         timeline?: T | TimelineBlockSelect<T>;
-        contacts?: T | ContactsBlockSelect<T>;
-        documents?: T | DocumentsBlockSelect<T>;
-        testimonials?: T | TestimonialsBlockSelect<T>;
-        quickLinks?: T | QuickLinksBlockSelect<T>;
-        showcase?: T | ShowcaseBlockSelect<T>;
-        tabs?: T | TabsBlockSelect<T>;
-        carousel?: T | CarouselBlockSelect<T>;
-        appPromo?: T | AppPromoBlockSelect<T>;
-        spotlight?: T | SpotlightBlockSelect<T>;
-        videoSteps?: T | VideoStepsBlockSelect<T>;
-        faqTabs?: T | FaqTabsBlockSelect<T>;
-        finalCta?: T | FinalCtaBlockSelect<T>;
-        archive?: T | ArchiveBlockSelect<T>;
       };
   meta?:
     | T
@@ -2878,15 +2779,66 @@ export interface PagesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ContentBlock_select".
+ * via the `definition` "QuickLinksBlock_select".
  */
-export interface ContentBlockSelect<T extends boolean = true> {
-  theme?: T;
-  columns?:
+export interface QuickLinksBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  items?:
     | T
     | {
-        size?: T;
-        richText?: T;
+        label?: T;
+        icon?: T;
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+            };
+        id?: T;
+      };
+  enableSearch?: T;
+  faqSearch?: T;
+  searchPlaceholder?: T;
+  searchLink?:
+    | T
+    | {
+        type?: T;
+        newTab?: T;
+        reference?: T;
+        url?: T;
+      };
+  anchor?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ShowcaseBlock_select".
+ */
+export interface ShowcaseBlockSelect<T extends boolean = true> {
+  heading?: T;
+  enableSectionLink?: T;
+  sectionLink?:
+    | T
+    | {
+        type?: T;
+        newTab?: T;
+        reference?: T;
+        url?: T;
+        label?: T;
+      };
+  items?:
+    | T
+    | {
+        eyebrow?: T;
+        icon?: T;
+        title?: T;
+        text?: T;
+        image?: T;
+        background?: T;
         enableLink?: T;
         link?:
           | T
@@ -2896,9 +2848,132 @@ export interface ContentBlockSelect<T extends boolean = true> {
               reference?: T;
               url?: T;
               label?: T;
-              appearance?: T;
             };
         id?: T;
+      };
+  anchor?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "VideoStepsBlock_select".
+ */
+export interface VideoStepsBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  image?: T;
+  video?: T;
+  steps?:
+    | T
+    | {
+        icon?: T;
+        text?: T;
+        id?: T;
+      };
+  enableLink?: T;
+  link?:
+    | T
+    | {
+        type?: T;
+        newTab?: T;
+        reference?: T;
+        url?: T;
+        label?: T;
+      };
+  anchor?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CarouselBlock_select".
+ */
+export interface CarouselBlockSelect<T extends boolean = true> {
+  heading?: T;
+  ariaLabel?: T;
+  prevLabel?: T;
+  nextLabel?: T;
+  items?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+        icon?: T;
+        tone?: T;
+        buttonLabel?: T;
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+            };
+        id?: T;
+      };
+  anchor?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "AppPromoBlock_select".
+ */
+export interface AppPromoBlockSelect<T extends boolean = true> {
+  image?: T;
+  chips?:
+    | T
+    | {
+        label?: T;
+        icon?: T;
+        tone?: T;
+        id?: T;
+      };
+  avatars?: T;
+  heading?: T;
+  features?:
+    | T
+    | {
+        icon?: T;
+        title?: T;
+        text?: T;
+        id?: T;
+      };
+  enableLink?: T;
+  link?:
+    | T
+    | {
+        type?: T;
+        newTab?: T;
+        reference?: T;
+        url?: T;
+        label?: T;
+      };
+  anchor?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SpotlightBlock_select".
+ */
+export interface SpotlightBlockSelect<T extends boolean = true> {
+  image?: T;
+  heading?: T;
+  keepCircle?: T;
+  text?: T;
+  enableLink?: T;
+  buttonIcon?: T;
+  link?:
+    | T
+    | {
+        type?: T;
+        newTab?: T;
+        reference?: T;
+        url?: T;
+        label?: T;
       };
   anchor?: T;
   id?: T;
@@ -2958,25 +3033,96 @@ export interface CardsBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "CallToActionBlock_select".
+ * via the `definition` "TestimonialsBlock_select".
  */
-export interface CallToActionBlockSelect<T extends boolean = true> {
+export interface TestimonialsBlockSelect<T extends boolean = true> {
   theme?: T;
-  richText?: T;
-  links?:
+  heading?: T;
+  items?:
     | T
     | {
-        link?:
-          | T
-          | {
-              type?: T;
-              newTab?: T;
-              reference?: T;
-              url?: T;
-              label?: T;
-              appearance?: T;
-            };
+        quote?: T;
+        author?: T;
+        detail?: T;
         id?: T;
+      };
+  anchor?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ArchiveBlock_select".
+ */
+export interface ArchiveBlockSelect<T extends boolean = true> {
+  theme?: T;
+  variant?: T;
+  eyebrow?: T;
+  feedUrl?: T;
+  introContent?: T;
+  populateBy?: T;
+  relationTo?: T;
+  categories?: T;
+  limit?: T;
+  selectedDocs?: T;
+  readMoreLabel?: T;
+  enableMoreLink?: T;
+  moreLink?:
+    | T
+    | {
+        type?: T;
+        newTab?: T;
+        reference?: T;
+        url?: T;
+        label?: T;
+      };
+  anchor?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FaqTabsBlock_select".
+ */
+export interface FaqTabsBlockSelect<T extends boolean = true> {
+  heading?: T;
+  groups?:
+    | T
+    | {
+        label?: T;
+        faqs?: T;
+        id?: T;
+      };
+  enableMoreLink?: T;
+  moreLink?:
+    | T
+    | {
+        type?: T;
+        newTab?: T;
+        reference?: T;
+        url?: T;
+        label?: T;
+      };
+  anchor?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FinalCtaBlock_select".
+ */
+export interface FinalCtaBlockSelect<T extends boolean = true> {
+  heading?: T;
+  text?: T;
+  watermark?: T;
+  link?:
+    | T
+    | {
+        type?: T;
+        newTab?: T;
+        reference?: T;
+        url?: T;
+        label?: T;
       };
   anchor?: T;
   id?: T;
@@ -3085,70 +3231,6 @@ export interface ImageContentBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "PartnerBlock_select".
- */
-export interface PartnerBlockSelect<T extends boolean = true> {
-  heading?: T;
-  text?: T;
-  enableLink?: T;
-  link?:
-    | T
-    | {
-        type?: T;
-        newTab?: T;
-        reference?: T;
-        url?: T;
-        label?: T;
-      };
-  video?: T;
-  videoMobile?: T;
-  anchor?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "StoryBlock_select".
- */
-export interface StoryBlockSelect<T extends boolean = true> {
-  image?: T;
-  imageMobile?: T;
-  heading?: T;
-  text?: T;
-  items?:
-    | T
-    | {
-        icon?: T;
-        title?: T;
-        text?: T;
-        id?: T;
-      };
-  anchor?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "TimelineBlock_select".
- */
-export interface TimelineBlockSelect<T extends boolean = true> {
-  heading?: T;
-  text?: T;
-  items?:
-    | T
-    | {
-        icon?: T;
-        period?: T;
-        title?: T;
-        text?: T;
-        id?: T;
-      };
-  anchor?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "ContactsBlock_select".
  */
 export interface ContactsBlockSelect<T extends boolean = true> {
@@ -3231,213 +3313,12 @@ export interface DocumentsBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "TestimonialsBlock_select".
+ * via the `definition` "PartnerBlock_select".
  */
-export interface TestimonialsBlockSelect<T extends boolean = true> {
-  theme?: T;
+export interface PartnerBlockSelect<T extends boolean = true> {
   heading?: T;
-  items?:
-    | T
-    | {
-        quote?: T;
-        author?: T;
-        detail?: T;
-        id?: T;
-      };
-  anchor?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "QuickLinksBlock_select".
- */
-export interface QuickLinksBlockSelect<T extends boolean = true> {
-  eyebrow?: T;
-  heading?: T;
-  items?:
-    | T
-    | {
-        label?: T;
-        icon?: T;
-        link?:
-          | T
-          | {
-              type?: T;
-              newTab?: T;
-              reference?: T;
-              url?: T;
-            };
-        id?: T;
-      };
-  enableSearch?: T;
-  searchPlaceholder?: T;
-  searchLink?:
-    | T
-    | {
-        type?: T;
-        newTab?: T;
-        reference?: T;
-        url?: T;
-      };
-  anchor?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ShowcaseBlock_select".
- */
-export interface ShowcaseBlockSelect<T extends boolean = true> {
-  heading?: T;
-  enableSectionLink?: T;
-  sectionLink?:
-    | T
-    | {
-        type?: T;
-        newTab?: T;
-        reference?: T;
-        url?: T;
-        label?: T;
-      };
-  items?:
-    | T
-    | {
-        eyebrow?: T;
-        icon?: T;
-        title?: T;
-        text?: T;
-        image?: T;
-        background?: T;
-        enableLink?: T;
-        link?:
-          | T
-          | {
-              type?: T;
-              newTab?: T;
-              reference?: T;
-              url?: T;
-              label?: T;
-            };
-        id?: T;
-      };
-  anchor?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "TabsBlock_select".
- */
-export interface TabsBlockSelect<T extends boolean = true> {
-  ariaLabel?: T;
-  tabs?:
-    | T
-    | {
-        label?: T;
-        heading?: T;
-        text?: T;
-        image?: T;
-        imageMobile?: T;
-        video?: T;
-        videoMobile?: T;
-        enableLink?: T;
-        link?:
-          | T
-          | {
-              type?: T;
-              newTab?: T;
-              reference?: T;
-              url?: T;
-              label?: T;
-            };
-        id?: T;
-      };
-  anchor?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "CarouselBlock_select".
- */
-export interface CarouselBlockSelect<T extends boolean = true> {
-  heading?: T;
-  ariaLabel?: T;
-  prevLabel?: T;
-  nextLabel?: T;
-  items?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-        image?: T;
-        icon?: T;
-        tone?: T;
-        buttonLabel?: T;
-        link?:
-          | T
-          | {
-              type?: T;
-              newTab?: T;
-              reference?: T;
-              url?: T;
-            };
-        id?: T;
-      };
-  anchor?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "AppPromoBlock_select".
- */
-export interface AppPromoBlockSelect<T extends boolean = true> {
-  image?: T;
-  chips?:
-    | T
-    | {
-        label?: T;
-        icon?: T;
-        tone?: T;
-        id?: T;
-      };
-  avatars?: T;
-  heading?: T;
-  features?:
-    | T
-    | {
-        icon?: T;
-        title?: T;
-        text?: T;
-        id?: T;
-      };
-  enableLink?: T;
-  link?:
-    | T
-    | {
-        type?: T;
-        newTab?: T;
-        reference?: T;
-        url?: T;
-        label?: T;
-      };
-  anchor?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "SpotlightBlock_select".
- */
-export interface SpotlightBlockSelect<T extends boolean = true> {
-  image?: T;
-  heading?: T;
-  keepCircle?: T;
   text?: T;
   enableLink?: T;
-  buttonIcon?: T;
   link?:
     | T
     | {
@@ -3447,113 +3328,48 @@ export interface SpotlightBlockSelect<T extends boolean = true> {
         url?: T;
         label?: T;
       };
-  anchor?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "VideoStepsBlock_select".
- */
-export interface VideoStepsBlockSelect<T extends boolean = true> {
-  eyebrow?: T;
-  heading?: T;
-  image?: T;
   video?: T;
-  steps?:
+  videoMobile?: T;
+  anchor?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "StoryBlock_select".
+ */
+export interface StoryBlockSelect<T extends boolean = true> {
+  image?: T;
+  imageMobile?: T;
+  heading?: T;
+  text?: T;
+  items?:
     | T
     | {
         icon?: T;
+        title?: T;
         text?: T;
         id?: T;
       };
-  enableLink?: T;
-  link?:
-    | T
-    | {
-        type?: T;
-        newTab?: T;
-        reference?: T;
-        url?: T;
-        label?: T;
-      };
   anchor?: T;
   id?: T;
   blockName?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "FaqTabsBlock_select".
+ * via the `definition` "TimelineBlock_select".
  */
-export interface FaqTabsBlockSelect<T extends boolean = true> {
-  heading?: T;
-  groups?:
-    | T
-    | {
-        label?: T;
-        faqs?: T;
-        id?: T;
-      };
-  enableMoreLink?: T;
-  moreLink?:
-    | T
-    | {
-        type?: T;
-        newTab?: T;
-        reference?: T;
-        url?: T;
-        label?: T;
-      };
-  anchor?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "FinalCtaBlock_select".
- */
-export interface FinalCtaBlockSelect<T extends boolean = true> {
+export interface TimelineBlockSelect<T extends boolean = true> {
   heading?: T;
   text?: T;
-  watermark?: T;
-  link?:
+  items?:
     | T
     | {
-        type?: T;
-        newTab?: T;
-        reference?: T;
-        url?: T;
-        label?: T;
-      };
-  anchor?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ArchiveBlock_select".
- */
-export interface ArchiveBlockSelect<T extends boolean = true> {
-  theme?: T;
-  variant?: T;
-  eyebrow?: T;
-  feedUrl?: T;
-  introContent?: T;
-  populateBy?: T;
-  relationTo?: T;
-  categories?: T;
-  limit?: T;
-  selectedDocs?: T;
-  readMoreLabel?: T;
-  enableMoreLink?: T;
-  moreLink?:
-    | T
-    | {
-        type?: T;
-        newTab?: T;
-        reference?: T;
-        url?: T;
-        label?: T;
+        icon?: T;
+        period?: T;
+        title?: T;
+        text?: T;
+        id?: T;
       };
   anchor?: T;
   id?: T;
@@ -3778,6 +3594,9 @@ export interface HelpTopicsSelect<T extends boolean = true> {
   slug?: T;
   category?: T;
   order?: T;
+  iconType?: T;
+  iconName?: T;
+  icon?: T;
   summary?: T;
   content?: T;
   faqs?: T;
@@ -4032,6 +3851,12 @@ export interface TenantsSelect<T extends boolean = true> {
         consentRefuseLabel?: T;
         privacyLabel?: T;
         privacyUrl?: T;
+      };
+  handTalk?:
+    | T
+    | {
+        token?: T;
+        avatar?: T;
       };
   company?:
     | T

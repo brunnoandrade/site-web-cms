@@ -64,7 +64,7 @@ O `bootstrap:dev` cria:
 - a propriedade **Uber Conta**, servida em http://uberconta.localhost:3000 (`*.localhost` já aponta para a sua máquina, sem mexer no `/etc/hosts`);
 - o seu usuário super admin e a conta de serviço do preview (`preview@digio.local`);
 - conteúdo de exemplo nas duas propriedades, **diferente em cada uma** (a Uber Conta tem o seed em [src/endpoints/seed/uber-conta.ts](src/endpoints/seed/uber-conta.ts)):
-  - **Digio**: demo completo (home, componentes, contato, blog, central de ajuda);
+  - **Digio**: home do design atual, blog e central de ajuda;
   - **Uber Conta**: conteúdo próprio da propriedade, ver `docs/uber-conta.md`.
 
 O `bootstrap:dev` **recria todo o conteúdo** das propriedades, inclusive apagando posts migrados do WordPress. Para ter posts reais depois dele: `npm run blog:migrate tenant=digio limit=20`.

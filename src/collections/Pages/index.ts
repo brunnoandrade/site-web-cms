@@ -2,11 +2,10 @@ import { t } from '../../utilities/labels'
 import { withAnchor } from '../../fields/anchor'
 import { slug } from '../../fields/slug'
 import type { CollectionConfig } from 'payload'
+import { blocks } from 'payload/shared'
 
 import { publishedOrTenantMember, tenantRoles, tenantRolesForVersions } from '../../access/roles'
 import { Archive } from '../../blocks/ArchiveBlock/config'
-import { CallToAction } from '../../blocks/CallToAction/config'
-import { Content } from '../../blocks/Content/config'
 import { MediaBlock } from '../../blocks/MediaBlock/config'
 import { Cards } from '../../blocks/Cards/config'
 import { Faq } from '../../blocks/Faq/config'
@@ -24,10 +23,11 @@ import { Spotlight } from '../../blocks/Spotlight/config'
 import { VideoSteps } from '../../blocks/VideoSteps/config'
 import { FaqTabs } from '../../blocks/FaqTabs/config'
 import { FinalCta } from '../../blocks/FinalCta/config'
-import { Tabs } from '../../blocks/Tabs/config'
+import { filterBlocksByTheme } from '../../blocks/themeBlocks'
 import { Showcase } from '../../blocks/Showcase/config'
 import { Testimonials } from '../../blocks/Testimonials/config'
 import { hero } from '@/heros/config'
+import { withStylePictures, withThumbnail } from '../../lib/designSystem/blockThumbnails'
 import { populatePublishedAt } from '../../hooks/populatePublishedAt'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
 import { clearHeroWithoutHero } from './hooks/clearHeroWithoutHero'
@@ -124,34 +124,36 @@ export const Pages: CollectionConfig<'pages'> = {
             {
               name: 'layout',
               type: 'blocks',
+              // The order of the "add block" drawer: the blocks of each theme in the order of the Design
+              // System catalog (first use on the published pages, the home first).
               blocks: [
-                Content,
+                QuickLinks,
+                Showcase,
+                VideoSteps,
+                Carousel,
+                AppPromo,
+                Spotlight,
                 Cards,
-                CallToAction,
+                Testimonials,
+                Archive,
+                FaqTabs,
+                FinalCta,
                 MediaBlock,
                 Faq,
                 Steps,
                 ImageContent,
+                Contacts,
+                Documents,
                 Partner,
                 Story,
                 Timeline,
-                Contacts,
-                Documents,
-                Testimonials,
-                QuickLinks,
-                Showcase,
-                Tabs,
-                Carousel,
-                AppPromo,
-                Spotlight,
-                VideoSteps,
-                FaqTabs,
-                FinalCta,
-                Archive,
-              ].map(withAnchor),
+              ].map((block) => withThumbnail(withStylePictures(withAnchor(block)))),
               required: true,
-              // May be empty: the Uber Conta blog page only carries the hero of the listing.
-              validate: () => true,
+              // Only the blocks of the theme of the page's property.
+              filterOptions: filterBlocksByTheme,
+              // May be empty: the Uber Conta blog page only carries the hero of the listing. The
+              // default validation still runs, so `filterOptions` is enforced on save.
+              validate: (value, options) => blocks(value, { ...options, required: false }),
               admin: {
                 initCollapsed: true,
               },

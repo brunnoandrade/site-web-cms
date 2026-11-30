@@ -206,8 +206,11 @@ type Blog = {
   }[]
 }
 
-/** Blog: categories, author, posts and the listing page. */
-export async function seedUberBlog(payload: Payload) {
+/**
+ * Blog: categories, author, posts and the listing page. With `onlyNew`, creates only the posts
+ * (and their categories) that the CMS does not have yet and leaves everything else untouched.
+ */
+export async function seedUberBlog(payload: Payload, { onlyNew = false } = {}) {
   const blog = JSON.parse(
     await readFile(
       fileURLToPath(new URL('../../../scripts/uber-pages/data-help/blog.json', import.meta.url)),
@@ -216,19 +219,39 @@ export async function seedUberBlog(payload: Payload) {
   ) as Blog
 
   const { tenant, mediaId, mediaCache, filesOf, upsertPage } = await setup(payload)
-  for (const file of filesOf(blog)) await mediaId(file, 'Blog')
-  // Images inside the posts: <img src="file"> (the extractor saved them as local files).
-  for (const post of blog.posts) {
-    for (const [, file] of post.html.matchAll(/<img[^>]*?src="([^"]+)"/g))
-      await mediaId(file, post.title)
-  }
 
   const where = (slug: string): Where => ({
     and: [{ slug: { equals: slug } }, { tenant: { equals: tenant.id } }],
   })
 
+  let posts = blog.posts
+  if (onlyNew) {
+    const { docs } = await payload.find({
+      collection: 'posts',
+      where: { tenant: { equals: tenant.id } },
+      select: { slug: true },
+      pagination: false,
+      depth: 0,
+      draft: true,
+    })
+    const existing = new Set(docs.map((doc) => doc.slug))
+    posts = posts.filter((post) => !existing.has(post.slug))
+    console.log(`${posts.length} post(s) novo(s).`)
+    if (!posts.length) return
+  }
+
+  for (const file of filesOf(onlyNew ? posts : blog)) await mediaId(file, 'Blog')
+  // Images inside the posts: <img src="file"> (the extractor saved them as local files).
+  for (const post of posts) {
+    for (const [, file] of post.html.matchAll(/<img[^>]*?src="([^"]+)"/g))
+      await mediaId(file, post.title)
+  }
+
+  // A post has one category: the first one.
+  const used = new Set(posts.map((post) => post.categories[0]))
   const categoryIds = new Map<string, number>()
   for (const category of blog.categories) {
+    if (onlyNew && !used.has(category.slug)) continue
     const data = { title: category.title, slug: category.slug, tenant: tenant.id }
     const { docs } = await payload.find({
       collection: 'categories',
@@ -236,9 +259,11 @@ export async function seedUberBlog(payload: Payload) {
       depth: 0,
       limit: 1,
     })
-    const doc = docs[0]
-      ? await payload.update({ collection: 'categories', id: docs[0].id, data, depth: 0 })
-      : await payload.create({ collection: 'categories', data, depth: 0 })
+    const doc = !docs[0]
+      ? await payload.create({ collection: 'categories', data, depth: 0 })
+      : onlyNew
+        ? docs[0]
+        : await payload.update({ collection: 'categories', id: docs[0].id, data, depth: 0 })
     categoryIds.set(category.slug, doc.id)
   }
 
@@ -262,7 +287,7 @@ export async function seedUberBlog(payload: Payload) {
   ) as RichTextField
   const editorConfig = await editorConfigFactory.fromField({ field: contentField })
 
-  for (const post of blog.posts) {
+  for (const post of posts) {
     const html = attachMediaToImages(
       post.html.replace(/^<div class="raw-html-embed">/, '').replace(/<\/div>\s*$/, ''),
       mediaCache,
@@ -300,6 +325,8 @@ export async function seedUberBlog(payload: Payload) {
     else await payload.create({ collection: 'posts', data: data as never, depth: 0 })
     console.log(`Post ${post.slug}`)
   }
+
+  if (onlyNew) return
 
   await upsertPage('blog', {
     title: blog.title,

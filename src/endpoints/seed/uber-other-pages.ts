@@ -1,4 +1,4 @@
-import { custom } from './home'
+import { custom } from './lexical'
 import { cta, heroRichText, href, type Ids } from './uber-product-page'
 
 type Hero = {

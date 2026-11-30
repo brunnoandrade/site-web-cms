@@ -1,6 +1,6 @@
 import type { Payload, PayloadRequest } from 'payload'
 
-import type { Media, Tenant } from '@/payload-types'
+import type { Tenant } from '@/payload-types'
 
 /** Minimal Lexical document with one paragraph. */
 export const paragraph = (text: string) =>
@@ -31,15 +31,11 @@ type Args = {
   payload: Payload
   req: PayloadRequest
   tenant: Tenant
-  image: Media
   context: Record<string, unknown>
 }
 
-/**
- * Demo catalog: FAQs and help center,
- * plus the "componentes" page that uses every block.
- */
-export async function seedCatalog({ payload, req, tenant, image, context }: Args) {
+/** Demo help center: categories, topics and questions. */
+export async function seedCatalog({ payload, req, tenant, context }: Args) {
   const withTenant = <T extends object>(data: T) => ({ ...data, tenant: tenant.id })
 
   const [accountCategory, cardCategory] = await Promise.all([
@@ -102,73 +98,10 @@ export async function seedCatalog({ payload, req, tenant, image, context }: Args
       slug: 'meus-dados',
       category: accountCategory.id,
       order: 1,
+      iconName: 'id-card',
       summary: 'Cadastro e dados pessoais.',
       faqs: [faqs[2]!.id],
       _status: 'published' as const,
     }),
   })
-
-  await payload.create({
-    collection: 'pages',
-    req,
-    context,
-    data: withTenant({
-      title: 'Componentes',
-      slug: 'componentes',
-      _status: 'published' as const,
-      hero: {
-        type: 'lowImpact' as const,
-        richText: paragraph('Página de demonstração de todos os blocos.'),
-      },
-      meta: { title: 'Componentes', description: 'Demonstração dos blocos do site.' },
-      layout: [
-        {
-          blockType: 'content' as const,
-          columns: [{ size: 'full' as const, richText: paragraph('Bloco de texto rico.') }],
-        },
-        {
-          blockType: 'cards' as const,
-          heading: 'Por que o Digio',
-          columns: '3' as const,
-          items: [
-            { title: 'Sem anuidade', text: 'Cartão sem anuidade.' },
-            { title: 'Tudo no app', text: 'Conta, cartão e empréstimo no mesmo lugar.' },
-            { title: 'Seguro', text: 'Cartão virtual e bloqueio pelo app.' },
-          ],
-        },
-        {
-          blockType: 'faq' as const,
-          heading: 'Perguntas frequentes',
-          faqs: faqs.map((faq) => faq.id),
-        },
-        {
-          blockType: 'mediaBlock' as const,
-          media: image.id,
-        },
-        {
-          blockType: 'cta' as const,
-          richText: paragraph('Abra sua conta em poucos minutos.'),
-          links: [
-            {
-              link: {
-                type: 'custom' as const,
-                url: '/',
-                label: 'Abrir conta',
-                appearance: 'default' as const,
-              },
-            },
-          ],
-        },
-        {
-          blockType: 'archive' as const,
-          populateBy: 'collection' as const,
-          relationTo: 'posts' as const,
-          limit: 3,
-          introContent: paragraph('Últimos posts do blog.'),
-        },
-      ],
-    }),
-  })
-
-  return { faqs }
 }

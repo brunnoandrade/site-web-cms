@@ -37,6 +37,8 @@ export const CarouselBlock: React.FC<CarouselBlockProps> = ({
               dark ? 'text-white' : 'text-navy-900',
               !item.image && 'bg-navy-900',
             )}
+            data-track-action="card"
+            data-track-label={item.title}
             key={item.id ?? i}
           >
             {item.image && typeof item.image === 'object' && (

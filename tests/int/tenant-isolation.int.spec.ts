@@ -23,7 +23,13 @@ const users: Record<'editorA' | 'seoA' | 'adminA' | 'multi' | 'superAdmin' | 'pr
 const pages: Record<'draftA' | 'publishedA' | 'publishedB', Page> = {} as never
 
 // Pages require at least one layout block.
-const layout = [{ blockType: 'content' as const, columns: [] }]
+const layout = [
+  {
+    blockType: 'finalCta' as const,
+    heading: 'Chamada',
+    link: { type: 'custom' as const, label: 'Abrir conta', url: '/' },
+  },
+]
 
 const as = (user: User) => ({
   user: { ...user, collection: 'users' as const },

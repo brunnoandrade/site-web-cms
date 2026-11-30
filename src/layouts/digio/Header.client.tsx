@@ -121,7 +121,7 @@ export const HeaderClient: React.FC<{ data: Partial<Header> }> = ({ data }) => {
             megaOpen && 'lg:border-navy-900/40',
           )}
         >
-          <Link aria-label="Digio, página inicial" href="/">
+          <Link aria-label="Digio, página inicial" data-track-ignore href="/">
             <BrandLogo className="header-dark:hidden max-lg:h-6" eager image={data?.logo} />
             <BrandLogo
               className="hidden header-dark:block max-lg:h-6"
@@ -155,7 +155,7 @@ export const HeaderClient: React.FC<{ data: Partial<Header> }> = ({ data }) => {
 
         <div className="flex items-center gap-2">
           {data?.enableCta && data.cta && (
-            <>
+            <div className="contents" data-track-slot="header-cta">
               <CMSLink
                 {...data.cta}
                 appearance="accent"
@@ -168,7 +168,7 @@ export const HeaderClient: React.FC<{ data: Partial<Header> }> = ({ data }) => {
                 className="hidden shadow-sm ring-1 ring-black/5 hover:bg-white/20 hover:text-white hover:shadow-none hover:ring-white/35 hover:backdrop-blur-sm header-dark:inline-flex digio:h-10 digio:lg:h-12 max-lg:px-3 max-lg:text-xs lg:px-4"
                 size="sm"
               />
-            </>
+            </div>
           )}
           <button
             aria-controls={`${rootId}-mobile`}
@@ -239,7 +239,7 @@ export const HeaderClient: React.FC<{ data: Partial<Header> }> = ({ data }) => {
                     <p className="m-0 text-sm text-navy-900/40">{current.label}</p>
                     <ul className="m-0 mt-5 grid list-none grid-cols-2 gap-x-6 gap-y-7 p-0">
                       {(current.items ?? []).map((entry, i) => (
-                        <li key={i}>
+                        <li data-track-label={entry.link?.label} key={i}>
                           <CMSLink
                             {...entry.link}
                             appearance="inline"
@@ -268,7 +268,10 @@ export const HeaderClient: React.FC<{ data: Partial<Header> }> = ({ data }) => {
               </div>
 
               {promo && (
-                <div className="group/promo relative isolate flex min-h-[26rem] flex-col justify-end overflow-hidden rounded-[1.25rem] bg-gradient-to-b from-[var(--menu-promo-from,#0044cc)] to-[var(--menu-promo-to,#003299)] p-6 text-white">
+                <div
+                  data-track-label={promo.title}
+                  className="group/promo relative isolate flex min-h-[26rem] flex-col justify-end overflow-hidden rounded-[1.25rem] bg-gradient-to-b from-[var(--menu-promo-from,#0044cc)] to-[var(--menu-promo-to,#003299)] p-6 text-white"
+                >
                   {promo.image && typeof promo.image === 'object' && (
                     <Media
                       imgClassName="absolute inset-0 -z-10 size-full object-cover"
