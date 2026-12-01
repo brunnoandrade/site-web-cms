@@ -49,7 +49,10 @@ export const QuickLinksBlock: React.FC<
   )
 
   return (
-    <section className="relative z-10 bg-white py-8 text-navy-900 lg:-mt-20 lg:bg-transparent lg:py-0">
+    <section
+      data-quick-links
+      className="relative z-10 bg-white py-8 text-navy-900 lg:-mt-20 lg:bg-transparent lg:py-0"
+    >
       {/* Desktop: the light page background starts a little under the top of the panel, with rounded corners. */}
       <div
         aria-hidden

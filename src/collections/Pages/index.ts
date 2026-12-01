@@ -5,6 +5,12 @@ import type { CollectionConfig } from 'payload'
 import { blocks } from 'payload/shared'
 
 import { publishedOrTenantMember, tenantRoles, tenantRolesForVersions } from '../../access/roles'
+import { Benefits } from '../../blocks/Benefits/config'
+import { Intro } from '../../blocks/Intro/config'
+import { StepsPanel } from '../../blocks/StepsPanel/config'
+import { PhotoBanner } from '../../blocks/PhotoBanner/config'
+import { MediaTabs } from '../../blocks/MediaTabs/config'
+import { Support } from '../../blocks/Support/config'
 import { Archive } from '../../blocks/ArchiveBlock/config'
 import { MediaBlock } from '../../blocks/MediaBlock/config'
 import { Cards } from '../../blocks/Cards/config'
@@ -133,6 +139,12 @@ export const Pages: CollectionConfig<'pages'> = {
                 Carousel,
                 AppPromo,
                 Spotlight,
+                Benefits,
+                Intro,
+                StepsPanel,
+                PhotoBanner,
+                MediaTabs,
+                Support,
                 Cards,
                 Testimonials,
                 Archive,

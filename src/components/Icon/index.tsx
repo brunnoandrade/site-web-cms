@@ -47,6 +47,13 @@ import {
   RefreshCw,
   Gem,
   Repeat,
+  Calendar,
+  UserRound,
+  FileText,
+  LogOut,
+  BookmarkCheck,
+  Headset,
+  Hand,
   createLucideIcon,
   type LucideProps,
 } from 'lucide-react'
@@ -114,6 +121,13 @@ const icons = {
   'refresh-cw': RefreshCw,
   gem: Gem,
   repeat: Repeat,
+  calendar: Calendar,
+  user: UserRound,
+  'file-text': FileText,
+  'log-out': LogOut,
+  'bookmark-check': BookmarkCheck,
+  headset: Headset,
+  hand: Hand,
 } as const
 
 export type IconName = keyof typeof icons

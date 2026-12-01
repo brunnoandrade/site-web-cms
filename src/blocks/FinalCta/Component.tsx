@@ -18,7 +18,12 @@ export const FinalCtaBlock: React.FC<Props> = ({ heading, text, link, watermark 
   >
     <div className="container relative z-10">
       <h2 className="m-0 text-[2rem] font-normal leading-[1.1] text-navy-900 lg:text-[3.5rem] digio:ds-display-3">
-        <Lines highlightClassName="font-bold" text={heading} />
+        {/* A first line too long for phones is left to wrap by itself there. */}
+        <Lines
+          breakClassName={(heading?.split('\n')[0]?.length ?? 0) > 18 ? 'max-lg:hidden' : undefined}
+          highlightClassName="font-bold"
+          text={heading}
+        />
       </h2>
       {text && (
         <p className="m-0 mt-4 text-base text-navy-900/80 digio:max-lg:mt-2 digio:max-lg:text-sm">

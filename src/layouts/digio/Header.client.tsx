@@ -112,12 +112,12 @@ export const HeaderClient: React.FC<{ data: Partial<Header> }> = ({ data }) => {
       data-site-header
       ref={headerRef}
     >
-      <div className="container relative flex items-center justify-between gap-4 max-lg:!w-[calc(100%-1rem)] max-lg:rounded-2xl max-lg:border max-lg:border-black/10 max-lg:bg-lilac-50 max-lg:px-4 max-lg:py-2 max-lg:text-navy-900 max-lg:backdrop-blur-md max-lg:header-dark:border-transparent max-lg:header-dark:bg-transparent lg:header-dark:bg-origin-border max-lg:header-dark:bg-origin-border max-lg:header-dark:bg-[linear-gradient(90deg,rgb(6_32_88/0.7),rgb(6_40_112/0.18))] max-lg:header-dark:text-white">
+      <div className="container relative flex items-center justify-between gap-4 max-lg:!w-[calc(100%-1rem)] max-lg:rounded-2xl max-lg:border max-lg:border-black/10 max-lg:bg-lilac-50 max-lg:px-4 max-lg:py-2 max-lg:text-navy-900 max-lg:backdrop-blur-md max-lg:header-dark:border-transparent max-lg:header-dark:bg-transparent lg:header-dark:bg-origin-border max-lg:header-dark:bg-origin-border max-lg:header-dark:bg-[image:var(--header-pill-bg,linear-gradient(90deg,rgb(6_32_88/0.7),rgb(6_40_112/0.18)))] max-lg:header-dark:text-white">
         <div
           className={cn(
             // The colors are set at every width (under 1024px they match the outer pill, so nothing
             // shows): crossing the breakpoint must not run the transition meant for the mega menu.
-            'flex items-center gap-8 border-black/10 bg-lilac-50 text-navy-900 header-dark:border-transparent header-dark:bg-transparent header-dark:text-white lg:h-16 lg:rounded-2xl lg:border lg:px-6 lg:backdrop-blur-md lg:transition-colors lg:duration-300 lg:header-dark:bg-origin-border lg:header-dark:bg-[linear-gradient(90deg,rgb(6_32_88/0.7),rgb(6_40_112/0.18))]',
+            'flex items-center gap-8 border-black/10 bg-lilac-50 text-navy-900 header-dark:border-transparent header-dark:bg-transparent header-dark:text-white lg:h-16 lg:rounded-2xl lg:border lg:px-6 lg:backdrop-blur-md lg:transition-colors lg:duration-300 lg:header-dark:bg-origin-border lg:header-dark:bg-[image:var(--header-pill-bg,linear-gradient(90deg,rgb(6_32_88/0.7),rgb(6_40_112/0.18)))]',
             megaOpen && 'lg:border-navy-900/40',
           )}
         >

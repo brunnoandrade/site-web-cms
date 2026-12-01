@@ -27,6 +27,7 @@
     "uber:seo": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/uber-seo.ts",
     "digio:links": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/digio-links.ts",
     "digio:home": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/digio-home.ts",
+    "digio:credit": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/digio-credit.ts",
     "digio:help": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/digio-help.ts",
     "uber:home": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/update-uber-home.ts",
     "uber:pages": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/uber-pages.ts",

@@ -1,6 +1,6 @@
 /**
- * Links of the new Digio home while every other page stays on the current site
- * (docs/digio-home-links.md). Addresses are absolute so they also work locally and in HML, where
+ * Links of the new Digio home while the pages not rebuilt yet stay on the current site
+ * (docs/digio-home-links.md). Addresses of the current site are absolute so they also work locally and in HML, where
  * the current site's pages do not exist. They only replace provisory links: an address typed by an
  * editor is never overwritten. Items without a destination are left as they are.
  */
@@ -13,7 +13,7 @@ const help = (topic = '') => page(topic ? `central-de-ajuda/${topic}` : 'central
  * contracting subdomains carry them: links to www.digio.com.br pages have none, because the pages'
  * forms read `utm_*` from the address and would take the click for a campaign.
  */
-const TRACKED = {
+export const TRACKED = {
   /** Header button and loan card of the current home. */
   workerCreditHeader:
     'https://consignadoprivado.digio.com.br/?utm_source=site&utm_medium=botao-header&utm_campaign=consignado_privado',
@@ -22,11 +22,12 @@ const TRACKED = {
     'https://credito-trabalhador.digio.com.br/?utm_source=site&utm_medium=redirect&utm_campaign=20260915-ct-web-banner',
 }
 
-const URLS = {
+export const URLS = {
   card: page('digiocartao'),
   account: page('digioconta'),
   loans: page('emprestimo'),
-  workerCredit: page('credito-do-trabalhador'),
+  // Page of the new site (seed/digio-credit.ts): relative, so it works in every environment.
+  workerCredit: '/credito-do-trabalhador/',
   // One page for INSS and public servants.
   consignado: page('consignado'),
   fgts: page('emprestimo/antecipar-saque-aniversario-fgts'),
@@ -134,8 +135,18 @@ const SERVICES: Record<string, string> = {
   'Canal de negociações': URLS.whatsappNegotiation,
 }
 
-/** Placeholders of the initial load (and relative paths that only exist on the current site). */
-const PROVISORY = new Set(['/', '#', 'https://wa.me/', '/blog/', '/central-de-ajuda/'])
+/**
+ * Placeholders of the initial load, relative paths that only exist on the current site and addresses
+ * of the current site whose page already exists in the new one.
+ */
+const PROVISORY = new Set([
+  '/',
+  '#',
+  'https://wa.me/',
+  '/blog/',
+  '/central-de-ajuda/',
+  page('credito-do-trabalhador'),
+])
 
 export const isProvisory = (url: unknown) =>
   typeof url === 'string' &&

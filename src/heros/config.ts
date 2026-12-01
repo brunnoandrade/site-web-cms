@@ -176,6 +176,27 @@ export const hero: Field = {
       admin: { condition: (_, { type } = {}) => type === 'brand' },
     },
     {
+      name: 'headerTone',
+      label: 'Cor do cabeçalho sobre o hero',
+      type: 'select',
+      defaultValue: 'blue',
+      options: [
+        { label: 'Azul', value: 'blue' },
+        { label: 'Cinza translúcido', value: 'grey' },
+      ],
+      admin: { condition: (_, { type } = {}) => type === 'brand' },
+    },
+    {
+      name: 'photoCover',
+      label: 'Foto cobre todo o hero, sem degradê (computador)',
+      type: 'checkbox',
+      admin: {
+        condition: (_, { type } = {}) => type === 'brand',
+        description:
+          'Use uma foto larga (1920 × 864), com o assunto no centro e céu ou fundo liso atrás do texto.',
+      },
+    },
+    {
       // Card over the hero (Crédito do Trabalhador). With margin, rate and term it estimates the
       // amount in the browser (src/lib/loanSimulator.ts). Nothing is sent: proposals are F2.
       name: 'simulator',

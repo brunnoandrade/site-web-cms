@@ -24,13 +24,21 @@ export const BrandHero: React.FC<Page['hero']> = ({
   disclaimerLink,
   eyebrow,
   simulator,
+  headerTone,
+  photoCover,
 }) => {
   const card = simulator?.enabled ? simulator : null
 
   return (
     <section
       data-header-hero
-      className="relative -mt-24 overflow-hidden pt-[20rem] text-white digio:max-lg:pt-[20.375rem] lg:pt-[17.5rem]"
+      data-header-tone={headerTone ?? undefined}
+      data-hero="brand"
+      className={cn(
+        'relative -mt-24 overflow-hidden pt-[20rem] text-white digio:max-lg:pt-[20.375rem] lg:pt-[var(--hero-top,17.5rem)]',
+        photoCover && 'digio:max-lg:pt-[18.9375rem]',
+      )}
+      data-photo-cover={photoCover ? '' : undefined}
       data-section-theme="navy"
       style={{
         background:
@@ -40,27 +48,46 @@ export const BrandHero: React.FC<Page['hero']> = ({
       {media && (
         <div
           aria-hidden={false}
-          className="absolute inset-x-0 top-0 h-[30rem] digio:max-lg:h-[36rem] [mask-image:linear-gradient(to_bottom,black_60%,transparent)] lg:bottom-0 lg:left-auto lg:top-[-3rem] lg:right-0 lg:h-auto lg:w-full lg:max-w-[1500px] lg:[mask-image:linear-gradient(to_right,transparent,black_16%)]"
+          className={cn(
+            'absolute inset-x-0 top-0 h-[30rem] digio:max-lg:h-[36rem] [mask-image:linear-gradient(to_bottom,black_60%,transparent)] lg:bottom-0 lg:h-auto',
+            photoCover
+              ? 'digio:max-lg:h-[36.1875rem] lg:[mask-image:none]'
+              : 'lg:left-auto lg:top-[-3rem] lg:right-0 lg:w-full lg:max-w-[1500px] lg:[mask-image:linear-gradient(to_right,transparent,black_16%)]',
+          )}
         >
           <Picture
             alt=""
-            breakpoint={1024}
-            className="size-full select-none object-cover object-top lg:object-right-top"
+            // The wide photo also serves tablets: the phone crop is too tall for them.
+            breakpoint={photoCover ? 768 : 1024}
+            className={cn(
+              'size-full select-none object-cover object-top',
+              // Narrower screens move the subject to the right, away from the text.
+              photoCover ? 'lg:object-[40%_top] xl:object-[62.5%_top]' : 'lg:object-right-top',
+            )}
             draggable={false}
             image={media}
             mobile={mediaMobile}
             priority
             quality={100}
-            sizes="100vw"
+            // A covering photo is wider than the screen below 1920px.
+            sizes={photoCover ? '(min-width: 768px) max(100vw, 1920px), 100vw' : '100vw'}
           />
         </div>
       )}
 
-      <div className="container relative flex flex-col pb-12 digio:max-lg:pb-8 lg:pb-40 digio:lg:pb-[8.875rem]">
+      <div className="container relative flex flex-col pb-12 digio:max-lg:pb-8 lg:pb-40 digio:lg:pb-[var(--hero-bottom,8.875rem)]">
         {/* Without the text above the title, the title keeps its place in the design. */}
-        <div className={cn('lg:max-w-[34rem]', !eyebrow && 'digio:lg:pt-10')}>
+        <div
+          className={cn(
+            'lg:max-w-[34rem]',
+            !eyebrow && 'digio:lg:pt-10',
+            photoCover && 'max-lg:[&_p]:font-semibold',
+          )}
+        >
           {eyebrow && (
-            <p className="mb-2 text-base font-medium digio:max-lg:text-sm lg:mb-4">{eyebrow}</p>
+            <p className="mb-2 text-base font-medium digio:w-fit digio:rounded-full digio:bg-white/20 digio:px-3 digio:py-1 digio:font-semibold digio:max-lg:text-sm lg:mb-4">
+              {eyebrow}
+            </p>
           )}
           {richText && (
             <RichText

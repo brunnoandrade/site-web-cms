@@ -28,7 +28,7 @@ A gaveta **Adicionar Layout** das Páginas lista só os blocos do tema da propri
 
 | Tema | Blocos |
 |---|---|
-| `digio` | Barra de atalhos, Cards de destaque, Vídeo com passos, Carrossel de cards, App (foto e benefícios), Banner de destaque, Posts do blog, Perguntas em abas, Chamada final |
+| `digio` | Barra de atalhos, Cards de destaque, Vídeo com passos, Carrossel de cards, App (foto e benefícios), Banner de destaque, Vantagens e condições, Texto com foto larga, Passos numerados, Foto com atendimento, Imagem e texto (abas), Canais de atendimento, Posts do blog, Perguntas em abas, Chamada final |
 | `uber-conta` | Cards, Depoimentos, Posts do blog, Mídia, Perguntas frequentes, Passo a passo, Imagem com texto, Contatos, Lista de documentos, Apresentação com vídeo, Foto com destaques, Linha do tempo |
 
 Os nomes são os mesmos do catálogo (abaixo), e a ordem da gaveta é a dele: a do primeiro uso nas páginas publicadas, a partir da home. A ordem é fixa, definida no campo `layout` de `collections/Pages`; ao reordenar uma home, ajustar lá. Nomes curtos (até cerca de 22 caracteres) não são cortados no cartão.

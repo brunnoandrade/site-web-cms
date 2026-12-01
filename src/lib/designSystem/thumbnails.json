@@ -66,7 +66,13 @@
     "story": "/brand/design-system/blocks/story.webp?v=8cf226e1",
     "timeline": "/brand/design-system/blocks/timeline.webp?v=087c8334",
     "contacts": "/brand/design-system/blocks/contacts.webp?v=6612a448",
-    "documents": "/brand/design-system/blocks/documents.webp?v=5ebbed74"
+    "documents": "/brand/design-system/blocks/documents.webp?v=5ebbed74",
+    "benefits": "/brand/design-system/blocks/benefits.webp?v=2d1194ea",
+    "intro": "/brand/design-system/blocks/intro.webp?v=47eacc2e",
+    "stepsPanel": "/brand/design-system/blocks/stepsPanel.webp?v=01833495",
+    "photoBanner": "/brand/design-system/blocks/photoBanner.webp?v=f5511be6",
+    "mediaTabs": "/brand/design-system/blocks/mediaTabs.webp?v=ac0101a4",
+    "support": "/brand/design-system/blocks/support.webp?v=63194eea"
   },
   "blocks-uber-conta": {
     "archive": "/brand/design-system/blocks-uber-conta/archive.webp?v=d95e45bf"

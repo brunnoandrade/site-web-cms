@@ -19,6 +19,12 @@ export const themeBlocks: Record<ThemePreset, string[]> = {
     'archive',
     'faqTabs',
     'finalCta',
+    'benefits',
+    'intro',
+    'stepsPanel',
+    'photoBanner',
+    'mediaTabs',
+    'support',
   ],
   'uber-conta': [
     'cards',

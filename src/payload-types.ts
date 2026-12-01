@@ -229,6 +229,11 @@ export interface Page {
      */
     posterMobile?: (number | null) | Media;
     eyebrow?: string | null;
+    headerTone?: ('blue' | 'grey') | null;
+    /**
+     * Use uma foto larga (1920 × 864), com o assunto no centro e céu ou fundo liso atrás do texto.
+     */
+    photoCover?: boolean | null;
     /**
      * Desmarque "Mostrar o simulador" para escondê-lo da página; os campos continuam salvos. Com margem, taxa e prazo preenchidos, a pessoa digita o salário e o valor é estimado. Sem eles, o card só mostra o exemplo. O botão leva ao produto ou ao app.
      */
@@ -297,6 +302,12 @@ export interface Page {
     | CarouselBlock
     | AppPromoBlock
     | SpotlightBlock
+    | BenefitsBlock
+    | IntroBlock
+    | StepsPanelBlock
+    | PhotoBannerBlock
+    | MediaTabsBlock
+    | SupportBlock
     | CardsBlock
     | TestimonialsBlock
     | ArchiveBlock
@@ -775,6 +786,13 @@ export interface QuickLinksBlock {
               | 'tooth'
               | 'bell'
               | 'circle-check'
+              | 'calendar'
+              | 'user'
+              | 'file-text'
+              | 'log-out'
+              | 'bookmark-check'
+              | 'headset'
+              | 'hand'
             )
           | null;
         link?: {
@@ -882,6 +900,13 @@ export interface ShowcaseBlock {
               | 'tooth'
               | 'bell'
               | 'circle-check'
+              | 'calendar'
+              | 'user'
+              | 'file-text'
+              | 'log-out'
+              | 'bookmark-check'
+              | 'headset'
+              | 'hand'
             )
           | null;
         title: string;
@@ -967,6 +992,13 @@ export interface VideoStepsBlock {
               | 'tooth'
               | 'bell'
               | 'circle-check'
+              | 'calendar'
+              | 'user'
+              | 'file-text'
+              | 'log-out'
+              | 'bookmark-check'
+              | 'headset'
+              | 'hand'
             )
           | null;
         text: string;
@@ -1052,6 +1084,13 @@ export interface CarouselBlock {
               | 'tooth'
               | 'bell'
               | 'circle-check'
+              | 'calendar'
+              | 'user'
+              | 'file-text'
+              | 'log-out'
+              | 'bookmark-check'
+              | 'headset'
+              | 'hand'
             )
           | null;
         tone?: ('onDark' | 'onLight') | null;
@@ -1125,6 +1164,13 @@ export interface AppPromoBlock {
               | 'tooth'
               | 'bell'
               | 'circle-check'
+              | 'calendar'
+              | 'user'
+              | 'file-text'
+              | 'log-out'
+              | 'bookmark-check'
+              | 'headset'
+              | 'hand'
             )
           | null;
         tone?: ('light' | 'blue' | 'white') | null;
@@ -1170,6 +1216,13 @@ export interface AppPromoBlock {
               | 'tooth'
               | 'bell'
               | 'circle-check'
+              | 'calendar'
+              | 'user'
+              | 'file-text'
+              | 'log-out'
+              | 'bookmark-check'
+              | 'headset'
+              | 'hand'
             )
           | null;
         title: string;
@@ -1249,6 +1302,13 @@ export interface SpotlightBlock {
         | 'tooth'
         | 'bell'
         | 'circle-check'
+        | 'calendar'
+        | 'user'
+        | 'file-text'
+        | 'log-out'
+        | 'bookmark-check'
+        | 'headset'
+        | 'hand'
       )
     | null;
   link?: {
@@ -1273,6 +1333,453 @@ export interface SpotlightBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'spotlight';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BenefitsBlock".
+ */
+export interface BenefitsBlock {
+  layout: 'row' | 'grid';
+  eyebrow?: string | null;
+  /**
+   * Enter adds a line break (on desktop); **text** is shown in bold.
+   */
+  heading: string;
+  items?:
+    | {
+        title: string;
+        text?: string | null;
+        icon?:
+          | (
+              | 'credit-card'
+              | 'qr-code'
+              | 'wallet'
+              | 'piggy-bank'
+              | 'banknote'
+              | 'receipt'
+              | 'smartphone'
+              | 'shield-check'
+              | 'car'
+              | 'percent'
+              | 'gift'
+              | 'arrow-left-right'
+              | 'clock'
+              | 'landmark'
+              | 'wrench'
+              | 'dollar-sign'
+              | 'check'
+              | 'bar-chart'
+              | 'briefcase'
+              | 'users'
+              | 'id-card'
+              | 'heart'
+              | 'lock'
+              | 'laptop'
+              | 'accessibility'
+              | 'triangle-alert'
+              | 'diamond'
+              | 'tooth'
+              | 'bell'
+              | 'circle-check'
+              | 'calendar'
+              | 'user'
+              | 'file-text'
+              | 'log-out'
+              | 'bookmark-check'
+              | 'headset'
+              | 'hand'
+            )
+          | null;
+        tone?: ('white' | 'grey' | 'blue' | 'navy' | 'dark') | null;
+        image?: (number | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
+  enableLink?: boolean | null;
+  /**
+   * A WhatsApp link (wa.me or whatsapp.com) gets the WhatsApp icon.
+   */
+  link?: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: number | Post;
+        } | null);
+    url?: string | null;
+    label: string;
+  };
+  note?: string | null;
+  /**
+   * Identifier for in-page links. E.g. "solutions": a link to #solutions scrolls to this section. Lowercase letters, numbers and hyphens only.
+   */
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'benefits';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "IntroBlock".
+ */
+export interface IntroBlock {
+  eyebrow?: string | null;
+  /**
+   * Enter adds a line break (on desktop); **text** is shown in bold.
+   */
+  heading: string;
+  summary?: string | null;
+  text?: string | null;
+  enableLink?: boolean | null;
+  /**
+   * A WhatsApp link (wa.me or whatsapp.com) gets the WhatsApp icon.
+   */
+  link?: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: number | Post;
+        } | null);
+    url?: string | null;
+    label: string;
+  };
+  image?: (number | null) | Media;
+  /**
+   * Identifier for in-page links. E.g. "solutions": a link to #solutions scrolls to this section. Lowercase letters, numbers and hyphens only.
+   */
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'intro';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "StepsPanelBlock".
+ */
+export interface StepsPanelBlock {
+  eyebrow?: string | null;
+  /**
+   * **text** is shown in bold.
+   */
+  heading: string;
+  intro?: string | null;
+  steps?:
+    | {
+        title: string;
+        text?: string | null;
+        /**
+         * Almost square (532×571). Without it the first step image is used.
+         */
+        image?: (number | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
+  enableLink?: boolean | null;
+  /**
+   * A WhatsApp link (wa.me or whatsapp.com) gets the WhatsApp icon.
+   */
+  link?: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: number | Post;
+        } | null);
+    url?: string | null;
+    label: string;
+  };
+  /**
+   * Identifier for in-page links. E.g. "solutions": a link to #solutions scrolls to this section. Lowercase letters, numbers and hyphens only.
+   */
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'stepsPanel';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PhotoBannerBlock".
+ */
+export interface PhotoBannerBlock {
+  eyebrow?: string | null;
+  /**
+   * Enter adds a line break (on desktop); **text** is shown in bold.
+   */
+  heading: string;
+  text?: string | null;
+  image: number | Media;
+  items?:
+    | {
+        icon?:
+          | (
+              | 'credit-card'
+              | 'qr-code'
+              | 'wallet'
+              | 'piggy-bank'
+              | 'banknote'
+              | 'receipt'
+              | 'smartphone'
+              | 'shield-check'
+              | 'car'
+              | 'percent'
+              | 'gift'
+              | 'arrow-left-right'
+              | 'clock'
+              | 'landmark'
+              | 'wrench'
+              | 'dollar-sign'
+              | 'check'
+              | 'bar-chart'
+              | 'briefcase'
+              | 'users'
+              | 'id-card'
+              | 'heart'
+              | 'lock'
+              | 'laptop'
+              | 'accessibility'
+              | 'triangle-alert'
+              | 'diamond'
+              | 'tooth'
+              | 'bell'
+              | 'circle-check'
+              | 'calendar'
+              | 'user'
+              | 'file-text'
+              | 'log-out'
+              | 'bookmark-check'
+              | 'headset'
+              | 'hand'
+            )
+          | null;
+        title: string;
+        text?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  enableLink?: boolean | null;
+  /**
+   * A WhatsApp link (wa.me or whatsapp.com) gets the WhatsApp icon.
+   */
+  link?: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: number | Post;
+        } | null);
+    url?: string | null;
+    label: string;
+  };
+  /**
+   * Identifier for in-page links. E.g. "solutions": a link to #solutions scrolls to this section. Lowercase letters, numbers and hyphens only.
+   */
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'photoBanner';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MediaTabsBlock".
+ */
+export interface MediaTabsBlock {
+  imageSide: 'left' | 'right';
+  /**
+   * With a single content the tabs are hidden.
+   */
+  items?:
+    | {
+        tabLabel?: string | null;
+        eyebrow?: string | null;
+        /**
+         * **text** is shown in bold.
+         */
+        heading: string;
+        text?: string | null;
+        note?: string | null;
+        enableLink?: boolean | null;
+        /**
+         * A WhatsApp link (wa.me or whatsapp.com) gets the WhatsApp icon.
+         */
+        link?: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: number | Post;
+              } | null);
+          url?: string | null;
+          label: string;
+        };
+        image: number | Media;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Identifier for in-page links. E.g. "solutions": a link to #solutions scrolls to this section. Lowercase letters, numbers and hyphens only.
+   */
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'mediaTabs';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SupportBlock".
+ */
+export interface SupportBlock {
+  eyebrow?: string | null;
+  /**
+   * **text** is shown in bold.
+   */
+  heading: string;
+  text?: string | null;
+  highlight?: {
+    title?: string | null;
+    text?: string | null;
+  };
+  enableLink?: boolean | null;
+  /**
+   * A WhatsApp link (wa.me or whatsapp.com) gets the WhatsApp icon.
+   */
+  link?: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: number | Post;
+        } | null);
+    url?: string | null;
+    label: string;
+  };
+  channels?:
+    | {
+        icon?:
+          | (
+              | 'credit-card'
+              | 'qr-code'
+              | 'wallet'
+              | 'piggy-bank'
+              | 'banknote'
+              | 'receipt'
+              | 'smartphone'
+              | 'shield-check'
+              | 'car'
+              | 'percent'
+              | 'gift'
+              | 'arrow-left-right'
+              | 'clock'
+              | 'landmark'
+              | 'wrench'
+              | 'dollar-sign'
+              | 'check'
+              | 'bar-chart'
+              | 'briefcase'
+              | 'users'
+              | 'id-card'
+              | 'heart'
+              | 'lock'
+              | 'laptop'
+              | 'accessibility'
+              | 'triangle-alert'
+              | 'diamond'
+              | 'tooth'
+              | 'bell'
+              | 'circle-check'
+              | 'calendar'
+              | 'user'
+              | 'file-text'
+              | 'log-out'
+              | 'bookmark-check'
+              | 'headset'
+              | 'hand'
+            )
+          | null;
+        title: string;
+        hours?: string | null;
+        enableLink?: boolean | null;
+        link?: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: number | Post;
+              } | null);
+          url?: string | null;
+          label: string;
+        };
+        lines?:
+          | {
+              value: string;
+              detail?: string | null;
+              enableLink?: boolean | null;
+              /**
+               * A WhatsApp link (wa.me or whatsapp.com) gets the WhatsApp icon.
+               */
+              link?: {
+                type?: ('reference' | 'custom') | null;
+                newTab?: boolean | null;
+                reference?:
+                  | ({
+                      relationTo: 'pages';
+                      value: number | Page;
+                    } | null)
+                  | ({
+                      relationTo: 'posts';
+                      value: number | Post;
+                    } | null);
+                url?: string | null;
+                label: string;
+              };
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Identifier for in-page links. E.g. "solutions": a link to #solutions scrolls to this section. Lowercase letters, numbers and hyphens only.
+   */
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'support';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1353,6 +1860,13 @@ export interface CardsBlock {
               | 'tooth'
               | 'bell'
               | 'circle-check'
+              | 'calendar'
+              | 'user'
+              | 'file-text'
+              | 'log-out'
+              | 'bookmark-check'
+              | 'headset'
+              | 'hand'
             )
           | null;
         background?: ('navy' | 'blue' | 'lilac' | 'white') | null;
@@ -1503,6 +2017,7 @@ export interface FaqTabsBlock {
         id?: string | null;
       }[]
     | null;
+  expandAll?: boolean | null;
   enableMoreLink?: boolean | null;
   moreLink?: {
     type?: ('reference' | 'custom') | null;
@@ -2037,6 +2552,13 @@ export interface HelpTopic {
         | 'tooth'
         | 'bell'
         | 'circle-check'
+        | 'calendar'
+        | 'user'
+        | 'file-text'
+        | 'log-out'
+        | 'bookmark-check'
+        | 'headset'
+        | 'hand'
         | 'receipt-text'
         | 'monitor-smartphone'
         | 'gauge'
@@ -2153,6 +2675,13 @@ export interface Header {
           | 'tooth'
           | 'bell'
           | 'circle-check'
+          | 'calendar'
+          | 'user'
+          | 'file-text'
+          | 'log-out'
+          | 'bookmark-check'
+          | 'headset'
+          | 'hand'
         )
       | null;
     title?: string | null;
@@ -2235,6 +2764,13 @@ export interface Header {
                             | 'tooth'
                             | 'bell'
                             | 'circle-check'
+                            | 'calendar'
+                            | 'user'
+                            | 'file-text'
+                            | 'log-out'
+                            | 'bookmark-check'
+                            | 'headset'
+                            | 'hand'
                           )
                         | null;
                       description?: string | null;
@@ -2703,6 +3239,8 @@ export interface PagesSelect<T extends boolean = true> {
         poster?: T;
         posterMobile?: T;
         eyebrow?: T;
+        headerTone?: T;
+        photoCover?: T;
         simulator?:
           | T
           | {
@@ -2745,6 +3283,12 @@ export interface PagesSelect<T extends boolean = true> {
         carousel?: T | CarouselBlockSelect<T>;
         appPromo?: T | AppPromoBlockSelect<T>;
         spotlight?: T | SpotlightBlockSelect<T>;
+        benefits?: T | BenefitsBlockSelect<T>;
+        intro?: T | IntroBlockSelect<T>;
+        stepsPanel?: T | StepsPanelBlockSelect<T>;
+        photoBanner?: T | PhotoBannerBlockSelect<T>;
+        mediaTabs?: T | MediaTabsBlockSelect<T>;
+        support?: T | SupportBlockSelect<T>;
         cards?: T | CardsBlockSelect<T>;
         testimonials?: T | TestimonialsBlockSelect<T>;
         archive?: T | ArchiveBlockSelect<T>;
@@ -2981,6 +3525,218 @@ export interface SpotlightBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BenefitsBlock_select".
+ */
+export interface BenefitsBlockSelect<T extends boolean = true> {
+  layout?: T;
+  eyebrow?: T;
+  heading?: T;
+  items?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+        icon?: T;
+        tone?: T;
+        image?: T;
+        id?: T;
+      };
+  enableLink?: T;
+  link?:
+    | T
+    | {
+        type?: T;
+        newTab?: T;
+        reference?: T;
+        url?: T;
+        label?: T;
+      };
+  note?: T;
+  anchor?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "IntroBlock_select".
+ */
+export interface IntroBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  summary?: T;
+  text?: T;
+  enableLink?: T;
+  link?:
+    | T
+    | {
+        type?: T;
+        newTab?: T;
+        reference?: T;
+        url?: T;
+        label?: T;
+      };
+  image?: T;
+  anchor?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "StepsPanelBlock_select".
+ */
+export interface StepsPanelBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  intro?: T;
+  steps?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+        image?: T;
+        id?: T;
+      };
+  enableLink?: T;
+  link?:
+    | T
+    | {
+        type?: T;
+        newTab?: T;
+        reference?: T;
+        url?: T;
+        label?: T;
+      };
+  anchor?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PhotoBannerBlock_select".
+ */
+export interface PhotoBannerBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  text?: T;
+  image?: T;
+  items?:
+    | T
+    | {
+        icon?: T;
+        title?: T;
+        text?: T;
+        id?: T;
+      };
+  enableLink?: T;
+  link?:
+    | T
+    | {
+        type?: T;
+        newTab?: T;
+        reference?: T;
+        url?: T;
+        label?: T;
+      };
+  anchor?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MediaTabsBlock_select".
+ */
+export interface MediaTabsBlockSelect<T extends boolean = true> {
+  imageSide?: T;
+  items?:
+    | T
+    | {
+        tabLabel?: T;
+        eyebrow?: T;
+        heading?: T;
+        text?: T;
+        note?: T;
+        enableLink?: T;
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+            };
+        image?: T;
+        id?: T;
+      };
+  anchor?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SupportBlock_select".
+ */
+export interface SupportBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  text?: T;
+  highlight?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+      };
+  enableLink?: T;
+  link?:
+    | T
+    | {
+        type?: T;
+        newTab?: T;
+        reference?: T;
+        url?: T;
+        label?: T;
+      };
+  channels?:
+    | T
+    | {
+        icon?: T;
+        title?: T;
+        hours?: T;
+        enableLink?: T;
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+            };
+        lines?:
+          | T
+          | {
+              value?: T;
+              detail?: T;
+              enableLink?: T;
+              link?:
+                | T
+                | {
+                    type?: T;
+                    newTab?: T;
+                    reference?: T;
+                    url?: T;
+                    label?: T;
+                  };
+              id?: T;
+            };
+        id?: T;
+      };
+  anchor?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "CardsBlock_select".
  */
 export interface CardsBlockSelect<T extends boolean = true> {
@@ -3093,6 +3849,7 @@ export interface FaqTabsBlockSelect<T extends boolean = true> {
         faqs?: T;
         id?: T;
       };
+  expandAll?: T;
   enableMoreLink?: T;
   moreLink?:
     | T

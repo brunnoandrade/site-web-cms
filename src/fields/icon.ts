@@ -37,6 +37,13 @@ export const ICONS = [
   { value: 'tooth', label: t('Dente / odonto', 'Tooth / dental') },
   { value: 'bell', label: t('Notificação', 'Notification') },
   { value: 'circle-check', label: t('Aprovado', 'Approved') },
+  { value: 'calendar', label: t('Calendário', 'Calendar') },
+  { value: 'user', label: t('Pessoa', 'Person') },
+  { value: 'file-text', label: t('Contrato', 'Contract') },
+  { value: 'log-out', label: t('Desistência / saída', 'Withdrawal / exit') },
+  { value: 'bookmark-check', label: t('Selo de aprovação', 'Approval mark') },
+  { value: 'headset', label: t('Atendente', 'Agent') },
+  { value: 'hand', label: t('Libras', 'Sign language') },
 ] as const
 
 /** Help center themes: the shared icons plus the ones only a theme needs. */

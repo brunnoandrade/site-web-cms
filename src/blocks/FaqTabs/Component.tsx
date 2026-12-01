@@ -5,7 +5,13 @@ import type { FaqTabsBlock as Props } from '@/payload-types'
 import { FaqTabsClient } from './Client'
 
 /** Resolves the questions (already populated at depth 1+) and hands them to the interactive part. */
-export const FaqTabsBlock: React.FC<Props> = ({ heading, groups, enableMoreLink, moreLink }) => {
+export const FaqTabsBlock: React.FC<Props> = ({
+  heading,
+  groups,
+  expandAll,
+  enableMoreLink,
+  moreLink,
+}) => {
   const tabs = (groups ?? [])
     .map((group) => ({
       id: group.id ?? group.label,
@@ -17,6 +23,7 @@ export const FaqTabsBlock: React.FC<Props> = ({ heading, groups, enableMoreLink,
 
   return (
     <FaqTabsClient
+      expandAll={Boolean(expandAll)}
       heading={heading || 'Perguntas Frequentes'}
       moreLink={enableMoreLink ? moreLink : undefined}
       tabs={tabs}

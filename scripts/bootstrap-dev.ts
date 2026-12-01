@@ -12,6 +12,7 @@ import config from '@payload-config'
 import { createLocalReq, getPayload } from 'payload'
 
 import { seed } from '../src/endpoints/seed'
+import { seedDigioCredit } from '../src/endpoints/seed/digio-credit'
 import { seedDigioHome } from '../src/endpoints/seed/digio-home'
 import { seedUberContent } from '../src/endpoints/seed/uber-content'
 import { seedTenantProfiles } from '../src/endpoints/seed/tenant-profiles'
@@ -106,8 +107,11 @@ if (process.env.CMS_API_KEY) {
 
 for (const tenant of tenantDocs) {
   await seed({ payload, req, tenant: tenant as never })
-  // Digio: home, header and footer of the current design.
-  if (tenant.slug === 'digio') await seedDigioHome(payload)
+  // Digio: home, header and footer of the current design, and the product page they link to.
+  if (tenant.slug === 'digio') {
+    await seedDigioHome(payload)
+    await seedDigioCredit(payload)
+  }
   // Uber Conta: inner pages, help center and blog (files go to the storage and the database).
   if (tenant.slug === 'uber-conta') {
     await seedUberContent(payload)

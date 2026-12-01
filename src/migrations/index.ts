@@ -25,6 +25,7 @@ import * as migration_20261127_184038_remove_unused_blocks from './20261127_1840
 import * as migration_20261127_185243_remove_cards_feature from './20261127_185243_remove_cards_feature';
 import * as migration_20261127_192101_digio_help_icon_type from './20261127_192101_digio_help_icon_type';
 import * as migration_20261130_171900_hand_talk from './20261130_171900_hand_talk';
+import * as migration_20261201_160007_digio_credit_page from './20261201_160007_digio_credit_page';
 
 export const migrations = [
   {
@@ -160,6 +161,11 @@ export const migrations = [
   {
     up: migration_20261130_171900_hand_talk.up,
     down: migration_20261130_171900_hand_talk.down,
-    name: '20261130_171900_hand_talk'
+    name: '20261130_171900_hand_talk',
+  },
+  {
+    up: migration_20261201_160007_digio_credit_page.up,
+    down: migration_20261201_160007_digio_credit_page.down,
+    name: '20261201_160007_digio_credit_page'
   },
 ];

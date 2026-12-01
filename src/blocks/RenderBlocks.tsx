@@ -4,6 +4,12 @@ import { Section } from '@/components/Section'
 
 import type { Page } from '@/payload-types'
 
+import { BenefitsBlock } from '@/blocks/Benefits/Component'
+import { IntroBlock } from '@/blocks/Intro/Component'
+import { StepsPanelBlock } from '@/blocks/StepsPanel/Component'
+import { PhotoBannerBlock } from '@/blocks/PhotoBanner/Component'
+import { MediaTabsBlock } from '@/blocks/MediaTabs/Component'
+import { SupportBlock } from '@/blocks/Support/Component'
 import { CardsBlock } from '@/blocks/Cards/Component'
 import { FaqBlock } from '@/blocks/Faq/Component'
 import { MediaBlock } from '@/blocks/MediaBlock/Component'
@@ -44,6 +50,12 @@ const blockComponents = {
   videoSteps: VideoStepsBlock,
   faqTabs: FaqTabsBlock,
   finalCta: FinalCtaBlock,
+  benefits: BenefitsBlock,
+  intro: IntroBlock,
+  stepsPanel: StepsPanelBlock,
+  photoBanner: PhotoBannerBlock,
+  mediaTabs: MediaTabsBlock,
+  support: SupportBlock,
 }
 
 /** Blocks that render their own full-width section (or none), so they get no default one. */
@@ -56,6 +68,12 @@ const ownSection = new Set([
   'videoSteps',
   'faqTabs',
   'finalCta',
+  'benefits',
+  'intro',
+  'stepsPanel',
+  'photoBanner',
+  'mediaTabs',
+  'support',
   'partner',
   'story',
   'timeline',

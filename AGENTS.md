@@ -6,7 +6,7 @@ Contexto para agentes de IA (Claude Code, GitHub Copilot, etc.). Leia este arqui
 
 Novo site institucional da Digio (substitui o site atual).
 Escopo desta entrega: **F0 (fundação) + F1 (evolução do site)**, não transacional.
-Detalhes em `docs/escopo.md`; virada em ondas em `docs/virada.md`; decisões e aderência ao SoAD em `docs/gaps-soad.md`; revisão de segurança, correções e pendências em `docs/seguranca.md`; propriedade Uber Conta em `docs/uber-conta.md`; central de ajuda da Digio (carga e busca) em `docs/central-de-ajuda-digio.md`; autoria no histórico de versões em `docs/historico-de-versoes.md`; acessibilidade (Libras e recursos assistivos) em `docs/acessibilidade.md`; SEO (título, JSON-LD, mapas do site, conferência contra o site atual) em `docs/seo.md`; desempenho (Lighthouse, linha de base, regras de 404, imagens e hero com vídeo) em `docs/desempenho.md`.
+Detalhes em `docs/escopo.md`; virada em ondas em `docs/virada.md`; decisões e aderência ao SoAD em `docs/gaps-soad.md`; revisão de segurança, correções e pendências em `docs/seguranca.md`; propriedade Uber Conta em `docs/uber-conta.md`; central de ajuda da Digio (carga e busca) em `docs/central-de-ajuda-digio.md`; página Crédito do Trabalhador (blocos de produto da Digio) em `docs/digio-credito-do-trabalhador.md`; autoria no histórico de versões em `docs/historico-de-versoes.md`; acessibilidade (Libras e recursos assistivos) em `docs/acessibilidade.md`; SEO (título, JSON-LD, mapas do site, conferência contra o site atual) em `docs/seo.md`; desempenho (Lighthouse, linha de base, regras de 404, imagens e hero com vídeo) em `docs/desempenho.md`.
 
 ## Stack
 

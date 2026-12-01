@@ -49,6 +49,18 @@ export const blockInfo: Record<BlockType, { label: string; usage?: string }> = {
     label: 'Chamada final',
     usage: 'Título, texto e botão sobre degradê, ligada ao rodapé.',
   },
+  benefits: {
+    label: 'Vantagens e condições',
+    usage: 'Cards com ícone em fileira ou em grade.',
+  },
+  intro: { label: 'Texto com foto larga', usage: 'Título e texto em duas colunas e foto abaixo.' },
+  stepsPanel: { label: 'Passos numerados', usage: 'Lista numerada e imagem do passo aberto.' },
+  photoBanner: {
+    label: 'Foto com atendimento',
+    usage: 'Foto na largura toda, título, destaques e botão.',
+  },
+  mediaTabs: { label: 'Imagem e texto (abas)', usage: 'Imagem ao lado do texto, com ou sem abas.' },
+  support: { label: 'Canais de atendimento', usage: 'Chamada e um cartão por canal.' },
   cards: { label: 'Cards' },
   faq: { label: 'Perguntas frequentes' },
   testimonials: { label: 'Depoimentos' },

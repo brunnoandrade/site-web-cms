@@ -72,3 +72,17 @@
   font-weight: 500;
   letter-spacing: -0.04em;
 }
+
+/* Brand hero not followed by the quick-links panel (product pages): the panel's room becomes the
+   taller hero of the design. Only the classes from 1024px read these. */
+[data-theme='digio']
+  [data-hero='brand']:not(:has(+ [data-quick-links], + div > [data-quick-links])) {
+  --hero-top: 23.5rem;
+  --hero-bottom: 5.25rem;
+  --hero-card-bottom: 5rem;
+}
+
+/* Header pill over a hero that asks for the grey tone (Crédito do Trabalhador). */
+[data-theme='digio']:has([data-header-tone='grey']) {
+  --header-pill-bg: linear-gradient(rgb(17 17 24 / 0.16), rgb(17 17 24 / 0.16));
+}

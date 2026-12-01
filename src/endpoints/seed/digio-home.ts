@@ -6,33 +6,18 @@
  * crops of the PDF capture (provisional, low resolution): replace them with the originals.
  * Texts in [brackets] are placeholders of the design and need legal confirmation.
  */
-import { readFile } from 'node:fs/promises'
-import path from 'node:path'
 import type { Payload, Where } from 'payload'
 
 import { withFooterLinks, withHeaderLinks, withHomeLinks } from './digio-links'
-
-const dir = path.resolve(process.cwd(), 'src/endpoints/seed/digio-assets')
-
-const node = (text: string, bold = false) => ({
-  type: 'text',
-  detail: 0,
-  format: bold ? 1 : 0,
-  mode: 'normal',
-  style: '',
-  text,
-  version: 1,
-})
-
-const block = (type: string, extra: Record<string, unknown>, children: unknown[]) => ({
-  type,
-  direction: 'ltr',
-  format: '',
-  indent: 0,
-  version: 1,
-  children,
-  ...extra,
-})
+import {
+  block,
+  custom,
+  digioTenant,
+  heading2,
+  node,
+  paragraph,
+  tenantContent,
+} from './digio-shared'
 
 const heroText = () =>
   ({
@@ -59,109 +44,9 @@ const heroText = () =>
     },
   }) as never
 
-const paragraph = (text: string, link?: { label: string; url: string }) => ({
-  root: {
-    type: 'root',
-    direction: 'ltr',
-    format: '',
-    indent: 0,
-    version: 1,
-    children: [
-      block('paragraph', { textFormat: 0 }, [
-        node(text),
-        ...(link
-          ? [
-              node(' '),
-              {
-                type: 'link',
-                direction: 'ltr',
-                format: '',
-                indent: 0,
-                version: 3,
-                fields: { linkType: 'custom', newTab: false, url: link.url },
-                children: [node(link.label)],
-              },
-            ]
-          : []),
-      ]),
-    ],
-  },
-})
-
-const heading2 = (parts: [string, boolean][]) => ({
-  root: {
-    type: 'root',
-    direction: 'ltr',
-    format: '',
-    indent: 0,
-    version: 1,
-    children: [
-      block(
-        'heading',
-        { tag: 'h2' },
-        parts.map(([text, bold]) =>
-          text === '\n' ? { type: 'linebreak', version: 1 } : node(text, bold),
-        ),
-      ),
-    ],
-  },
-})
-
-const custom = (label: string, url: string) => ({ type: 'custom' as const, label, url })
-
 export async function seedDigioHome(payload: Payload) {
-  const {
-    docs: [tenant],
-  } = await payload.find({ collection: 'tenants', where: { slug: { equals: 'digio' } }, limit: 1 })
-  if (!tenant) throw new Error('Tenant digio not found')
-
-  /** Media of the tenant by file name (uploaded once; later runs reuse it). */
-  const media = async (file: string, alt: string) => {
-    const { docs } = await payload.find({
-      collection: 'media',
-      where: { and: [{ filename: { equals: file } }, { tenant: { equals: tenant.id } }] },
-      limit: 1,
-      depth: 0,
-    })
-    if (docs[0]) return docs[0].id
-    const data = await readFile(path.join(dir, file))
-    const doc = await payload.create({
-      collection: 'media',
-      data: { alt, tenant: tenant.id },
-      file: {
-        name: file,
-        data,
-        mimetype: file.endsWith('.webp')
-          ? 'image/webp'
-          : file.endsWith('.jpg')
-            ? 'image/jpeg'
-            : 'image/png',
-        size: data.byteLength,
-      },
-    })
-    return doc.id
-  }
-
-  /** Finds a document of the tenant by slug/question or creates it. */
-  const ensure = async (
-    collection: 'faqs' | 'posts' | 'categories',
-    field: string,
-    value: string,
-    data: Record<string, unknown>,
-  ) => {
-    const { docs } = await payload.find({
-      collection,
-      where: { and: [{ [field]: { equals: value } }, { tenant: { equals: tenant.id } }] },
-      limit: 1,
-      depth: 0,
-    })
-    if (docs[0]) return docs[0].id
-    const doc = await payload.create({
-      collection,
-      data: { ...data, tenant: tenant.id } as never,
-    })
-    return doc.id
-  }
+  const tenant = await digioTenant(payload)
+  const { media, ensure } = tenantContent(payload, tenant)
 
   const faq = (question: string, answer: string, link?: { label: string; url: string }) =>
     ensure('faqs', 'question', question, { question, answer: paragraph(answer, link) })

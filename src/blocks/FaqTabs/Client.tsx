@@ -14,23 +14,35 @@ type Tab = { id: string; label: string; faqs: Faq[] }
 
 /**
  * White rounded card: title, pill tabs and an accordion (one open at a time, the first starts
- * open). Tabs follow the WAI-ARIA pattern (arrows, Home, End); the accordion uses buttons with
+ * open; with `expandAll`, all start open and close one by one). Tabs follow the WAI-ARIA pattern (arrows, Home, End); the accordion uses buttons with
  * aria-expanded.
  */
 export const FaqTabsClient: React.FC<{
   heading: string
   tabs: Tab[]
   moreLink?: FaqTabsBlock['moreLink']
-}> = ({ heading, tabs, moreLink }) => {
+  expandAll?: boolean
+}> = ({ heading, tabs, moreLink, expandAll }) => {
   const [active, setActive] = useState(0)
-  const [open, setOpen] = useState<number | null>(0)
+  // Questions the visitor toggled in the current tab, away from their initial state.
+  const [toggled, setToggled] = useState<number[]>([])
+  const isOpen = (i: number) =>
+    expandAll ? !toggled.includes(i) : (toggled.length ? toggled[0] : 0) === i
+  const toggle = (i: number) =>
+    setToggled((current) => {
+      if (expandAll) {
+        return current.includes(i) ? current.filter((item) => item !== i) : [...current, i]
+      }
+      // -1: the open one was closed.
+      return [(current.length ? current[0] : 0) === i ? -1 : i]
+    })
   const id = useId()
   const buttons = React.useRef<(HTMLButtonElement | null)[]>([])
 
   const select = (next: number) => {
     const index = (next + tabs.length) % tabs.length
     setActive(index)
-    setOpen(0)
+    setToggled([])
     buttons.current[index]?.focus()
   }
   const onKeyDown = (event: React.KeyboardEvent) => {
@@ -71,7 +83,7 @@ export const FaqTabsClient: React.FC<{
                   key={tab.id}
                   onClick={() => {
                     setActive(i)
-                    setOpen(0)
+                    setToggled([])
                   }}
                   ref={(el) => {
                     buttons.current[i] = el
@@ -93,7 +105,7 @@ export const FaqTabsClient: React.FC<{
             role="tabpanel"
           >
             {tabs[active].faqs.map((faq, i) => {
-              const expanded = open === i
+              const expanded = isOpen(i)
               return (
                 // Hover, focus and open: the whole item (text, answer and divider) slides right and turns blue.
                 <div
@@ -108,10 +120,12 @@ export const FaqTabsClient: React.FC<{
                       aria-expanded={expanded}
                       className={cn(
                         'flex w-full items-center justify-between gap-4 py-5 text-left text-sm font-semibold transition-colors duration-300 group-hover:text-[var(--faq-tabs-active,#1a51eb)] focus-visible:text-[var(--faq-tabs-active,#1a51eb)] lg:text-base',
-                        expanded ? 'text-[var(--faq-tabs-active,#1a51eb)]' : 'text-navy-900',
+                        expanded && !expandAll
+                          ? 'text-[var(--faq-tabs-active,#1a51eb)]'
+                          : 'text-navy-900',
                       )}
                       data-track-action="duvida"
-                      onClick={() => setOpen(expanded ? null : i)}
+                      onClick={() => toggle(i)}
                       type="button"
                     >
                       {faq.question}
@@ -126,7 +140,10 @@ export const FaqTabsClient: React.FC<{
                   </h3>
                   <div hidden={!expanded} id={`${id}-answer-${i}`}>
                     <RichText
-                      className="pb-5 text-sm text-navy-900/70 [&_a]:text-xs [&_a]:font-semibold [&_a]:no-underline [&_a]:text-brand-blue [&_p]:m-0 [&_p]:mb-2 [&_p]:text-sm [&_p]:leading-6 digio:max-lg:[&_p]:text-xs digio:max-lg:[&_p]:leading-5"
+                      className={cn(
+                        'pb-5 text-sm text-navy-900/70 [&_a]:text-xs [&_a]:font-semibold [&_a]:no-underline [&_a]:text-brand-blue [&_p]:m-0 [&_p]:mb-2 [&_p]:text-sm [&_p]:leading-6 digio:max-lg:[&_p]:text-xs digio:max-lg:[&_p]:leading-5',
+                        expandAll && '[&_p:last-child]:mb-0',
+                      )}
                       data={faq.answer}
                       enableGutter={false}
                     />

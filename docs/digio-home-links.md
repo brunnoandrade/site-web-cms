@@ -2,6 +2,8 @@
 
 Levantamento de 27/11/2026 em `https://www.digio.com.br/`. Cenário: **só a home** passa para o CMS; todas as outras páginas continuam no site atual.
 
+**Atualização de 01/12/2026**: a página Crédito do Trabalhador passou para o CMS. Ao publicar fora do local, rodar a carga dela antes de `digio:links`, e a CDN precisa enviar `/credito-do-trabalhador/` ao app novo.
+
 ## Regras
 
 - Links para o site atual são **absolutos** (`https://www.digio.com.br/...`): funcionam também no local e em HML, onde essas páginas não existem.
@@ -18,7 +20,7 @@ O mapa está em `src/endpoints/seed/digio-links.ts` (usado pelo `digio:home`). E
 | Empréstimos, Empréstimo pessoal | `/emprestimo` |
 | Cartão de crédito, Cartão e Conta, "Solicitar cartão" | `/digiocartao` |
 | Conta digital, "Abrir conta" | `/digioconta` |
-| Crédito do Trabalhador (menu "Pra você", rodapé) | `/credito-do-trabalhador` |
+| Crédito do Trabalhador (menu "Pra você", rodapé) | `/credito-do-trabalhador/`, a **página do novo site** (relativo; `digio-credito-do-trabalhador.md`). `digio:links` também troca o endereço antigo do site atual |
 | Botão do cabeçalho, card Crédito do Trabalhador e menu Simule > Crédito do Trabalhador | `consignadoprivado.digio.com.br` (UTM abaixo) |
 | "Simular" do hero | `credito-trabalhador.digio.com.br` (UTM abaixo) |
 | "Simular pelo WhatsApp" | `wa.me/551130038734` (número da página do Crédito do Trabalhador) |

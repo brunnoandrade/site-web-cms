@@ -37,6 +37,11 @@ export const FaqTabs: Block = {
       ],
     },
     {
+      name: 'expandAll',
+      label: t('Começar com todas as respostas abertas', 'Start with every answer open'),
+      type: 'checkbox',
+    },
+    {
       name: 'enableMoreLink',
       label: t('Botão "Outras dúvidas"', '"More questions" button'),
       type: 'checkbox',
