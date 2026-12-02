@@ -56,7 +56,7 @@ export const Carousel: React.FC<{
       <div className="w-full min-w-0 min-[992px]:w-2/3 min-[992px]:pl-3">
         <ul
           aria-label={label}
-          className="-mr-3 flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] min-[992px]:mr-0"
+          className="relative -mr-3 flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] min-[992px]:mr-0"
           onScroll={update}
           ref={track}
           style={{ gap: GAP }}
