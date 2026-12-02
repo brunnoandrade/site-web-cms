@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
-import { attachMediaToImages, cleanWordPressHtml } from './html'
+import { extractFaq } from './faq'
+import { attachMediaToImages, cleanWordPressHtml, unwrapProxyURL } from './html'
+import { fetchSeo } from './migrate'
 import { decodeEntities, parseSeoHead } from './seo'
 
 const siteOrigins = ['https://www.digio.com.br', 'https://digio.com.br']
@@ -145,5 +147,54 @@ describe('numericUploadIDs', () => {
     const { numericUploadIDs } = await import('./contentCheck')
     const state = { root: { children: [{ type: 'upload', value: '12' }, { type: 'paragraph' }] } }
     expect(numericUploadIDs(state).root.children[0]).toEqual({ type: 'upload', value: 12 })
+  })
+})
+
+describe('unwrapProxyURL', () => {
+  const proxied =
+    'https://vpn.digio.com.br/proxy/02ca59f7/https/www.digio.com.br/blog/wp-content/uploads/a.png'
+
+  it('restores a site address copied through the VPN proxy', () => {
+    expect(cleanWordPressHtml(`<img src="${proxied}">`, { siteOrigins }).images).toEqual([
+      'https://www.digio.com.br/blog/wp-content/uploads/a.png',
+    ])
+  })
+
+  it('keeps addresses of other sites as they are', () => {
+    const other = 'https://vpn.digio.com.br/proxy/02ca59f7/https/intranet.local/a.png'
+    expect(unwrapProxyURL(other, siteOrigins)).toBe(other)
+  })
+})
+
+describe('extractFaq', () => {
+  const script = (body: string) => `<p>texto</p><script type="application/ld+json">${body}</script>`
+
+  it('reads questions, tolerating line breaks and markup in the answers', () => {
+    const html = script(`{"@type": "FAQPage", "mainEntity": [{"@type": "Question",
+      "name": "O que é?", "acceptedAnswer": {"@type": "Answer", "text": "<p>Uma
+      resposta &amp; tanto</p>"}}]}`)
+    expect(extractFaq(html)).toEqual({
+      items: [{ question: 'O que é?', answer: 'Uma resposta & tanto' }],
+      invalid: 0,
+    })
+  })
+
+  it('counts unreadable blocks', () => {
+    expect(extractFaq(script('{"@type": "FAQPage",'))).toEqual({ items: [], invalid: 1 })
+  })
+})
+
+describe('fetchSeo', () => {
+  const respond =
+    (body: string, status = 200) =>
+    async () =>
+      new Response(body, { status })
+
+  it('fails when the post page cannot be read', async () => {
+    await expect(fetchSeo(respond('', 404), 'https://x/a/')).rejects.toThrow('respondeu 404')
+  })
+
+  it('fails when the page has no title (block or challenge page)', async () => {
+    await expect(fetchSeo(respond('<html></html>'), 'https://x/a/')).rejects.toThrow('sem título')
   })
 })

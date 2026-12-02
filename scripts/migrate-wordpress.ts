@@ -12,7 +12,9 @@ import config from '@payload-config'
 import { getPayload } from 'payload'
 
 import { revalidateAllWeb } from '../src/utilities/revalidateWeb'
+import { blogSource } from '../src/wordpress/config'
 import { migrateWordPress } from '../src/wordpress/migrate'
+import { formatReport, reportHasProblems } from '../src/wordpress/report'
 
 const args = process.argv.slice(2)
 const option = (name: string) =>
@@ -27,7 +29,7 @@ if (!tenant) {
   process.exit(1)
 }
 
-const source = option('source') ?? process.env.WP_BLOG_URL ?? 'https://www.digio.com.br/blog'
+const source = option('source') ?? blogSource()
 const limit = option('limit') ? Number(option('limit')) : undefined
 const dryRun = flag('dry-run')
 
@@ -46,29 +48,7 @@ const report = await migrateWordPress(payload, {
   log: (message) => console.log(`  ${message}`),
 })
 
-const { posts } = report
-console.log(`
-Posts: ${posts.created} novos, ${posts.updated} atualizados, ${posts.unchanged} sem mudança, ${posts.failed} com erro
-Categorias novas: ${report.categories} · Autores novos: ${report.authors}
-Imagens: ${report.media.imported} importadas, ${report.media.reused} reaproveitadas
-Vídeos convertidos em link: ${report.videos}
-URLs diferentes do WordPress (redirect criado): ${report.urlChanges.length}`)
-
-for (const change of report.urlChanges) console.log(`  ${change.from} -> ${change.to}`)
-if (report.wpContentLinks.length > 0) {
-  console.log(
-    `\nLinks para arquivos do WordPress (wp-content) no conteúdo: ${report.wpContentLinks.length}`,
-  )
-  for (const link of report.wpContentLinks.slice(0, 20)) console.log(`  ${link}`)
-}
-if (report.contentLoss.length > 0) {
-  console.log(`\nConteúdo perdido na conversão (${report.contentLoss.length} posts), revisar:`)
-  for (const loss of report.contentLoss) console.log(`  post ${loss.post}: ${loss.lost.join(', ')}`)
-}
-if (report.errors.length > 0) {
-  console.log(`\nErros:`)
-  for (const error of report.errors) console.log(`  post ${error.post}: ${error.message}`)
-}
+console.log(`\n${formatReport(report).join('\n')}`)
 
 if (!dryRun) {
   console.log(
@@ -79,4 +59,4 @@ if (!dryRun) {
 }
 console.log(`Tempo: ${Math.round((Date.now() - started) / 1000)}s`)
 
-process.exit(report.errors.length > 0 || report.contentLoss.length > 0 ? 1 : 0)
+process.exit(reportHasProblems(report) ? 1 : 0)

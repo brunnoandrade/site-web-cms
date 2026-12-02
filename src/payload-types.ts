@@ -71,6 +71,7 @@ export interface Config {
     posts: Post;
     categories: Category;
     authors: Author;
+    'blog-migrations': BlogMigration;
     media: Media;
     faqs: Faq;
     'help-categories': HelpCategory;
@@ -92,6 +93,7 @@ export interface Config {
     posts: PostsSelect<false> | PostsSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     authors: AuthorsSelect<false> | AuthorsSelect<true>;
+    'blog-migrations': BlogMigrationsSelect<false> | BlogMigrationsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     faqs: FaqsSelect<false> | FaqsSelect<true>;
     'help-categories': HelpCategoriesSelect<false> | HelpCategoriesSelect<true>;
@@ -621,6 +623,16 @@ export interface Post {
    * Defines the post URL: /blog/<category>/<slug>/. Changing the category of a published post creates the redirect automatically.
    */
   category: number | Category;
+  /**
+   * Not shown on the page: they feed the structured data (FAQPage) read by search engines. The same content must be in the post text.
+   */
+  faq?:
+    | {
+        question: string;
+        answer: string;
+        id?: string | null;
+      }[]
+    | null;
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -2506,6 +2518,30 @@ export interface TimelineBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "blog-migrations".
+ */
+export interface BlogMigration {
+  id: number;
+  mode: 'simulate' | 'migrate';
+  force?: boolean | null;
+  status: 'running' | 'succeeded' | 'completed-with-problems' | 'failed' | 'interrupted';
+  startedBy?: (number | null) | User;
+  finishedAt?: string | null;
+  log?: string | null;
+  report?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "help-topics".
  */
 export interface HelpTopic {
@@ -3121,6 +3157,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'authors';
         value: number | Author;
+      } | null)
+    | ({
+        relationTo: 'blog-migrations';
+        value: number | BlogMigration;
       } | null)
     | ({
         relationTo: 'media';
@@ -4143,6 +4183,13 @@ export interface PostsSelect<T extends boolean = true> {
   content?: T;
   relatedPosts?: T;
   category?: T;
+  faq?:
+    | T
+    | {
+        question?: T;
+        answer?: T;
+        id?: T;
+      };
   meta?:
     | T
     | {
@@ -4198,6 +4245,21 @@ export interface AuthorsSelect<T extends boolean = true> {
   bio?: T;
   avatar?: T;
   wpId?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "blog-migrations_select".
+ */
+export interface BlogMigrationsSelect<T extends boolean = true> {
+  mode?: T;
+  force?: T;
+  status?: T;
+  startedBy?: T;
+  finishedAt?: T;
+  log?: T;
+  report?: T;
   updatedAt?: T;
   createdAt?: T;
 }

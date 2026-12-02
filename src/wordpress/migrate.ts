@@ -6,6 +6,7 @@ import { normalizePath, postPath } from '@/routes'
 import type { Author, Category, Post, Tenant } from '@/payload-types'
 
 import { countHtml, countLexical, describeLoss, numericUploadIDs } from './contentCheck'
+import { extractFaq } from './faq'
 import { attachMediaToImages, cleanWordPressHtml } from './html'
 import { fetchPublicImage } from './safeFetch'
 import { decodeEntities, parseSeoHead, type SeoHead } from './seo'
@@ -50,6 +51,8 @@ export type MigrateOptions = {
   force?: boolean
   authorOverrides?: Record<string, { slug: string; name: string }>
   fetch?: typeof fetch
+  /** Base wait before retrying a request the server refused (5xx, 429). */
+  retryDelayMs?: number
   log?: (message: string) => void
 }
 
@@ -59,6 +62,8 @@ export type MigrationReport = {
   authors: number
   media: { imported: number; reused: number }
   videos: number
+  /** Posts with FAQ structured data and the number of questions kept. */
+  faq: { posts: number; questions: number }
   /** WordPress URL differs from the new URL: a redirect was created. */
   urlChanges: { from: string; to: string }[]
   /** Links to WordPress files (wp-content) left in the content. */
@@ -70,11 +75,13 @@ export type MigrationReport = {
 
 const USER_AGENT = 'digio-migracao-blog'
 
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
 export async function migrateWordPress(
   payload: Payload,
   options: MigrateOptions,
 ): Promise<MigrationReport> {
-  const { source, dryRun = false, force = false, log = () => {} } = options
+  const { source, dryRun = false, force = false, retryDelayMs = 2000, log = () => {} } = options
   const http = options.fetch ?? fetch
   const authorOverrides = options.authorOverrides ?? DEFAULT_AUTHOR_OVERRIDES
   const base = source.replace(/\/$/, '')
@@ -85,6 +92,7 @@ export async function migrateWordPress(
     authors: 0,
     media: { imported: 0, reused: 0 },
     videos: 0,
+    faq: { posts: 0, questions: 0 },
     urlChanges: [],
     wpContentLinks: [],
     contentLoss: [],
@@ -103,7 +111,10 @@ export async function migrateWordPress(
           headers: { 'User-Agent': USER_AGENT },
           signal: AbortSignal.timeout(30_000),
         })
-        if (res.status >= 500 && attempt < attempts) continue
+        if ((res.status >= 500 || res.status === 429) && attempt < attempts) {
+          await sleep(attempt * retryDelayMs)
+          continue
+        }
         return res
       } catch (err) {
         if (attempt >= attempts) throw err
@@ -212,6 +223,8 @@ export async function migrateWordPress(
   log(`${wpPosts.length} posts no WordPress`)
 
   for (const [index, wpPost] of wpPosts.entries()) {
+    // Before any early exit, so simulations and skipped posts report progress too.
+    if (index > 0 && index % 25 === 0) log(`${index}/${wpPosts.length} posts processados`)
     const label = `${wpPost.id} ${wpPost.slug}`
     try {
       const existing = await findOne<Post>(payload, 'posts', tenant.id, {
@@ -250,6 +263,15 @@ export async function migrateWordPress(
       }
       const heroImage = seo.image ? await importMedia(seo.image, title) : null
 
+      const faq = extractFaq(wpPost.content.rendered)
+      if (faq.items.length > 0) {
+        report.faq.posts++
+        report.faq.questions += faq.items.length
+      }
+      if (faq.invalid > 0) {
+        report.contentLoss.push({ post: label, lost: [`${faq.invalid} bloco(s) JSON-LD ilegível`] })
+      }
+
       const html = attachMediaToImages(cleaned.html, mediaBySrc)
       const content = numericUploadIDs(
         convertHTMLToLexical({ editorConfig: await editorConfig, html, JSDOM }),
@@ -267,6 +289,7 @@ export async function migrateWordPress(
         authors: author ? [author.id] : [],
         publishedAt: `${wpPost.date_gmt}Z`,
         content,
+        faq: faq.items,
         ...(heroImage ? { heroImage } : {}),
         meta: {
           title: seo.title ?? title,
@@ -300,8 +323,6 @@ export async function migrateWordPress(
       // URLs are expected to be the same as in WordPress. When one differs there is no redirect to
       // keep the old address working: it is listed in the report (`urlChanges`) to be handled.
       if (oldPath !== newPath) report.urlChanges.push({ from: oldPath, to: newPath })
-
-      if ((index + 1) % 25 === 0) log(`${index + 1}/${wpPosts.length} posts processados`)
     } catch (err) {
       report.posts.failed++
       report.errors.push({ post: label, message: (err as Error).message })
@@ -366,10 +387,20 @@ async function fetchPosts(
   return limit ? posts.slice(0, limit) : posts
 }
 
-async function fetchSeo(get: (url: string) => Promise<Response>, link: string): Promise<SeoHead> {
+/**
+ * Fails when the SEO cannot be read: saving the post without it would mark it as migrated, and
+ * the next run would skip it.
+ */
+export async function fetchSeo(
+  get: (url: string) => Promise<Response>,
+  link: string,
+): Promise<SeoHead> {
   const res = await get(link)
-  if (!res.ok) return { title: null, description: null, image: null, canonical: null }
+  if (!res.ok) throw new Error(`SEO não lido: ${link} respondeu ${res.status}`)
   const html = await res.text()
   // Only the head matters; avoids parsing the whole page.
-  return parseSeoHead(html.slice(0, html.indexOf('</head>') + 7 || undefined))
+  const head = html.indexOf('</head>')
+  const seo = parseSeoHead(head === -1 ? html : html.slice(0, head + 7))
+  if (!seo.title) throw new Error(`SEO não lido: ${link} veio sem título`)
+  return seo
 }

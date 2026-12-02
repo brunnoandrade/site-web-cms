@@ -13,6 +13,7 @@ import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
 import { Posts } from './collections/Posts'
 import { Authors } from './collections/Authors'
+import { BlogMigrations } from './collections/BlogMigrations'
 import { Faqs } from './collections/Faqs'
 import { HelpCategories } from './collections/HelpCategories'
 import { HelpTopics } from './collections/HelpTopics'
@@ -110,6 +111,7 @@ export default buildConfig({
     Posts,
     Categories,
     Authors,
+    BlogMigrations,
     Media,
     Faqs,
     HelpCategories,

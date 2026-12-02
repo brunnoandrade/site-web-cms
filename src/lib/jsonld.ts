@@ -138,6 +138,18 @@ export const webPageNode = (
 
 type PopulatedFaq = Pick<Faq, 'question' | 'answer'>
 
+const faqNode = (items: { question: string; answer: string }[]): Node | null => {
+  if (items.length === 0) return null
+  return {
+    '@type': 'FAQPage',
+    mainEntity: items.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: { '@type': 'Answer', text: item.answer },
+    })),
+  }
+}
+
 /** FAQPage with the questions shown by the page's FAQ blocks (none: no node). */
 export const faqPageNode = (layout: Page['layout'] | undefined): Node | null => {
   const faqs: PopulatedFaq[] = []
@@ -145,19 +157,16 @@ export const faqPageNode = (layout: Page['layout'] | undefined): Node | null => 
     if (block.blockType !== 'faq') continue
     for (const faq of block.faqs ?? []) if (typeof faq === 'object') faqs.push(faq)
   }
-  if (faqs.length === 0) return null
-  return {
-    '@type': 'FAQPage',
-    mainEntity: faqs.map((faq) => ({
-      '@type': 'Question',
-      name: faq.question,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: collapse(lexicalText((faq.answer as { root?: unknown })?.root)),
-      },
+  return faqNode(
+    faqs.map((faq) => ({
+      question: faq.question,
+      answer: collapse(lexicalText((faq.answer as { root?: unknown })?.root)),
     })),
-  }
+  )
 }
+
+/** FAQPage with the questions registered in the post (none: no node). */
+export const postFaqNode = (post: Pick<Post, 'faq'>): Node | null => faqNode(post.faq ?? [])
 
 export const qaPageNode = (tenant: Tenant, faq: Faq, path: string): Node => {
   const url = abs(tenant, path)

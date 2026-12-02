@@ -30,6 +30,7 @@ import { StrikethroughFeatureClient as StrikethroughFeatureClient_e70f5e05f09f93
 import { BlockquoteFeatureClient as BlockquoteFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { OrderedListFeatureClient as OrderedListFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { UnorderedListFeatureClient as UnorderedListFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { BlogMigrationPanel as BlogMigrationPanel_6b4b0f76dc1929c62c1b0d5eb89070fe } from '@/components/admin/BlogMigration'
 import { HelpCategoryField as HelpCategoryField_a5ae534426d6b3fd14646344bb3b24ff } from '@/components/admin/HelpCategoryField'
 import { IconPicker as IconPicker_bd0ae5956302eca83f799992f4a1fc25 } from '@/components/admin/IconPicker'
 import { RowLabel as RowLabel_ec255a65fa6fa8d1faeb09cf35284224 } from '@/Header/RowLabel'
@@ -85,6 +86,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#BlockquoteFeatureClient": BlockquoteFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#OrderedListFeatureClient": OrderedListFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#UnorderedListFeatureClient": UnorderedListFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "@/components/admin/BlogMigration#BlogMigrationPanel": BlogMigrationPanel_6b4b0f76dc1929c62c1b0d5eb89070fe,
   "@/components/admin/HelpCategoryField#HelpCategoryField": HelpCategoryField_a5ae534426d6b3fd14646344bb3b24ff,
   "@/components/admin/IconPicker#IconPicker": IconPicker_bd0ae5956302eca83f799992f4a1fc25,
   "@/Header/RowLabel#RowLabel": RowLabel_ec255a65fa6fa8d1faeb09cf35284224,

@@ -26,6 +26,8 @@ import * as migration_20261127_185243_remove_cards_feature from './20261127_1852
 import * as migration_20261127_192101_digio_help_icon_type from './20261127_192101_digio_help_icon_type';
 import * as migration_20261130_171900_hand_talk from './20261130_171900_hand_talk';
 import * as migration_20261201_160007_digio_credit_page from './20261201_160007_digio_credit_page';
+import * as migration_20261201_192042_post_faq from './20261201_192042_post_faq';
+import * as migration_20261201_193812_blog_migrations from './20261201_193812_blog_migrations';
 
 export const migrations = [
   {
@@ -166,6 +168,16 @@ export const migrations = [
   {
     up: migration_20261201_160007_digio_credit_page.up,
     down: migration_20261201_160007_digio_credit_page.down,
-    name: '20261201_160007_digio_credit_page'
+    name: '20261201_160007_digio_credit_page',
+  },
+  {
+    up: migration_20261201_192042_post_faq.up,
+    down: migration_20261201_192042_post_faq.down,
+    name: '20261201_192042_post_faq',
+  },
+  {
+    up: migration_20261201_193812_blog_migrations.up,
+    down: migration_20261201_193812_blog_migrations.down,
+    name: '20261201_193812_blog_migrations'
   },
 ];

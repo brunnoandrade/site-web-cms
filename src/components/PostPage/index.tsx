@@ -14,7 +14,7 @@ import { LivePreviewPost } from '@/components/LivePreviewPost'
 import { DefaultPostView } from '@/components/PostPage/DefaultPostView'
 import { JsonLd } from '@/components/JsonLd'
 import { UberPost, latestPostsOf } from '@/components/UberPost'
-import { blogPostingNode, breadcrumbNode, webPageNode } from '@/lib/jsonld'
+import { blogPostingNode, breadcrumbNode, postFaqNode, webPageNode } from '@/lib/jsonld'
 import { collapse, lexicalText } from '@/utilities/seo'
 import { isUberConta } from '@/lib/uber-help'
 import { getCMSPublicURL } from '@/utilities/getURL'
@@ -77,6 +77,7 @@ export async function PostPage({
   }
 
   // Structured data of every post, whatever the property's layout.
+  const faqNode = postFaqNode(post)
   const jsonLd = (
     <JsonLd
       data={[
@@ -113,6 +114,7 @@ export async function PostPage({
           canonical,
           collapse(lexicalText((post.content as { root?: unknown })?.root)),
         ),
+        ...(faqNode ? [faqNode] : []),
       ]}
     />
   )

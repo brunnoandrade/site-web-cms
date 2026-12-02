@@ -21,9 +21,23 @@ const youtubeWatchURL = (src: string): string | null => {
 }
 
 /**
+ * Addresses copied from a browser behind the corporate VPN proxy
+ * (https://vpn.digio.com.br/proxy/<id>/https/www.digio.com.br/...) are unreachable from outside:
+ * returns the original address, only when it belongs to the site itself.
+ */
+export const unwrapProxyURL = (url: string, siteOrigins: string[]): string => {
+  const match = /^https?:\/\/vpn\.[^/]+\/proxy\/[^/]+\/(https?)\/(.+)$/i.exec(url.trim())
+  if (!match) return url
+  const original = `${match[1]}://${match[2]}`
+  const origins = siteOrigins.map((origin) => origin.replace(/\/$/, '').toLowerCase())
+  return URL.canParse(original) && origins.includes(new URL(original).origin) ? original : url
+}
+
+/**
  * Prepares WordPress post HTML for the Lexical converter:
  * - unwraps the formatting noise pasted from Word (spans such as NormalTextRun, TextRun);
  * - drops class/style/id attributes;
+ * - restores addresses that point to the VPN proxy;
  * - turns links to the site itself into relative paths (the URLs are the same on the new site);
  * - replaces video iframes with a link (there is no embed block yet);
  * - lists the images to import.
@@ -32,6 +46,16 @@ export function cleanWordPressHtml(html: string, { siteOrigins }: CleanOptions):
   const { document } = new JSDOM(`<!doctype html><body>${html}</body>`).window
   const body = document.body
   const origins = siteOrigins.map((origin) => origin.replace(/\/$/, '').toLowerCase())
+
+  for (const [selector, attribute] of [
+    ['img[src]', 'src'],
+    ['a[href]', 'href'],
+  ] as const) {
+    for (const element of body.querySelectorAll(selector)) {
+      const url = element.getAttribute(attribute)!
+      element.setAttribute(attribute, unwrapProxyURL(url, origins))
+    }
+  }
 
   // Word/Office noise: <span class="TextRun">text</span> -> text
   for (const span of [...body.querySelectorAll('span')]) span.replaceWith(...span.childNodes)

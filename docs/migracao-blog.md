@@ -23,6 +23,16 @@ Opções: `source=<url do blog>` (padrão `https://www.digio.com.br/blog`, ou a 
 - **Pode rodar quantas vezes quiser.** Categorias, autores e posts são reconhecidos pelo ID do WordPress, e imagens pela URL de origem. Um post que não mudou no WordPress desde a última execução é pulado: nada é baixado de novo e nenhuma versão nova é criada.
 - **Cache do site:** ao terminar, o script avisa o site para atualizar o cache.
 
+## Pelo admin (botão)
+
+Na lista de **Posts** (`/admin/collections/posts`), super-admins veem, com a propriedade Digio selecionada no seletor, o painel "Migração do blog (WordPress)", acima da tabela. Não há variável de ambiente nova: o botão usa o mesmo `WP_BLOG_URL` do script e grava sempre na propriedade `digio`.
+
+- **Simular:** lê e converte tudo, não grava nada. **Migrar:** grava (pede confirmação). "Reprocessar" equivale a `force`.
+- Roda em segundo plano no próprio servidor do CMS: o painel mostra a situação e o registro ao vivo (atualiza a cada 3s). A última execução fica guardada na coleção `blog-migrations`, que não tem tela no admin (`admin.hidden`): só o painel a mostra.
+- Só uma execução por vez. Se o servidor reiniciar no meio, a execução aparece como "interrompida" e basta rodar de novo (nada é duplicado).
+- Código: [BlogMigrations](../src/collections/BlogMigrations/index.ts) (endpoints `/api/blog-migrations/start` e `/status`), [run.ts](../src/wordpress/run.ts) e o painel em [BlogMigration](../src/components/admin/BlogMigration/index.tsx). Script e botão usam a mesma função (`migrateWordPress`).
+- **Cuidado depois da virada:** rodar de novo sobrescreve, nos posts alterados no WordPress, as edições feitas no CMS. Com o botão sempre disponível para super-admins, essa é a única proteção (a confirmação). Se isso for um risco em PRD, o botão precisa de um desligamento (por exemplo, uma opção na propriedade).
+
 ## O que é migrado
 
 | Dado | De onde vem | Observação |
@@ -52,6 +62,22 @@ Se um post trocar de slug ou de categoria no WordPress entre duas execuções, o
 ## Resultado da simulação completa (25/09/2026)
 
 518 posts, 0 erros, 0 perdas de conteúdo, 0 URLs diferentes, 650 imagens, 41 vídeos convertidos em link. Tempo: cerca de 1min30 sem baixar imagens.
+
+## Inventário e pendências (01/12/2026)
+
+Leitura das 6 páginas da API (sem rodar o script): 518 posts, IDs e slugs únicos, todos com uma categoria e URL no padrão `/blog/<categoria>/<slug>/`. Categorias: salvando-grana 303, meu-digio 62, emprestimos 51, games 50, seguranca 34, noticias 18. 215 imagens únicas no corpo, 41 iframes, 105 tabelas, nenhum post com `featured_media` (o destaque vem do `og:image`). Post mais novo de 04/11/2026; há edições em 01/12/2026.
+
+Resolver antes da carga completa:
+
+1. **Imagens com endereço de VPN:** o post `celular-com-nfc` tem 4 imagens em `vpn.digio.com.br/proxy/.../https/www.digio.com.br/...`, inacessíveis de fora; o post inteiro falharia. As originais em `www.digio.com.br` respondem (2 das 4 testadas): o conversor precisa reescrever o endereço, ou o post é corrigido no WordPress.
+2. **FAQPage:** 66 posts trazem JSON-LD `FAQPage` em `<script>` dentro do conteúdo, que a conversão descarta sem acusar na verificação de perda.
+3. **Falha ao ler o SEO:** se a página do post responder erro (4xx, ou 5xx após 3 tentativas), o post é gravado sem SEO e sem destaque, sem aviso, e é pulado na execução seguinte (só `force` refaz).
+4. **Nova execução:** post modificado no WordPress (ou qualquer um, com `force`) sobrescreve ajustes feitos no CMS; post apagado no WordPress continua no CMS.
+
+## Rodar em HML ou PRD
+
+- A imagem de produção (Next standalone) não leva os scripts: rodar fora do container do app, em um job pontual (pipeline ou máquina com acesso ao banco e ao storage), com as variáveis do ambiente de destino.
+- Usar `NODE_ENV=production`: sem isso o Payload sincroniza o schema (push) direto no banco do ambiente.
 
 ## Decisões
 

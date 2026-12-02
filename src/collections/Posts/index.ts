@@ -54,6 +54,8 @@ export const Posts: CollectionConfig<'posts'> = {
   },
   admin: {
     components: {
+      // "Migração do blog" panel (WordPress): shown to super-admins only.
+      beforeListTable: ['@/components/admin/BlogMigration#BlogMigrationPanel'],
       edit: {
         beforeDocumentControls: ['@/components/LivePreviewRevertSync#LivePreviewRevertSync'],
       },
@@ -159,6 +161,33 @@ export const Posts: CollectionConfig<'posts'> = {
                 ),
               },
               relationTo: 'categories',
+            },
+            {
+              // Only feeds the FAQPage structured data; the visible text lives in `content`.
+              name: 'faq',
+              label: t('Perguntas frequentes (SEO)', 'Frequently asked questions (SEO)'),
+              labels: { singular: t('Pergunta', 'Question'), plural: t('Perguntas', 'Questions') },
+              type: 'array',
+              admin: {
+                description: t(
+                  'Não aparecem na página: vão para os dados estruturados (FAQPage) lidos pelos buscadores. O mesmo conteúdo deve estar no texto do post.',
+                  'Not shown on the page: they feed the structured data (FAQPage) read by search engines. The same content must be in the post text.',
+                ),
+              },
+              fields: [
+                {
+                  name: 'question',
+                  label: t('Pergunta', 'Question'),
+                  type: 'text',
+                  required: true,
+                },
+                {
+                  name: 'answer',
+                  label: t('Resposta', 'Answer'),
+                  type: 'textarea',
+                  required: true,
+                },
+              ],
             },
           ],
           label: 'Meta',
