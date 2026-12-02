@@ -2668,7 +2668,7 @@ export interface Header {
     label: string;
   };
   /**
-   * Opcional, PNG ou WebP transparente. Sem ela, vale a marca padrão. No Uber Conta o cabeçalho é escuro: use a versão branca.
+   * Opcional, PNG ou WebP transparente. Sem ela, vale a marca padrão. O Uber Conta não usa este campo: o logo do cabeçalho é o SVG do deploy (public/brand/uber-conta-logo.svg).
    */
   logo?: (number | null) | Media;
   /**

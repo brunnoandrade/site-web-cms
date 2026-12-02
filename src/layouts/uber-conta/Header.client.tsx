@@ -8,7 +8,6 @@ import React, { useCallback, useEffect, useId, useRef, useState } from 'react'
 import type { Header } from '@/payload-types'
 
 import { CMSLink } from '@/components/Link'
-import { Picture } from '@/components/Picture'
 import { cn } from '@/utilities/ui'
 
 type NavItem = NonNullable<Header['navItems']>[number]
@@ -156,7 +155,7 @@ export const HeaderClient: React.FC<Props> = ({ data, siteName }) => {
             href="/"
             id="header-logo"
           >
-            <BrandLogo alt={siteName} image={data.logo} />
+            <BrandLogo alt={siteName} />
           </Link>
 
           <div className="hidden grow items-center min-[992px]:flex">
@@ -272,7 +271,7 @@ export const HeaderClient: React.FC<Props> = ({ data, siteName }) => {
             </button>
           ) : (
             <Link aria-label={`${siteName}, página inicial`} href="/" onClick={closeAll}>
-              <BrandLogo alt={siteName} image={data.logo} />
+              <BrandLogo alt={siteName} />
             </Link>
           )}
           <button
@@ -370,23 +369,22 @@ export const HeaderClient: React.FC<Props> = ({ data, siteName }) => {
 }
 
 /**
- * Logo of the header (white, for the dark bar): the one uploaded in the CMS or, without it, the
- * brand file in public/brand.
+ * Logo of the header (white, for the dark bar): the brand SVG in public/brand, the same file as the
+ * current site. It is a vector, so it stays sharp at any density; a raster logo uploaded to the CMS
+ * would be resampled and look soft. The header logo is changed by deploy (docs/uber-conta.md).
  */
-const BrandLogo = ({ alt, image }: { alt: string; image: Header['logo'] }) =>
-  image && typeof image === 'object' && image.url ? (
-    <Picture alt={alt} className="h-[17px] w-auto" image={image} priority sizes="120px" />
-  ) : (
-    /* eslint-disable-next-line @next/next/no-img-element */
-    <img
-      alt={alt}
-      className="h-[17px] w-auto"
-      decoding="async"
-      height={14}
-      src="/brand/uber-conta-logo.svg"
-      width={96}
-    />
-  )
+const BrandLogo = ({ alt }: { alt: string }) => (
+  /* eslint-disable-next-line @next/next/no-img-element */
+  <img
+    alt={alt}
+    className="h-[17px] w-auto"
+    decoding="async"
+    fetchPriority="high"
+    height={14}
+    src="/brand/uber-conta-logo.svg"
+    width={96}
+  />
+)
 
 const MegaPanel = ({ id, index, item }: { id: string; index: number; item: NavItem }) => {
   const mega = item.mega

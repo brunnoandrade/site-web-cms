@@ -47,12 +47,12 @@ export const Header: CollectionConfig = {
     }),
     {
       name: 'logo',
-      label: 'Logo (Digio: fundo claro; Uber Conta: cabeçalho)',
+      label: 'Logo (layout Digio: fundo claro)',
       type: 'upload',
       relationTo: 'media',
       admin: {
         description:
-          'Opcional, PNG ou WebP transparente. Sem ela, vale a marca padrão. No Uber Conta o cabeçalho é escuro: use a versão branca.',
+          'Opcional, PNG ou WebP transparente. Sem ela, vale a marca padrão. O Uber Conta não usa este campo: o logo do cabeçalho é o SVG do deploy (public/brand/uber-conta-logo.svg).',
       },
     },
     {

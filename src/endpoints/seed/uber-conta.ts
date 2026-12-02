@@ -336,7 +336,6 @@ export async function seedUberConta({ payload, req, tenant, images, context }: A
   })
 
   // One at a time: the seed shares a single transaction (`req`).
-  const logoHeader = await upload('logo-header-white.png', 'Uber Conta')
   const logoHorizontal = await upload('logo-horizontal-black.png', 'Uber Conta by Digio')
   const logoStacked = await upload('logo-stacked-black.png', 'Uber Conta by Digio')
   const creditCard = await upload('credit-card.png', 'Cartões Uber Conta')
@@ -352,7 +351,6 @@ export async function seedUberConta({ payload, req, tenant, images, context }: A
     context,
     data: withTenant({
       _status: 'published' as const,
-      logo: logoHeader.id,
       enableCta: true,
       cta: { ...link('Abrir conta', APP_URL), newTab: true },
       navItems: [
