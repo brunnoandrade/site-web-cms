@@ -8,6 +8,7 @@ import { HandTalk } from '@/components/HandTalk'
 import { JsonLd } from '@/components/JsonLd'
 import { Tracking } from '@/components/Tracking'
 import { ClickEvents } from '@/components/Tracking/ClickEvents'
+import { UberClickIds } from '@/components/Tracking/UberClickIds'
 import { appNode, siteNodes } from '@/lib/jsonld'
 import { siteSearchPath } from '@/lib/helpStyle'
 import { themeColorOf, themeStyle } from '@/lib/themes'
@@ -53,6 +54,8 @@ export default async function TenantLayout({ children, params }: Args) {
       />
       {/* Event names of the current Digio site (its GTM container). */}
       {!isEnabled && tenant.slug === 'digio' && <ClickEvents />}
+      {/* Ids and classes that the GTM container of the current Uber Conta site waits for. */}
+      {!isEnabled && tenant.slug === 'uber-conta' && <UberClickIds />}
       {!isEnabled && <HandTalk avatar={tenant.handTalk?.avatar} token={tenant.handTalk?.token} />}
       {!isEnabled && (
         <Tracking

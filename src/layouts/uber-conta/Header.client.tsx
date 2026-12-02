@@ -154,6 +154,7 @@ export const HeaderClient: React.FC<Props> = ({ data, siteName }) => {
             aria-label={`${siteName}, página inicial`}
             className="relative ml-4 mt-[0.6px] shrink-0"
             href="/"
+            id="header-logo"
           >
             <BrandLogo alt={siteName} image={data.logo} />
           </Link>
@@ -193,6 +194,7 @@ export const HeaderClient: React.FC<Props> = ({ data, siteName }) => {
                     {...item.link}
                     appearance="inline"
                     className={linkClass}
+                    id={`menu-${i + 1}`}
                   />
                 ),
               )}
@@ -204,6 +206,7 @@ export const HeaderClient: React.FC<Props> = ({ data, siteName }) => {
               {...cta}
               appearance="inline"
               className={cn(ctaClass, 'ml-auto min-[992px]:ml-0')}
+              id="header-button"
             />
           )}
 
@@ -230,7 +233,7 @@ export const HeaderClient: React.FC<Props> = ({ data, siteName }) => {
         {/* Desktop mega menus: one region per item, only the open one is rendered. */}
         {items.map((item, i) =>
           item.kind === 'mega' && openMega === i ? (
-            <MegaPanel id={panelId(i)} item={item} key={item.id ?? i} />
+            <MegaPanel id={panelId(i)} index={i} item={item} key={item.id ?? i} />
           ) : null,
         )}
       </div>
@@ -303,7 +306,7 @@ export const HeaderClient: React.FC<Props> = ({ data, siteName }) => {
                 </p>
               )}
             </div>
-            {(activeMega.groups ?? []).map((group, g) => (
+            {(activeMega.groups ?? []).map((group, g, groups) => (
               <div className="mx-4 mb-4 rounded-lg bg-white/[0.08]" key={group.id ?? g}>
                 {group.label && (
                   <p className="px-4 pt-4 text-sm leading-[1.3] text-white/50 mb-2">
@@ -317,6 +320,13 @@ export const HeaderClient: React.FC<Props> = ({ data, siteName }) => {
                         {...link}
                         appearance="inline"
                         className="flex items-center justify-between p-4 text-base"
+                        id={`mobile-menu-${(mobileMega ?? 0) + 1}-subitem-${
+                          groups
+                            .slice(0, g)
+                            .reduce((n, previous) => n + (previous.links?.length ?? 0), 0) +
+                          j +
+                          1
+                        }`}
                       >
                         <ChevronRight aria-hidden className="size-6" />
                       </CMSLink>
@@ -346,6 +356,7 @@ export const HeaderClient: React.FC<Props> = ({ data, siteName }) => {
                       {...item.link}
                       appearance="inline"
                       className="font-[family-name:var(--font-heading)] block py-4 text-2xl font-medium leading-9"
+                      id={`mobile-menu-${i + 1}`}
                     />
                   )}
                 </li>
@@ -377,9 +388,10 @@ const BrandLogo = ({ alt, image }: { alt: string; image: Header['logo'] }) =>
     />
   )
 
-const MegaPanel = ({ id, item }: { id: string; item: NavItem }) => {
+const MegaPanel = ({ id, index, item }: { id: string; index: number; item: NavItem }) => {
   const mega = item.mega
   if (!mega) return null
+  let subitem = 0
 
   return (
     <div
@@ -413,6 +425,7 @@ const MegaPanel = ({ id, item }: { id: string; item: NavItem }) => {
                   <CMSLink
                     {...link}
                     appearance="inline"
+                    id={`menu-${index + 1}-subitem-${++subitem}`}
                     className="relative inline-block py-1 text-base font-normal after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 after:bg-current after:transition-all after:duration-200 after:ease-[ease-in-out] hover:after:w-full focus-visible:after:w-full motion-reduce:after:transition-none"
                   />
                 </li>

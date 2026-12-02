@@ -52,6 +52,7 @@ export const FullscreenHero: React.FC<Page['hero']> = ({
   return (
     <section
       className="relative -mt-24 flex min-h-screen overflow-hidden bg-navy-900 text-white"
+      data-hero
       data-section-theme="navy"
     >
       {videoSrc ? (

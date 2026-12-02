@@ -127,7 +127,7 @@ export const RenderBlocks: React.FC<{
                 )
               // The anchor id goes on a plain wrapper, so a `#id` link lands on the section.
               return anchor ? (
-                <div id={anchor} key={index}>
+                <div data-anchor id={anchor} key={index}>
                   {content}
                 </div>
               ) : (

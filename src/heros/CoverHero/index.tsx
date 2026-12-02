@@ -39,6 +39,7 @@ export const CoverHero: React.FC<Page['hero']> = ({
         half ? 'min-h-0' : 'min-h-screen',
         onLight ? 'bg-white text-black' : 'bg-black text-white',
       )}
+      data-hero
       data-section-theme={onLight ? 'light' : 'navy'}
     >
       <Picture
