@@ -8,6 +8,7 @@
  */
 import type { Payload, Where } from 'payload'
 
+import { seedDigioBlog } from './digio-posts'
 import { withFooterLinks, withHeaderLinks, withHomeLinks } from './digio-links'
 import {
   block,
@@ -83,43 +84,8 @@ export async function seedDigioHome(payload: Payload) {
     ),
   ]
 
-  const category = await ensure('categories', 'slug', 'noticias', {
-    title: 'Notícias',
-    slug: 'noticias',
-  })
-  let daysAgo = 0
-  const post = async (slug: string, title: string, description: string, file: string) => {
-    // The first post is the newest.
-    const publishedAt = new Date(Date.now() - daysAgo++ * 86_400_000).toISOString()
-    const id = await ensure('posts', 'slug', slug, {
-      title,
-      slug,
-      category,
-      _status: 'published',
-      publishedAt,
-      content: paragraph(description),
-      meta: { description, image: await media(file, title) },
-    })
-    await payload.update({ collection: 'posts', id, data: { publishedAt } })
-  }
-  await post(
-    'como-economizar-nas-compras-do-mercado',
-    'Como economizar nas compras do mercado diante da inflação',
-    'O Digio nunca pede sua senha ou código por telefone.',
-    'blog-1.png',
-  )
-  await post(
-    'bets-o-que-sao-quais-os-riscos',
-    'Bets: o que são, quais os riscos e como afetam o orçamento familiar',
-    'Description',
-    'blog-2.png',
-  )
-  await post(
-    '10-tipos-de-golpes-com-pix',
-    '10 tipos de golpes com Pix e como se proteger',
-    'Description',
-    'blog-3.png',
-  )
+  // Example blog posts (shaped like the migrated ones): the blog blocks of this page show them.
+  await seedDigioBlog(payload)
 
   const hero = {
     type: 'brand' as const,

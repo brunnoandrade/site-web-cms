@@ -10,9 +10,6 @@ import { seedCatalog } from './catalog'
 import { image1 } from './image-1'
 import { image2 } from './image-2'
 import { imageHero1 } from './image-hero-1'
-import { post1 } from './post-1'
-import { post2 } from './post-2'
-import { post3 } from './post-3'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -32,11 +29,11 @@ const tenantCollections: CollectionSlug[] = [
   'media',
 ]
 
-// Current blog categories (same slugs as WordPress, see CLAUDE.md).
+// Blog categories the seed needs: the ones of the example posts (digio-posts.ts) and the ones the
+// "Aprenda" menu links to (digio-links.ts). Same slugs as WordPress. The other current categories
+// (games, meu-digio) are created by the blog migration.
 const categories = [
   { title: 'Empréstimos', slug: 'emprestimos' },
-  { title: 'Games', slug: 'games' },
-  { title: 'Meu Digio', slug: 'meu-digio' },
   { title: 'Notícias', slug: 'noticias' },
   { title: 'Salvando Grana', slug: 'salvando-grana' },
   { title: 'Segurança', slug: 'seguranca' },
@@ -77,28 +74,16 @@ export const seed = async ({
 
   const withTenant = <T extends object>(data: T) => ({ ...data, tenant: tenant.id })
 
-  payload.logger.info(`— Seeding demo author...`)
+  payload.logger.info(`— Seeding demo user...`)
 
   // Local account kept for the SSO collision test (docker/keycloak: sso.colisao).
   await upsertDemoUser(payload, req, tenant)
 
-  const demoAuthor = await payload.create({
-    collection: 'authors',
-    req,
-    context,
-    data: withTenant({
-      name: 'Equipe Digio',
-      slug: 'equipe-digio',
-      bio: 'Conteúdo produzido pelo time do Digio.',
-    }),
-  })
-
   payload.logger.info(`— Seeding media...`)
 
-  const [image1Buffer, image2Buffer, image3Buffer, hero1Buffer] = await Promise.all([
+  const [image1Buffer, image2Buffer, hero1Buffer] = await Promise.all([
     readSeedFile('image-post1.webp'),
     readSeedFile('image-post2.webp'),
-    readSeedFile('image-post3.webp'),
     readSeedFile('image-hero1.webp'),
   ])
 
@@ -113,12 +98,6 @@ export const seed = async ({
     req,
     data: withTenant(image2),
     file: image2Buffer,
-  })
-  const image3Doc = await payload.create({
-    collection: 'media',
-    req,
-    data: withTenant(image2),
-    file: image3Buffer,
   })
   const imageHomeDoc = await payload.create({
     collection: 'media',
@@ -144,67 +123,14 @@ export const seed = async ({
     throw new Error(`No seed content for tenant "${tenant.slug}"`)
   }
 
-  const categoryDocs = await Promise.all(
+  await Promise.all(
     categories.map((category) =>
       payload.create({ collection: 'categories', req, context, data: withTenant(category) }),
     ),
   )
-  const categoryBySlug = (slug: string) => categoryDocs.find((doc) => doc.slug === slug)!
 
-  payload.logger.info(`— Seeding posts...`)
-
-  // Created in order so they can be sorted by `createdAt` or `publishedAt`
-  const post1Doc = await payload.create({
-    collection: 'posts',
-    depth: 0,
-    req,
-    context,
-    data: withTenant(
-      post1({
-        heroImage: image1Doc,
-        blockImage: image2Doc,
-        author: demoAuthor,
-        category: categoryBySlug('noticias'),
-      }),
-    ),
-  })
-  const post2Doc = await payload.create({
-    collection: 'posts',
-    depth: 0,
-    req,
-    context,
-    data: withTenant(
-      post2({
-        heroImage: image2Doc,
-        blockImage: image3Doc,
-        author: demoAuthor,
-        category: categoryBySlug('salvando-grana'),
-      }),
-    ),
-  })
-  const post3Doc = await payload.create({
-    collection: 'posts',
-    depth: 0,
-    req,
-    context,
-    data: withTenant(
-      post3({
-        heroImage: image3Doc,
-        blockImage: image1Doc,
-        author: demoAuthor,
-        category: categoryBySlug('seguranca'),
-      }),
-    ),
-  })
-
-  const related: [number, number[]][] = [
-    [post1Doc.id, [post2Doc.id, post3Doc.id]],
-    [post2Doc.id, [post1Doc.id, post3Doc.id]],
-    [post3Doc.id, [post1Doc.id, post2Doc.id]],
-  ]
-  for (const [id, relatedPosts] of related) {
-    await payload.update({ collection: 'posts', id, req, context, data: { relatedPosts } })
-  }
+  // The demo posts of the Digio blog (and the blog blocks of the home and the credit page) come
+  // from seedDigioHome, run after this seed.
 
   payload.logger.info(`— Seeding header and footer...`)
 
