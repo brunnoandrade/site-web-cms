@@ -23,6 +23,12 @@
   src: url('/fonts/montserrat/Montserrat-700.woff2') format('woff2');
 }
 
+// Payload sets the root to 13px, which leaves the text here at 10-12px. A fixed 16px base (no
+// scaling with the screen) keeps the body text readable and above WCAG's practical minimum.
+html:has(.login-welcome) {
+  font-size: 16px;
+}
+
 .template-minimal:has(.login-welcome) {
   position: relative;
   justify-content: flex-end;
@@ -34,20 +40,29 @@
   .template-minimal__wrap {
     width: 50%;
     max-width: none;
-    padding: calc(var(--base) * 2);
+    padding: clamp(1.5rem, 4vh, 3rem) clamp(1.5rem, 4vw, 4rem);
     display: flex;
     flex-direction: column;
-    justify-content: center;
     min-height: 100vh;
     background: transparent;
     border: 0;
     box-shadow: none;
     text-align: left;
 
-    > *:not(.login-welcome__panel, .login-welcome__version) {
+    > *:not(.login-welcome__panel) {
       width: 100%;
       max-width: 24rem;
       margin-inline: auto;
+    }
+
+    // The content sits in the middle and the version at the bottom, never over the buttons.
+    > .login-welcome {
+      margin-top: auto;
+    }
+
+    // The version is rendered before the form and the SSO button: `order` sends it to the end.
+    > .login-welcome__version {
+      order: 99;
     }
   }
 
@@ -61,8 +76,9 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    overflow: hidden;
-    padding: calc(var(--base) * 2.5);
+    gap: 1.5rem;
+    overflow-y: auto;
+    padding: clamp(1.5rem, 5vh, 3.5rem) clamp(1.5rem, 4vw, 4rem);
     background:
       radial-gradient(40rem 28rem at 90% -10%, rgb(46 94 244 / 0.5), transparent 65%),
       radial-gradient(34rem 24rem at 0% 110%, rgb(51 237 226 / 0.16), transparent 65%), #122662;
@@ -105,7 +121,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 48px;
+    height: clamp(48px, 3rem, 58px);
     padding-block: 0;
     border: 0;
     border-radius: 8px;
@@ -158,45 +174,35 @@
   &__text {
     margin: 0 0 calc(var(--base) * 1.5);
     color: var(--theme-elevation-600);
+    font-size: 0.9375rem;
+    line-height: 1.5;
     font-weight: 500;
   }
 
   // Bottom of the access half; the version lives in package.json.
   &__version {
-    position: fixed;
-    inset: auto 0 calc(var(--base) * 1.5) 50%;
-    margin: 0;
-    color: var(--theme-elevation-500);
+    margin-top: auto;
+    padding-top: calc(var(--base) * 1.5);
+    color: var(--theme-elevation-700);
     font-size: 0.75rem;
     font-weight: 500;
     text-align: center;
   }
 
   &__logo {
-    width: 112px;
+    width: 7rem;
     height: auto;
   }
 
   &__panel-body {
-    max-width: 34rem;
-  }
-
-  &__badge {
-    display: inline-block;
-    margin: 0 0 calc(var(--base) / 2);
-    border-radius: 6px;
-    padding: 2px 10px;
-    background: #33ede2;
-    color: #122662;
-    font-size: 0.875rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
+    margin-block: auto;
+    max-width: 30rem;
   }
 
   &__headline {
     margin: 0 0 calc(var(--base) / 2);
     font-family: inherit;
-    font-size: clamp(2rem, 3.2vw, 3rem);
+    font-size: 2.5rem;
     font-weight: 500;
     line-height: 1.1;
     letter-spacing: -0.04em;
@@ -204,17 +210,40 @@
   }
 
   &__lead {
-    margin: 0 0 calc(var(--base) * 1.5);
+    margin: 0 0 var(--base);
     color: rgb(255 255 255 / 0.78);
+    font-size: 1rem;
+    line-height: 1.5;
     font-weight: 500;
   }
 
-  &__art {
-    display: block;
-    width: 100%;
-    height: auto;
+  // Scenes stacked in one grid cell; each one fades in and out in turn (14s loop, 3.5s per scene).
+  &__stage {
+    display: grid;
+    justify-items: start;
     margin-bottom: var(--base);
     filter: drop-shadow(0 24px 40px rgb(4 9 28 / 0.45));
+  }
+
+  &__scene {
+    grid-area: 1 / 1;
+    width: auto;
+    max-width: 100%;
+    height: clamp(9rem, 34vh, 32rem);
+    opacity: 0;
+    animation: login-welcome-scene 14s infinite;
+
+    &:nth-child(2) {
+      animation-delay: 3.5s;
+    }
+
+    &:nth-child(3) {
+      animation-delay: 7s;
+    }
+
+    &:nth-child(4) {
+      animation-delay: 10.5s;
+    }
   }
 
   &__areas {
@@ -231,6 +260,19 @@
       padding: 4px 12px;
       font-size: 0.8125rem;
       font-weight: 500;
+      animation: login-welcome-chip 14s infinite;
+
+      &:nth-child(2) {
+        animation-delay: 3.5s;
+      }
+
+      &:nth-child(3) {
+        animation-delay: 7s;
+      }
+
+      &:nth-child(4) {
+        animation-delay: 10.5s;
+      }
     }
   }
 }
@@ -249,23 +291,81 @@
       display: none;
     }
 
-    .login-welcome__version {
-      left: 0;
-      color: rgb(255 255 255 / 0.6);
-    }
-
     .login__brand {
       display: block;
       margin-bottom: var(--base);
     }
 
     .template-minimal__wrap {
-      width: 100%;
+      width: calc(100% - 2rem);
       max-width: 28rem;
       min-height: 0;
       margin: auto;
       border-radius: 16px;
       background: var(--theme-elevation-0);
     }
+  }
+}
+
+// Short screens (laptops with the browser bars): trim the panel so nothing overlaps.
+@media (min-width: 901px) and (max-height: 760px) {
+  .template-minimal:has(.login-welcome) .template-minimal__wrap {
+    padding-block: 1rem;
+  }
+
+  .login-welcome__eyebrow {
+    margin-bottom: 0.5rem;
+  }
+
+  .login-welcome__text {
+    margin-bottom: 1rem;
+  }
+
+  .login-welcome__version {
+    padding-top: 0.75rem;
+  }
+}
+
+@keyframes login-welcome-scene {
+  0% {
+    opacity: 0;
+  }
+
+  3%,
+  25% {
+    opacity: 1;
+  }
+
+  28%,
+  100% {
+    opacity: 0;
+  }
+}
+
+// The chip of the scene on screen lights up.
+@keyframes login-welcome-chip {
+  0%,
+  28%,
+  100% {
+    border-color: rgb(255 255 255 / 0.3);
+    background: transparent;
+  }
+
+  3%,
+  25% {
+    border-color: #33ede2;
+    background: rgb(51 237 226 / 0.18);
+  }
+}
+
+// No motion: show the first scene only.
+@media (prefers-reduced-motion: reduce) {
+  .login-welcome__scene,
+  .login-welcome__areas li {
+    animation: none;
+  }
+
+  .login-welcome__scene:first-child {
+    opacity: 1;
   }
 }
