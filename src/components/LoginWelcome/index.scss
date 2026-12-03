@@ -310,8 +310,36 @@ html:has(.login-welcome) {
     justify-content: center;
     background: #122662;
 
+    // No room for the brand panel, but the card still says where you are: the panel turns into a
+    // short header (title and sentence) above the login; the logo is the card's own.
     .login-welcome__panel {
+      position: static;
+      display: block;
+      overflow: visible;
+      margin-bottom: var(--base);
+      border-bottom: 1px solid var(--theme-elevation-100);
+      padding: 0 0 var(--base);
+      background: none;
+      color: var(--theme-text);
+    }
+
+    .login-welcome__logo,
+    .login-welcome__stage,
+    .login-welcome__areas,
+    .login-welcome__eyebrow {
       display: none;
+    }
+
+    .login-welcome__headline {
+      margin-bottom: 0.25rem;
+      color: inherit;
+      font-size: 1.5rem;
+    }
+
+    .login-welcome__lead {
+      margin: 0;
+      color: var(--theme-elevation-600);
+      font-size: 0.9375rem;
     }
 
     .login__brand {
@@ -323,7 +351,7 @@ html:has(.login-welcome) {
       width: calc(100% - 2rem);
       max-width: 28rem;
       min-height: 0;
-      margin: auto;
+      margin: 1rem auto;
       border-radius: 16px;
       background: var(--theme-elevation-0);
     }
