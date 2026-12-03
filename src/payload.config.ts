@@ -44,6 +44,8 @@ export default buildConfig({
         Logo: '@/components/DigioLogo#DigioLogo',
         Icon: '@/components/DigioLogo#DigioIcon',
       },
+      // Welcome text above the button when SSO is the only login (see components/LoginWelcome).
+      beforeLogin: ['@/components/LoginWelcome'],
       // "Entrar com SSO" below the local login form (see src/auth).
       afterLogin: ['@/components/SsoLogin'],
       // Design system of the selected property, open to every admin user.

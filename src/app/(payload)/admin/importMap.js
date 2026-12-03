@@ -46,6 +46,7 @@ import { DigioLogo as DigioLogo_f77ec3bc2a97fef187a7c13c91615578 } from '@/compo
 import { LayoutViewRedirect as LayoutViewRedirect_e702b297d527b6f3a017d71c6ee45cbb } from '@/components/admin/LayoutViewRedirect'
 import { default as default_91c3143ace9a9166d2a5f1b2748f6cd7 } from '@/components/SsoLogin'
 import { DesignSystemNavLink as DesignSystemNavLink_04b9c2fe7d68c15921acdd1580b33095 } from '@/components/admin/DesignSystem/NavLink'
+import { default as default_6537f09b28ea4f443702b2bc47e17d9b } from '@/components/LoginWelcome'
 import { TenantSelector as TenantSelector_d6d5f193a167989e2ee7d14202901e62 } from '@payloadcms/plugin-multi-tenant/rsc'
 import { TenantSelectionProvider as TenantSelectionProvider_d6d5f193a167989e2ee7d14202901e62 } from '@payloadcms/plugin-multi-tenant/rsc'
 import { DesignSystemView as DesignSystemView_c14bbaa4b73fe2cbb91df5b4a3e9b801 } from '@/components/admin/DesignSystem/View'
@@ -102,6 +103,7 @@ export const importMap = {
   "@/components/admin/LayoutViewRedirect#LayoutViewRedirect": LayoutViewRedirect_e702b297d527b6f3a017d71c6ee45cbb,
   "@/components/SsoLogin#default": default_91c3143ace9a9166d2a5f1b2748f6cd7,
   "@/components/admin/DesignSystem/NavLink#DesignSystemNavLink": DesignSystemNavLink_04b9c2fe7d68c15921acdd1580b33095,
+  "@/components/LoginWelcome#default": default_6537f09b28ea4f443702b2bc47e17d9b,
   "@payloadcms/plugin-multi-tenant/rsc#TenantSelector": TenantSelector_d6d5f193a167989e2ee7d14202901e62,
   "@payloadcms/plugin-multi-tenant/rsc#TenantSelectionProvider": TenantSelectionProvider_d6d5f193a167989e2ee7d14202901e62,
   "@/components/admin/DesignSystem/View#DesignSystemView": DesignSystemView_c14bbaa4b73fe2cbb91df5b4a3e9b801,
