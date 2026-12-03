@@ -37,7 +37,7 @@ export const LoginWelcome: React.FC = () => {
         <h1 className="login-welcome__title">Entre com sua conta</h1>
         <p className="login-welcome__text">
           {local && sso
-            ? 'Entre com e-mail e senha ou com a sua conta corporativa.'
+            ? 'Entre com e-mail e senha ou com a conta corporativa.'
             : local
               ? 'Entre com o seu e-mail e senha para continuar.'
               : 'Use a sua conta corporativa para continuar.'}
