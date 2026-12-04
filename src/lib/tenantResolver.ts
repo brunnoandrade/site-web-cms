@@ -5,6 +5,7 @@
  * the database is unreachable, so the website keeps serving its properties if the CMS is down.
  */
 
+import { logger } from '@/lib/logger'
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
@@ -59,7 +60,7 @@ export async function resolveTenant(
     return tenant
   } catch (err) {
     if (cached) {
-      console.warn(`[tenant] ${(err as Error).message}; serving last known tenant for ${host}`)
+      logger.warn('tenant lookup failed; serving last known tenant', { err, host })
       return cached.tenant
     }
     throw err

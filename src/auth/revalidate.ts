@@ -1,3 +1,4 @@
+import { logger } from '@/lib/logger'
 import type { Payload } from 'payload'
 
 import type { User } from '@/payload-types'
@@ -79,7 +80,7 @@ async function run(payload: Payload, user: User): Promise<Revalidation> {
       return revoke(payload, user)
     }
     // Network/IdP outage: keep working for a while instead of locking every editor out.
-    console.error('[sso] could not re-check the user against the IdP', err)
+    logger.error('sso could not re-check the user against the IdP', { source: 'sso', err })
     return ageSeconds < OUTAGE_GRACE_SECONDS + revalidateIntervalSeconds()
       ? 'fresh'
       : revoke(payload, user)

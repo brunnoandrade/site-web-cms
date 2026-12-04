@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 
+import { logger } from '@/lib/logger'
 import { getSsoSettings, isSsoEnabled } from '@/auth/config'
 import { client, getOidcConfiguration, getRedirectURI } from '@/auth/oidc'
 import { signSsoFlow, SSO_FLOW_COOKIE } from '@/auth/tokens'
@@ -33,7 +34,7 @@ export async function GET(): Promise<Response> {
     })
     return response
   } catch (err) {
-    console.error('[sso] login failed', err)
+    logger.error('sso login failed', { source: 'sso', err })
     return loginPageWithError('sso_failed')
   }
 }

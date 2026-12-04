@@ -24,6 +24,12 @@ declare global {
       IMAGES_ALLOW_LOCAL_IP?: string
       /** API key of a service user; used only to read drafts in preview. */
       CMS_API_KEY?: string
+      /** debug | info | warn | error. Default info. */
+      LOG_LEVEL?: string
+      /** json | pretty. Default json in production, pretty elsewhere. */
+      LOG_FORMAT?: string
+      /** Milliseconds to wait for a database connection. Default 5000. */
+      DB_CONNECTION_TIMEOUT_MS?: string
     }
   }
 }

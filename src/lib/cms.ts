@@ -1,3 +1,4 @@
+import { logger } from '@/lib/logger'
 import 'server-only'
 
 import config from '@payload-config'
@@ -52,7 +53,7 @@ async function withBuildFallback<T>(run: () => Promise<T>, fallback: T): Promise
     return await run()
   } catch (err) {
     if (!isBuildPhase()) throw err
-    console.warn(`[cms] ${(err as Error).message}; using empty content during build`)
+    logger.warn('cms query failed during build; using empty content', { err })
     return fallback
   }
 }

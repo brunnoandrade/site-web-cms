@@ -1,3 +1,4 @@
+import { logger } from '@/lib/logger'
 import { BeforeSync, DocToSync } from '@payloadcms/plugin-search/types'
 
 export const beforeSyncWithSearch: BeforeSync = async ({ req, originalDoc, searchDoc }) => {
@@ -47,9 +48,11 @@ export const beforeSyncWithSearch: BeforeSync = async ({ req, originalDoc, searc
       if (doc !== null) {
         populatedCategories.push(doc)
       } else {
-        console.error(
-          `Failed. Category not found when syncing collection '${collection}' with id: '${id}' to search.`,
-        )
+        logger.warn('category not found when syncing to the search index', {
+          collection,
+          id,
+          category,
+        })
       }
     }
 

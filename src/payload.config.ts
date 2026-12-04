@@ -21,6 +21,7 @@ import { Tenants } from './collections/Tenants'
 import { Users } from './collections/Users'
 import { Footer } from './Footer/config'
 import { Header } from './Header/config'
+import { logger } from './lib/logger'
 import { migrations } from './migrations'
 import { plugins } from './plugins'
 import { versionAuthorPlugin } from './versionAuthor/plugin'
@@ -100,12 +101,35 @@ export default buildConfig({
     fallbackLanguage: 'pt',
     supportedLanguages: { pt, en },
   },
+  // JSON on stdout (pino), same shape family as src/lib/logger.ts; level via LOG_LEVEL.
+  // Production only: locally Payload keeps its readable output.
+  logger:
+    process.env.NODE_ENV !== 'production'
+      ? undefined
+      : {
+          options: {
+            level: process.env.LOG_LEVEL || 'info',
+            formatters: { level: (label) => ({ level: label }) },
+            base: { service: 'web-platform', source: 'cms' },
+          },
+        },
+  // The pool emits 'error' for idle connections the server dropped (RDS failover, restart). With
+  // no listener Node treats it as uncaught; here it is logged and the pool opens a new one.
+  onInit: async (payload) => {
+    const pool = (payload.db as { pool?: { on: (e: string, cb: (err: Error) => void) => void } })
+      .pool
+    pool?.on('error', (err) =>
+      logger.error('database pool connection error', { source: 'database', err }),
+    )
+  },
   db: postgresAdapter({
     // Schema comes from migrations (src/migrations). In production they run on startup;
     // locally, dev mode keeps using schema push. Create one with `npm run payload migrate:create`.
     prodMigrations: migrations,
     pool: {
       connectionString: process.env.DATABASE_URL || '',
+      // Without a timeout an unreachable database hangs the request and nothing is logged.
+      connectionTimeoutMillis: Number(process.env.DB_CONNECTION_TIMEOUT_MS) || 5000,
     },
   }),
   collections: [

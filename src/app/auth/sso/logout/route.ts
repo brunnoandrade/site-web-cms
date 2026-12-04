@@ -2,6 +2,7 @@ import config from '@payload-config'
 import { NextResponse, type NextRequest } from 'next/server'
 import { getPayload } from 'payload'
 
+import { logger } from '@/lib/logger'
 import { getSsoSettings, isSsoEnabled } from '@/auth/config'
 import { client, getOidcConfiguration } from '@/auth/oidc'
 import {
@@ -54,7 +55,7 @@ export async function POST(request: NextRequest): Promise<Response> {
         })
         .toString()
     } catch (err) {
-      console.error('[sso] could not build the RH-SSO logout URL', err)
+      logger.error('sso could not build the RH-SSO logout URL', { source: 'sso', err })
     }
   }
 

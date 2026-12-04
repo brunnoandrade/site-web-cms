@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 
 import config from '@payload-config'
+import { logger } from '@/lib/logger'
 
 export const dynamic = 'force-dynamic'
 
@@ -20,7 +21,9 @@ export async function GET() {
       { status: 'UP', service, timestamp: new Date().toISOString() },
       { headers },
     )
-  } catch {
+  } catch (err) {
+    // The reason the pod went out of rotation: without this the 503 has no explanation.
+    logger.error('readiness check failed', { err })
     return NextResponse.json(
       { status: 'DOWN', service, timestamp: new Date().toISOString() },
       { status: 503, headers },

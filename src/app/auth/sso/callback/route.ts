@@ -1,3 +1,4 @@
+import { logger } from '@/lib/logger'
 import config from '@payload-config'
 import { NextResponse, type NextRequest } from 'next/server'
 import { getPayload } from 'payload'
@@ -59,7 +60,7 @@ export async function GET(request: NextRequest): Promise<Response> {
     idToken = tokens.id_token
     refreshToken = tokens.refresh_token
   } catch (err) {
-    console.error('[sso] callback validation failed', err)
+    logger.error('sso callback validation failed', { source: 'sso', err })
     return fail('sso_failed')
   }
 
@@ -93,7 +94,7 @@ export async function GET(request: NextRequest): Promise<Response> {
     return response
   } catch (err) {
     if (err instanceof SsoLoginError) return fail(err.code)
-    console.error('[sso] user provisioning failed', err)
+    logger.error('sso user provisioning failed', { err })
     return fail('sso_failed')
   }
 }

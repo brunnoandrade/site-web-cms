@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 
 import { frameAncestors } from './lib/frameAncestors'
 import { isAdminHost, isAdminHostAllowed, isPublicApiPath } from './lib/adminHost'
+import { logger } from './lib/logger'
 import { resolveTenant, type TenantInfo } from './lib/tenantResolver'
 import { internalPath, policyRedirect } from './lib/urlPolicy'
 
@@ -70,7 +71,9 @@ export async function proxy(request: NextRequest) {
   let tenantInfo: TenantInfo | null
   try {
     tenantInfo = await resolveTenant(host)
-  } catch {
+  } catch (err) {
+    // Every page of the site passes here: without this line a database outage is invisible.
+    logger.error('tenant resolution failed', { err, host, path: request.nextUrl.pathname })
     return new NextResponse('Serviço temporariamente indisponível.', { status: 503 })
   }
 
