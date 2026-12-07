@@ -443,7 +443,7 @@ export interface Tenant {
   manifestIcon?: (number | null) | Media;
   tracking?: {
     /**
-     * Ex.: GTM-ABC1234. Carregado depois da interação.
+     * Ex.: GTM-ABC1234.
      */
     gtmId?: string | null;
     /**

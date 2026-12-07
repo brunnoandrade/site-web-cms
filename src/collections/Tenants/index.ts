@@ -366,7 +366,7 @@ export const Tenants: CollectionConfig = {
                   label: 'ID do Google Tag Manager',
                   type: 'text',
                   validate: matches(/^GTM-[A-Z0-9]+$/, 'Formato: GTM-XXXXXXX'),
-                  admin: { description: 'Ex.: GTM-ABC1234. Carregado depois da interação.' },
+                  admin: { description: 'Ex.: GTM-ABC1234.' },
                 },
                 {
                   name: 'ga4Id',
