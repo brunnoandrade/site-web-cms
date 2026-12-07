@@ -1,3 +1,5 @@
+import { randomBytes } from 'node:crypto'
+
 import { SignJWT } from 'jose'
 import { beforeAll, describe, expect, it } from 'vitest'
 
@@ -11,8 +13,10 @@ import {
   verifySsoSession,
 } from './tokens'
 
+const signingKey = randomBytes(32).toString('hex')
+
 beforeAll(() => {
-  process.env.PAYLOAD_SECRET = 'test-secret-for-sso-tokens'
+  process.env.PAYLOAD_SECRET = signingKey
 })
 
 describe('SSO session token', () => {
@@ -35,9 +39,9 @@ describe('SSO session token', () => {
 
   it('rejects a token signed with another secret', async () => {
     const token = await signSsoSession({ uid: '7', ver: 3 }, 60)
-    process.env.PAYLOAD_SECRET = 'another-secret'
+    process.env.PAYLOAD_SECRET = randomBytes(32).toString('hex')
     await expect(verifySsoSession(token)).resolves.toBeNull()
-    process.env.PAYLOAD_SECRET = 'test-secret-for-sso-tokens'
+    process.env.PAYLOAD_SECRET = signingKey
   })
 
   it('does not accept a login-flow token as a session (different key and audience)', async () => {

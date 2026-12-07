@@ -12,7 +12,7 @@ Admin: http://localhost:3000/admin
 
 ### Um usuário por perfil (`npm run users:local`)
 
-Cria (ou atualiza) as contas abaixo, todas com a senha `digio123` (mude com `LOCAL_USERS_PASSWORD`). Precisa dos tenants do `bootstrap:dev`. Só roda fora de produção.
+Cria (ou atualiza) as contas abaixo, todas com a senha definida em `LOCAL_USERS_PASSWORD` (obrigatória; sem valor padrão). Precisa dos tenants do `bootstrap:dev`. Só roda fora de produção.
 
 | E-mail | Perfil |
 |---|---|
@@ -34,7 +34,7 @@ Para trocar a senha: Admin > Usuários > sua conta > "Mudar senha".
 
 ## Login SSO (Keycloak local)
 
-Botão **"Entrar com SSO corporativo"** na tela de login. Todos os usuários têm a senha `Senha-123` (fixture de teste, definida em [docker/keycloak/digio-realm.json](../docker/keycloak/digio-realm.json)).
+Botão **"Entrar com SSO corporativo"** na tela de login. Todos os usuários têm a senha do realm de teste (informe-a em `SMOKE_SSO_PASSWORD` no `test:sso` e em `E2E_SSO_PASSWORD` no e2e; fixture de teste, definida em [docker/keycloak/digio-realm.json](../docker/keycloak/digio-realm.json)).
 
 | Usuário | Resultado esperado |
 |---|---|

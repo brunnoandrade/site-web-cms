@@ -49,6 +49,6 @@ Pronto. Próximos passos:
   curl -X POST http://localhost:3000/api/revalidate/ -H "Authorization: Bearer $REVALIDATE_SECRET" \
        -H 'Content-Type: application/json' -d '{"tags":["cms","tenants"]}'
 Opcional:
-  npm run users:local                             # um usuário por perfil (senha digio123), só local
+  npm run users:local                             # um usuário por perfil (senha em LOCAL_USERS_PASSWORD), só local
   npm run blog:migrate tenant=digio limit=20      # posts reais do WordPress (precisa de rede)
 EOF

@@ -15,6 +15,7 @@ import { revalidateAllWeb } from '../src/utilities/revalidateWeb'
 import { blogSource } from '../src/wordpress/config'
 import { migrateWordPress } from '../src/wordpress/migrate'
 import { formatReport, reportHasProblems } from '../src/wordpress/report'
+import { print } from './cli-output'
 
 const args = process.argv.slice(2)
 const option = (name: string) =>
@@ -33,7 +34,7 @@ const source = option('source') ?? blogSource()
 const limit = option('limit') ? Number(option('limit')) : undefined
 const dryRun = flag('dry-run')
 
-console.log(
+print(
   `Migrando ${source} -> propriedade "${tenant}"${dryRun ? ' (simulação, nada será gravado)' : ''}`,
 )
 
@@ -45,18 +46,18 @@ const report = await migrateWordPress(payload, {
   limit,
   dryRun,
   force: flag('force'),
-  log: (message) => console.log(`  ${message}`),
+  log: (message) => print(`  ${message}`),
 })
 
-console.log(`\n${formatReport(report).join('\n')}`)
+print(`\n${formatReport(report).join('\n')}`)
 
 if (!dryRun) {
-  console.log(
+  print(
     (await revalidateAllWeb())
       ? '\nCache do site atualizado.'
       : '\nSite fora do ar: o cache atualiza no próximo acesso.',
   )
 }
-console.log(`Tempo: ${Math.round((Date.now() - started) / 1000)}s`)
+print(`Tempo: ${Math.round((Date.now() - started) / 1000)}s`)
 
 process.exit(reportHasProblems(report) ? 1 : 0)

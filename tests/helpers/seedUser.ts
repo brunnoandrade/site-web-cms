@@ -1,9 +1,12 @@
+import { randomBytes } from 'node:crypto'
+
 import { getPayload } from 'payload'
 import config from '../../src/payload.config.js'
 
 export const testUser = {
   email: 'e2e-admin@digio.local',
-  password: 'E2e-test-12345!',
+  // Random per run (or E2E_ADMIN_PASSWORD); the user is created and removed by these helpers.
+  password: process.env.E2E_ADMIN_PASSWORD || `E2e-${randomBytes(12).toString('hex')}!`,
 }
 
 /**

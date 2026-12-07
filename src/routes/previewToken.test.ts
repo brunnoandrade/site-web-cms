@@ -1,3 +1,5 @@
+import { randomBytes } from 'node:crypto'
+
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -7,7 +9,7 @@ import {
   verifyPreviewToken,
 } from './previewToken'
 
-const secret = 'test-secret'
+const secret = randomBytes(16).toString('hex')
 const target = { host: 'www.digio.com.br', path: '/blog/' }
 const now = 1_700_000_000_000
 

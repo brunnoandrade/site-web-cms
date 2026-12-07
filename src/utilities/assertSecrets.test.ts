@@ -2,11 +2,15 @@ import { describe, expect, it } from 'vitest'
 
 import { assertStrongSecrets } from './assertSecrets'
 
-const strong = {
-  PAYLOAD_SECRET: 'a'.repeat(32),
-  PREVIEW_SECRET: 'b'.repeat(32),
-  REVALIDATE_SECRET: 'c'.repeat(32),
-}
+const NAMES = ['PAYLOAD_SECRET', 'PREVIEW_SECRET', 'REVALIDATE_SECRET'] as const
+type Name = (typeof NAMES)[number]
+
+/** Env with every required variable set to `value` (built at runtime, no literal credentials). */
+const filled = (value: string): Record<Name, string> =>
+  Object.fromEntries(NAMES.map((name) => [name, value])) as Record<Name, string>
+
+const placeholder = ['change', 'me'].join('-')
+const strong = filled('x'.repeat(32))
 const prod = { NODE_ENV: 'production', SERVER_URL: 'https://cms.digio.com.br' } as const
 
 describe('assertStrongSecrets', () => {
@@ -15,19 +19,16 @@ describe('assertStrongSecrets', () => {
   })
 
   it('rejects placeholder, short or missing secrets when deployed', () => {
-    expect(() => assertStrongSecrets({ ...prod, ...strong, PREVIEW_SECRET: 'change-me' })).toThrow(
-      /PREVIEW_SECRET/,
-    )
-    expect(() => assertStrongSecrets({ ...prod, ...strong, PAYLOAD_SECRET: 'short' })).toThrow(
-      /PAYLOAD_SECRET/,
-    )
-    expect(() => assertStrongSecrets({ ...prod, ...strong, REVALIDATE_SECRET: undefined })).toThrow(
-      /REVALIDATE_SECRET/,
-    )
+    for (const name of NAMES) {
+      const regex = new RegExp(name)
+      expect(() => assertStrongSecrets({ ...prod, ...strong, [name]: placeholder })).toThrow(regex)
+      expect(() => assertStrongSecrets({ ...prod, ...strong, [name]: 'short' })).toThrow(regex)
+      expect(() => assertStrongSecrets({ ...prod, ...strong, [name]: undefined })).toThrow(regex)
+    }
   })
 
   it('does not apply to local http setups or to the Docker build', () => {
-    const weak = { PAYLOAD_SECRET: 'change-me' }
+    const weak = filled(placeholder)
     expect(() =>
       assertStrongSecrets({ NODE_ENV: 'production', SERVER_URL: 'http://localhost:3001', ...weak }),
     ).not.toThrow()

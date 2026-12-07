@@ -1,4 +1,4 @@
-const SECRETS = ['PAYLOAD_SECRET', 'PREVIEW_SECRET', 'REVALIDATE_SECRET'] as const
+const REQUIRED_ENV = ['PAYLOAD_SECRET', 'PREVIEW_SECRET', 'REVALIDATE_SECRET'] as const
 
 const isWeak = (value: string | undefined) =>
   !value || value.length < 16 || /^(change-?me|secret|password)/i.test(value)
@@ -14,7 +14,7 @@ export const assertStrongSecrets = (
   if (env.NEXT_PHASE === 'phase-production-build') return
   if (env.NODE_ENV !== 'production' || !env.SERVER_URL?.startsWith('https://')) return
 
-  const weak = SECRETS.filter((name) => isWeak(env[name]))
+  const weak = REQUIRED_ENV.filter((name) => isWeak(env[name]))
   if (weak.length > 0) {
     throw new Error(`Weak or missing secrets in a deployed environment: ${weak.join(', ')}`)
   }

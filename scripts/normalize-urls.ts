@@ -8,6 +8,8 @@ import config from '@payload-config'
 import { urlStyleOf, withStyle } from '@/routes'
 import { getPayload } from 'payload'
 
+import { print } from './cli-output'
+
 const args = process.argv.slice(2)
 const tenantSlug = args.find((arg) => arg.startsWith('tenant='))?.slice('tenant='.length)
 const dryRun = args.includes('dry-run')
@@ -60,7 +62,7 @@ for (const collection of ['header', 'footer', 'pages'] as const) {
     delete data.updatedAt
     await payload.update({ collection, id: item.id, data: data as never, depth: 0 })
   }
-  console.log(`${collection}: ${items.length} documentos`)
+  print(`${collection}: ${items.length} documentos`)
 }
-console.log(`${changed} links ${dryRun ? 'a ajustar (dry-run)' : 'ajustados'} em ${tenantSlug}.`)
+print(`${changed} links ${dryRun ? 'a ajustar (dry-run)' : 'ajustados'} em ${tenantSlug}.`)
 process.exit(0)

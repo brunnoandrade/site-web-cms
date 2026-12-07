@@ -18,6 +18,7 @@ import {
   type Check,
   type Fetcher,
 } from './validate-urls.lib'
+import { print } from './cli-output'
 
 const args = process.argv.slice(2)
 const option = (name: string) =>
@@ -61,7 +62,7 @@ const urls = readUrlList(await readFile(path.resolve(cwd, file), 'utf8')).map((u
   return withProbe(rebase(url, base))
 })
 
-console.log(
+print(
   `Validando ${urls.length} URLs${base ? ` em ${base}` : ''} (${concurrency} em paralelo)...\n`,
 )
 
@@ -73,7 +74,7 @@ await Promise.all(
       const index = next++
       results[index] = await checkUrl(urls[index]!, fetcher)
       const result = results[index]!
-      console.log(
+      print(
         `${result.ok ? 'OK    ' : 'FALHA '} ${result.url}  ${result.reason}${result.location ? `  → ${result.location}` : ''}`,
       )
     }
@@ -81,7 +82,7 @@ await Promise.all(
 )
 
 const failures = results.filter((result) => !result.ok)
-console.log(`\n${results.length - failures.length} OK, ${failures.length} com falha.`)
+print(`\n${results.length - failures.length} OK, ${failures.length} com falha.`)
 
 if (output) {
   const escape = (value: unknown) => `"${String(value ?? '').replace(/"/g, '""')}"`
@@ -94,7 +95,7 @@ if (output) {
     ),
   ].join('\n')
   await writeFile(path.resolve(cwd, output), `${csv}\n`)
-  console.log(`Relatório: ${path.resolve(cwd, output)}`)
+  print(`Relatório: ${path.resolve(cwd, output)}`)
 }
 
 process.exit(failures.length > 0 ? 1 : 0)

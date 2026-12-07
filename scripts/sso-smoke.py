@@ -8,6 +8,7 @@ Usage: python3 scripts/sso-smoke.py
 import html
 import http.cookiejar
 import json
+import os
 import re
 import sys
 import urllib.error
@@ -15,9 +16,11 @@ import urllib.parse
 import urllib.request
 
 CMS = "http://localhost:3000"
-PASSWORD = "Senha-123"
+# Password of the Keycloak test realm users (env: SMOKE_SSO_PASSWORD), see docs/usuarios-locais.md.
+SSO_PASSWORD = os.environ.get("SMOKE_SSO_PASSWORD", "")
+if not SSO_PASSWORD:
+    sys.exit("Set SMOKE_SSO_PASSWORD (password of the Keycloak test users).")
 # Local account to check the local login (env: SMOKE_LOCAL_EMAIL / SMOKE_LOCAL_PASSWORD).
-import os
 LOCAL_EMAIL = os.environ.get("SMOKE_LOCAL_EMAIL", "")
 LOCAL_PASSWORD = os.environ.get("SMOKE_LOCAL_PASSWORD", "")
 
@@ -85,7 +88,7 @@ def sso_login(browser, username):
         raise AssertionError(f"Keycloak login form not found (status {status}, url {url})")
     action = html.unescape(match.group(1))
     # 2. Submit credentials -> Keycloak -> CMS callback -> admin
-    return browser.follow(action, {"username": username, "password": PASSWORD, "credentialId": ""})
+    return browser.follow(action, {"username": username, "password": SSO_PASSWORD, "credentialId": ""})
 
 
 results = []
@@ -175,7 +178,7 @@ check("logout local encerra a sessão local", status == 200 and b.me() is None, 
 
 print("Login local de conta SSO")
 b = Browser()
-status, body = b.post_json(f"{CMS}/api/users/login", {"email": "sso.editor@digio.local", "password": PASSWORD})
+status, body = b.post_json(f"{CMS}/api/users/login", {"email": "sso.editor@digio.local", "password": SSO_PASSWORD})
 check("conta SSO não entra com e-mail e senha", status == 401, f"{status} {body[:120]}")
 
 print("SSO: revogação no Keycloak (precisa de SSO_REVALIDATE_SECONDS=3 no CMS)")

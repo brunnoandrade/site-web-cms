@@ -12,7 +12,10 @@ if (process.env.NODE_ENV === 'production') {
   throw new Error('local-users must not run in production')
 }
 
-const PASSWORD = process.env.LOCAL_USERS_PASSWORD || 'digio123'
+const initialPassword = process.env.LOCAL_USERS_PASSWORD
+if (!initialPassword) {
+  throw new Error('Set LOCAL_USERS_PASSWORD (initial password of the local dev users)')
+}
 
 type TenantRole = 'admin' | 'editor' | 'seo'
 type Profile = {
@@ -78,7 +81,7 @@ for (const profile of profiles) {
   const data = {
     name: profile.name,
     email: profile.email,
-    password: PASSWORD,
+    password: initialPassword,
     roles: profile.roles ?? [],
     tenants: (profile.tenants ?? []).map(({ slug, roles }) => ({ tenant: tenantID(slug), roles })),
   }

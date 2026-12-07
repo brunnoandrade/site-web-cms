@@ -125,7 +125,7 @@ Regras:
 - **Cookie SSO:** vale a mesma proteção CSRF do cookie local do Payload.
 - **Logout pelo Payload** (por exemplo, por inatividade) também revoga as sessões SSO do usuário.
 
-No desenvolvimento, o `docker compose up -d` sobe um Keycloak em http://localhost:8080 (console: `admin`/`admin`), com o realm de [docker/keycloak/digio-realm.json](docker/keycloak/digio-realm.json). Usuários de teste, todos com a senha `Senha-123`:
+No desenvolvimento, o `docker compose up -d` sobe um Keycloak em http://localhost:8080 (console: `admin`/`admin`), com o realm de [docker/keycloak/digio-realm.json](docker/keycloak/digio-realm.json). Usuários de teste, todos com a senha do realm de teste (ver `docs/usuarios-locais.md`):
 
 | Usuário         | Cenário                                         |
 | --------------- | ----------------------------------------------- |

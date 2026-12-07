@@ -7,7 +7,8 @@ import { expect, test, type Page } from '@playwright/test'
  */
 
 const CMS = 'http://localhost:3000'
-const SSO_PASSWORD = 'Senha-123'
+// Password of the Keycloak test realm users (docs/usuarios-locais.md).
+const SSO_PASSWORD = process.env.E2E_SSO_PASSWORD ?? ''
 const shots = process.env.E2E_SCREENSHOTS_DIR
 
 const screenshot = async (page: Page, name: string) => {
