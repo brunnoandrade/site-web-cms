@@ -12,6 +12,29 @@ Medição feita com o Lighthouse 12 local (mesmo motor do PageSpeed) contra o **
 
 Desktop da home: 76 (CLS 0,78) antes, 100 depois. O site atual tem TBT acima de 500 ms em todas as páginas, o novo fica em 30–60 ms.
 
+### PageSpeed em UAT (Uber Conta, home, mobile, 07/12/2026)
+
+`https://uat-wp-uberconta.cbssdigital.com.br/`: desempenho 80, acessibilidade 95, boas práticas 96, SEO 100. FCP 1,1 s, LCP 4,3 s, TBT 230 ms, CLS 0,001, SI 4,1 s. O LCP é o poster do hero, com 1,5 s de "atraso de renderização". A API pública do PageSpeed sem chave costuma estar sem cota: rode pelo pagespeed.web.dev.
+
+Desktop: desempenho 87 (FCP 0,3 s, LCP 0,3 s, TBT 310 ms, CLS 0,001). Quem derruba a nota é o TBT, e ele vem quase todo de terceiros (GTM com dois GA4, Facebook e Insider), que já carregam quando o navegador fica ocioso. Para baixar mais, é preciso enxugar o container do GTM ou carregar o rastreio só na primeira interação, o que muda os números do GA4 e depende de decisão de negócio.
+
+Corrigido no código (nada muda na tela):
+
+- O vídeo do hero só começa a baixar depois do evento `load`. Antes ele disputava a rede com o poster, que é o LCP.
+- A barra do admin (`AdminBar`) só aparece no preview. No site público, todo visitante pedia `/api/users/me` ao host do CMS, o que gerava erro no console quando o host não responde de fora (boas práticas).
+- Depoimentos: `role="group"` saiu do `<figure>` e foi para um `div` em volta, porque o ARIA não permite esse papel no `figure`.
+- Carrossel do blog: o título do card passou de `h4` para `h3`, porque vinha depois de um `h2` e pulava um nível. O estilo dos títulos é o mesmo na base.
+- Cards de atalho: `sizes` de acordo com a grade (uma coluna abaixo de 768px, duas a partir daí). Antes era `100vw`.
+
+Fora do código:
+
+- **Vídeo**: o `hero-mobile.mp4` enviado ao CMS de UAT tem 18 MB e o `solutions-mobile.mp4` tem 4 MB. Eles precisam ser comprimidos (comando em "Pendências") e enviados de novo.
+- **Cache**: os chunks em `/_next/static` saem com TTL de 7 dias, mas o Next envia `max-age=31536000, immutable`. Quem reescreve o cabeçalho é a CDN ou o ingress de UAT.
+- **Terceiros** (GTM com dois `gtag` do GA4, Facebook e Insider): cerca de 900 KB e todas as tarefas longas. Vêm do container do GTM, e não do site.
+- **Contraste** (exige decisão de design, porque muda cor): "Leia no Blog" (`#276ef1` sobre `#f3f3f3`) e o texto branco ou turquesa dos depoimentos sobre o azul da marca.
+- **CSS bloqueante** (cerca de 660 ms): o `experimental.inlineCss` do Next resolveria, mas vale para o app inteiro, admin incluído, e ainda é experimental. Só ativar se a conferência visual em HML passar.
+- **JavaScript legado**: os polyfills do chunk principal (`Array.prototype.at`, `Object.hasOwn` etc.) são do próprio Next e não saem pelo browserslist.
+
 ## Regras que saíram disso
 
 - **`not-found.tsx` não pode usar `headers()`, `cookies()` nem `fetch` sem cache.** O Next 16 renderiza o 404 junto com cada página gerada por ISR, e essas chamadas derrubam a página com 500 (`Page changed from static to dynamic at runtime`). O tenant do 404 vem de `lib/currentTenant.ts`, que o layout de `[tenant]` preenche (cache por requisição).

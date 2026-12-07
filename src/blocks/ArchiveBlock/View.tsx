@@ -62,9 +62,10 @@ const BlogSlide: React.FC<{
       )}
     </span>
     <span className="block bg-[#f3f3f3] p-6">
-      <h4 className="line-clamp-2 min-h-10 text-[1.3em] font-semibold leading-tight text-black">
+      {/* h3: it follows the section's h2 (an h4 skips a level). Headings share the base style. */}
+      <h3 className="line-clamp-2 min-h-10 text-[1.3em] font-semibold leading-tight text-black">
         {title}
-      </h4>
+      </h3>
       <span className="link-underline mt-4 text-sm text-[#276ef1]">
         {readMoreLabel}
         <ArrowRightIcon className="-mt-0.5 ml-2 inline w-[15px]" />

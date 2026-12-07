@@ -45,36 +45,41 @@ export const TestimonialsBlock: React.FC<TestimonialsBlockProps> = ({ theme, hea
           label={heading}
         >
           {items.map((item, i) => (
-            <figure
+            // The slide role sits on a wrapper: `role="group"` is not allowed on <figure> (axe).
+            <div
               key={item.id ?? i}
               aria-label={`${i + 1} de ${items.length}`}
               aria-roledescription="slide"
-              className={cn(
-                'flex h-full min-h-[300px] flex-col items-start rounded-2xl p-6',
-                dark ? 'bg-white/10' : 'bg-lilac-50',
-              )}
+              className="h-full"
               role="group"
             >
-              <span
-                aria-hidden
-                className="flex size-[35px] items-center justify-center rounded-full bg-black text-[0.8em] font-light text-white"
-                data-slot="testimonial-avatar"
+              <figure
+                className={cn(
+                  'flex h-full min-h-[300px] flex-col items-start rounded-2xl p-6',
+                  dark ? 'bg-white/10' : 'bg-lilac-50',
+                )}
               >
-                {initials(item.author)}
-              </span>
-              <blockquote
-                className="my-auto text-base font-medium leading-[1.3] min-[1200px]:text-2xl"
-                data-slot="testimonial-quote"
-              >
-                <p className="mb-0">
-                  “<Quote dark={dark} text={item.quote} />”
-                </p>
-              </blockquote>
-              <figcaption className="sr-only">
-                {item.author}
-                {item.detail ? `, ${item.detail}` : ''}
-              </figcaption>
-            </figure>
+                <span
+                  aria-hidden
+                  className="flex size-[35px] items-center justify-center rounded-full bg-black text-[0.8em] font-light text-white"
+                  data-slot="testimonial-avatar"
+                >
+                  {initials(item.author)}
+                </span>
+                <blockquote
+                  className="my-auto text-base font-medium leading-[1.3] min-[1200px]:text-2xl"
+                  data-slot="testimonial-quote"
+                >
+                  <p className="mb-0">
+                    “<Quote dark={dark} text={item.quote} />”
+                  </p>
+                </blockquote>
+                <figcaption className="sr-only">
+                  {item.author}
+                  {item.detail ? `, ${item.detail}` : ''}
+                </figcaption>
+              </figure>
+            </div>
           ))}
         </Carousel>
       </div>

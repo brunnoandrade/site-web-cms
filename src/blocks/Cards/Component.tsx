@@ -218,6 +218,8 @@ const ShortcutCard: React.FC<{ item: Item }> = ({ item }) => {
         className="absolute left-0 top-0 z-0 h-auto w-full transition-transform duration-200 group-hover:scale-[1.16] motion-reduce:transition-none max-md:bottom-0 max-md:top-auto min-[992px]:bottom-0 min-[992px]:top-auto"
         image={item.image}
         mobile={item.imageMobile}
+        // One column below 768px, two from there (see the grid of the shortcuts variant).
+        sizes="(min-width: 768px) 50vw, 100vw"
       />
       {item.enableLink && (
         <span

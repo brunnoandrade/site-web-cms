@@ -45,13 +45,17 @@ export default async function TenantLayout({ children, params }: Args) {
         ]}
       />
       {children}
-      {/* Last, so it sticks to the bottom of the screen: the site headers own the top. */}
-      <AdminBar
-        cmsURL={getCMSPublicURL()}
-        adminBarProps={{
-          preview: isEnabled,
-        }}
-      />
+      {/* Last, so it sticks to the bottom of the screen: the site headers own the top. Preview
+          only: it asks the CMS for /api/users/me on load, so on the public site every visitor
+          made that request (a console error when the CMS host is not reachable from outside). */}
+      {isEnabled && (
+        <AdminBar
+          cmsURL={getCMSPublicURL()}
+          adminBarProps={{
+            preview: isEnabled,
+          }}
+        />
+      )}
       {/* Event names of the current Digio site (its GTM container). */}
       {!isEnabled && tenant.slug === 'digio' && <ClickEvents />}
       {/* Ids and classes that the GTM container of the current Uber Conta site waits for. */}

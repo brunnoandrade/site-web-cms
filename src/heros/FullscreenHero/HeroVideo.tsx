@@ -51,9 +51,18 @@ export const HeroVideo: React.FC<Props> = ({
       video.load()
       if (!reduced.matches) video.play().catch(() => undefined)
     }
-    wide.addEventListener('change', load)
-    load()
-    return () => wide.removeEventListener('change', load)
+    // Only after the page's `load` event: the video (several MB) would otherwise compete for the
+    // network with the poster, the LCP. The poster is the first frame, so the wait is not visible.
+    const start = () => {
+      wide.addEventListener('change', load)
+      load()
+    }
+    if (document.readyState === 'complete') start()
+    else window.addEventListener('load', start, { once: true })
+    return () => {
+      window.removeEventListener('load', start)
+      wide.removeEventListener('change', load)
+    }
   }, [src, srcMobile, breakpoint])
 
   return (
