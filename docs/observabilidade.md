@@ -28,13 +28,13 @@ A classificação é um palpite pela forma do erro. Quando o código sabe a orig
 | -------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------- |
 | `LOG_LEVEL`                | `info`                                  | `debug`, `info`, `warn` ou `error`.                                                   |
 | `LOG_FORMAT`               | `json` em produção, `pretty` no resto   | `pretty` é uma linha legível para o terminal local (`ERROR [database] msg \| 57P01 …`). |
-| `DB_CONNECTION_TIMEOUT_MS` | `5000`                                  | Quanto esperar por uma conexão com o banco. Sem timeout, um banco inalcançável deixa a requisição pendurada e **nenhum erro aparece**. |
+| `DB_CONNECTION_TIMEOUT_MS` | `5000` em produção, `60000` no resto    | Quanto esperar por uma conexão com o banco, **incluindo a fila por uma conexão livre do pool**. Sem timeout, um banco inalcançável deixa a requisição pendurada e **nenhum erro aparece**. Fora de produção o padrão é maior porque o push de schema (dev e testes) dispara centenas de consultas ao mesmo tempo ao subir; com 5 s ele falhava com `timeout exceeded when trying to connect`. |
 
 O logger do Payload (hooks, queries do CMS) só vira JSON em produção; localmente segue o formato legível dele.
 
 ## Casos tratados
 
-- **Banco fora do ar ou inalcançável:** o timeout acima faz a requisição falhar em 5 s com `source: "database"` em vez de travar.
+- **Banco fora do ar ou inalcançável:** o timeout acima faz a requisição falhar em 5 s (em produção) com `source: "database"` em vez de travar.
 - **Conexão ociosa derrubada** (troca de instância do RDS, reinício): o pool emite `error`; está tratado em `onInit` (`src/payload.config.ts`), logado como `database pool connection error`, e o pool abre outra conexão. O processo **não** cai.
 - **Proxy** (`src/proxy.ts`): falha ao resolver a propriedade vira `tenant resolution failed` com o host, além do 503 ao visitante.
 - **Erro no layout raiz:** `src/app/global-error.tsx`; nas demais páginas, `src/app/(frontend)/error.tsx`.

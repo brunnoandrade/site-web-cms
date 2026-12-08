@@ -129,7 +129,11 @@ export default buildConfig({
     pool: {
       connectionString: process.env.DATABASE_URL || '',
       // Without a timeout an unreachable database hangs the request and nothing is logged.
-      connectionTimeoutMillis: Number(process.env.DB_CONNECTION_TIMEOUT_MS) || 5000,
+      // pg also counts the wait for a free pool client here. Outside production, schema push
+      // fires hundreds of queries at once on startup and 5 s made it fail, so allow 60 s there.
+      connectionTimeoutMillis:
+        Number(process.env.DB_CONNECTION_TIMEOUT_MS) ||
+        (process.env.NODE_ENV === 'production' ? 5000 : 60000),
     },
   }),
   collections: [
