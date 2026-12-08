@@ -8,8 +8,8 @@
   "roles": {
     "realm": [
       {
-        "name": "cms-super-admin",
-        "description": "Super admin do CMS (todas as propriedades)"
+        "name": "cms-root",
+        "description": "Root do CMS (todas as propriedades)"
       },
       {
         "name": "default-roles-digio",
@@ -108,7 +108,7 @@
     {
       "username": "sso.admin",
       "email": "sso.admin@digio.local",
-      "firstName": "Super admin SSO",
+      "firstName": "Root SSO",
       "lastName": "Teste",
       "enabled": true,
       "emailVerified": true,
@@ -120,7 +120,7 @@
         }
       ],
       "groups": [],
-      "realmRoles": ["default-roles-digio", "cms-super-admin"],
+      "realmRoles": ["default-roles-digio", "cms-root"],
       "requiredActions": []
     },
     {

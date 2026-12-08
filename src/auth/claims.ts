@@ -4,7 +4,7 @@ import { TENANT_ROLES, type TenantRole } from '../access/roles'
  * Maps the identity provider's claims to CMS access. The IdP is the source of truth for SSO
  * users: roles and tenants are recalculated on every SSO login.
  *
- * - `roles` (realm roles) containing `superAdminRole` -> platform super-admin;
+ * - `roles` (realm roles) containing `rootRole` -> root (every tenant);
  * - `groups` like `/tenants/<tenant-slug>/<admin|editor|seo>` -> role on that tenant.
  */
 
@@ -18,7 +18,7 @@ export type SsoClaims = {
 }
 
 export type SsoAccess = {
-  superAdmin: boolean
+  root: boolean
   /** Tenant slug -> roles. Only tenants that exist in the CMS are kept. */
   tenants: Map<string, TenantRole[]>
 }
@@ -30,7 +30,7 @@ const strings = (value: unknown): string[] =>
 
 export const mapClaimsToAccess = (
   claims: SsoClaims,
-  { superAdminRole, knownTenantSlugs }: { superAdminRole: string; knownTenantSlugs: Set<string> },
+  { rootRole, knownTenantSlugs }: { rootRole: string; knownTenantSlugs: Set<string> },
 ): SsoAccess => {
   const tenants = new Map<string, TenantRole[]>()
 
@@ -47,9 +47,9 @@ export const mapClaimsToAccess = (
   }
 
   return {
-    superAdmin: strings(claims.roles).includes(superAdminRole),
+    root: strings(claims.roles).includes(rootRole),
     tenants,
   }
 }
 
-export const hasAnyAccess = (access: SsoAccess) => access.superAdmin || access.tenants.size > 0
+export const hasAnyAccess = (access: SsoAccess) => access.root || access.tenants.size > 0

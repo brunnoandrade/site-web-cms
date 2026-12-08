@@ -25,13 +25,13 @@ Opções: `source=<url do blog>` (padrão `https://www.digio.com.br/blog`, ou a 
 
 ## Pelo admin (botão)
 
-Na lista de **Posts** (`/admin/collections/posts`), super-admins veem, com a propriedade Digio selecionada no seletor, o painel "Migração do blog (WordPress)", acima da tabela. Não há variável de ambiente nova: o botão usa o mesmo `WP_BLOG_URL` do script e grava sempre na propriedade `digio`.
+Na lista de **Posts** (`/admin/collections/posts`), usuários root veem, com a propriedade Digio selecionada no seletor, o painel "Migração do blog (WordPress)", acima da tabela. Não há variável de ambiente nova: o botão usa o mesmo `WP_BLOG_URL` do script e grava sempre na propriedade `digio`.
 
 - **Simular:** lê e converte tudo, não grava nada. **Migrar:** grava (pede confirmação). "Reprocessar" equivale a `force`.
 - Roda em segundo plano no próprio servidor do CMS: o painel mostra a situação e o registro ao vivo (atualiza a cada 3s). A última execução fica guardada na coleção `blog-migrations`, que não tem tela no admin (`admin.hidden`): só o painel a mostra.
 - Só uma execução por vez. Se o servidor reiniciar no meio, a execução aparece como "interrompida" e basta rodar de novo (nada é duplicado).
 - Código: [BlogMigrations](../src/collections/BlogMigrations/index.ts) (endpoints `/api/blog-migrations/start` e `/status`), [run.ts](../src/wordpress/run.ts) e o painel em [BlogMigration](../src/components/admin/BlogMigration/index.tsx). Script e botão usam a mesma função (`migrateWordPress`).
-- **Cuidado depois da virada:** rodar de novo sobrescreve, nos posts alterados no WordPress, as edições feitas no CMS. Com o botão sempre disponível para super-admins, essa é a única proteção (a confirmação). Se isso for um risco em PRD, o botão precisa de um desligamento (por exemplo, uma opção na propriedade).
+- **Cuidado depois da virada:** rodar de novo sobrescreve, nos posts alterados no WordPress, as edições feitas no CMS. Com o botão sempre disponível para usuários root, essa é a única proteção (a confirmação). Se isso for um risco em PRD, o botão precisa de um desligamento (por exemplo, uma opção na propriedade).
 
 ## O que é migrado
 

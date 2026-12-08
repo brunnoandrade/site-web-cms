@@ -5,7 +5,7 @@ import type { Tenant, User } from '@/payload-types'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 /**
- * API keys: only service accounts (role `preview`) have one, and only super-admins manage them.
+ * API keys: only service accounts (role `preview`) have one, and only root users manage them.
  * Requires Postgres and MinIO running.
  */
 
@@ -13,7 +13,7 @@ let payload: Payload
 const run = `${Date.now()}`
 const email = (key: string) => `${key}-${run}@apikey.local`
 let tenant: Tenant
-let superAdmin: User
+let root: User
 let tenantAdmin: User
 let editor: User
 let service: User
@@ -52,7 +52,7 @@ describe('API keys', () => {
         domains: [{ domain: `apikey-${run}.local` }],
       },
     })
-    superAdmin = await createUser('super', { roles: ['super-admin'] })
+    root = await createUser('root', { roles: ['root'] })
     tenantAdmin = await createUser('admin', { tenants: [{ tenant: tenant.id, roles: ['admin'] }] })
     editor = await createUser('editor', { tenants: [{ tenant: tenant.id, roles: ['editor'] }] })
     service = await createUser('service', { roles: ['preview'] })
@@ -78,15 +78,15 @@ describe('API keys', () => {
     expect(await authWithKey(key)).toBeNull()
   })
 
-  it('not even a super-admin can give an API key to a regular account', async () => {
+  it('not even a root user can give an API key to a regular account', async () => {
     const key = `regular-${run}`
-    await setKey(editor.id, key, superAdmin)
+    await setKey(editor.id, key, root)
     expect(await authWithKey(key)).toBeNull()
   })
 
-  it('a super-admin gives an API key to a service account', async () => {
+  it('a root user gives an API key to a service account', async () => {
     const key = `service-${run}`
-    await setKey(service.id, key, superAdmin)
+    await setKey(service.id, key, root)
     expect((await authWithKey(key))?.id).toBe(service.id)
   })
 
@@ -96,7 +96,7 @@ describe('API keys', () => {
       collection: 'users',
       id: service.id,
       data: { roles: [] },
-      ...as(superAdmin),
+      ...as(root),
     })
     expect(await authWithKey(key)).toBeNull()
     const doc = await payload.findByID({ collection: 'users', id: service.id })

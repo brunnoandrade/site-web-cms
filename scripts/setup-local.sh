@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Prepara uma máquina nova do zero: .env com segredos gerados, Postgres + MinIO + Keycloak,
-# dependências e conteúdo inicial (propriedades, usuário super admin e conteúdo de exemplo).
+# dependências e conteúdo inicial (propriedades, usuário root e conteúdo de exemplo).
 #
 #   BOOTSTRAP_ADMIN_EMAIL=voce@digio.com.br BOOTSTRAP_ADMIN_PASSWORD='<senha>' npm run setup:local
 #
@@ -10,7 +10,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 if [[ -z "${SKIP_BOOTSTRAP:-}" && ( -z "${BOOTSTRAP_ADMIN_EMAIL:-}" || -z "${BOOTSTRAP_ADMIN_PASSWORD:-}" ) ]]; then
-  echo "Defina BOOTSTRAP_ADMIN_EMAIL e BOOTSTRAP_ADMIN_PASSWORD (primeiro super admin)." >&2
+  echo "Defina BOOTSTRAP_ADMIN_EMAIL e BOOTSTRAP_ADMIN_PASSWORD (primeiro usuário root)." >&2
   exit 1
 fi
 command -v docker >/dev/null || { echo "Docker não encontrado." >&2; exit 1; }

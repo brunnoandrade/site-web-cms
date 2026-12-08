@@ -21,12 +21,12 @@ type TenantRole = 'admin' | 'editor' | 'seo'
 type Profile = {
   email: string
   name: string
-  roles?: 'super-admin'[]
+  roles?: 'root'[]
   tenants?: { slug: string; roles: TenantRole[] }[]
 }
 
 const profiles: Profile[] = [
-  { email: 'admin@digio.local', name: 'Super Admin', roles: ['super-admin'] },
+  { email: 'admin@digio.local', name: 'Root', roles: ['root'] },
   {
     email: 'admin.digio@digio.local',
     name: 'Admin Digio',

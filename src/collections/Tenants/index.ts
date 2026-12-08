@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
-import { anyone, getTenantIDsWithRoles, isSuperAdmin, superAdminOnly } from '../../access/roles'
+import { anyone, getTenantIDsWithRoles, isRoot, rootOnly } from '../../access/roles'
 import { normalizeDomains, validateUniqueDomains } from './hooks/domains'
 import { revalidateSite } from './hooks/revalidate'
 import { matches, robotsRules } from './validators'
@@ -15,11 +15,11 @@ export const Tenants: CollectionConfig = {
   access: {
     // Public: the website resolves the request host to a tenant through the API.
     read: anyone,
-    create: superAdminOnly,
-    delete: superAdminOnly,
+    create: rootOnly,
+    delete: rootOnly,
     // Tenant admins can edit their own property (name, domains).
     update: ({ req: { user } }) => {
-      if (isSuperAdmin(user)) return true
+      if (isRoot(user)) return true
       const ids = getTenantIDsWithRoles(user, ['admin'])
       return ids.length > 0 ? { id: { in: ids } } : false
     },
@@ -55,7 +55,7 @@ export const Tenants: CollectionConfig = {
               },
               access: {
                 // Changing the slug would orphan cached pages and media folders.
-                update: ({ req: { user } }) => isSuperAdmin(user),
+                update: ({ req: { user } }) => isRoot(user),
               },
               validate: (value: unknown) =>
                 typeof value === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value)

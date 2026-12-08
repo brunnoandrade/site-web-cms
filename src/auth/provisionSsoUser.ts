@@ -31,7 +31,7 @@ export class SsoLoginError extends Error {
 export async function provisionSsoUser(
   payload: Payload,
   claims: SsoClaims,
-  { superAdminRole, refreshToken }: { superAdminRole: string; refreshToken?: string },
+  { rootRole, refreshToken }: { rootRole: string; refreshToken?: string },
 ): Promise<User> {
   const email = typeof claims.email === 'string' ? claims.email.trim().toLowerCase() : ''
   if (!claims.sub || !email) throw new SsoLoginError('invalid_claims')
@@ -60,7 +60,7 @@ export async function provisionSsoUser(
     throw new SsoLoginError('local_account')
   }
 
-  const data = await accessDataFor(payload, claims, superAdminRole)
+  const data = await accessDataFor(payload, claims, rootRole)
 
   // Trusted server-side call: the IdP decides roles and tenants.
   const context = { ssoProvisioning: true }
@@ -96,7 +96,7 @@ export async function provisionSsoUser(
 }
 
 /** CMS name, roles and tenant rows for a user, as decided by the IdP's claims. */
-export async function accessDataFor(payload: Payload, claims: SsoClaims, superAdminRole: string) {
+export async function accessDataFor(payload: Payload, claims: SsoClaims, rootRole: string) {
   const email = typeof claims.email === 'string' ? claims.email.trim().toLowerCase() : ''
 
   const { docs: tenantDocs } = await payload.find({
@@ -109,7 +109,7 @@ export async function accessDataFor(payload: Payload, claims: SsoClaims, superAd
   const tenantIDBySlug = new Map(tenantDocs.map((tenant) => [tenant.slug, tenant.id]))
 
   const access = mapClaimsToAccess(claims, {
-    superAdminRole,
+    rootRole,
     knownTenantSlugs: new Set(tenantIDBySlug.keys()),
   })
   if (!hasAnyAccess(access)) throw new SsoLoginError('no_access')
@@ -117,7 +117,7 @@ export async function accessDataFor(payload: Payload, claims: SsoClaims, superAd
   return {
     email,
     name: typeof claims.name === 'string' ? claims.name : email,
-    roles: access.superAdmin ? (['super-admin'] as const) : [],
+    roles: access.root ? (['root'] as const) : [],
     tenants: [...access.tenants].map(([slug, roles]) => ({
       tenant: tenantIDBySlug.get(slug)!,
       roles,

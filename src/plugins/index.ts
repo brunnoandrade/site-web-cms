@@ -8,8 +8,8 @@ import {
   anyone,
   getTenantIDsWithRoles,
   isPreviewReader,
-  isSuperAdmin,
-  superAdminOnly,
+  isRoot,
+  rootOnly,
   TENANT_ROLES,
 } from '@/access/roles'
 import {
@@ -53,8 +53,8 @@ const generateURL: GenerateURL<Post | Page> = async ({ doc, collectionConfig, re
 
 type TenantScoped = keyof Config['collections']
 
-const canManageTenantRows = (user: Parameters<typeof isSuperAdmin>[0]) =>
-  isSuperAdmin(user) || getTenantIDsWithRoles(user, ['admin']).length > 0
+const canManageTenantRows = (user: Parameters<typeof isRoot>[0]) =>
+  isRoot(user) || getTenantIDsWithRoles(user, ['admin']).length > 0
 
 const tenantScopedCollections: TenantScoped[] = [
   'pages',
@@ -124,8 +124,8 @@ export const plugins: Plugin[] = [
       },
       access: {
         read: anyone,
-        update: superAdminOnly,
-        delete: superAdminOnly,
+        update: rootOnly,
+        delete: rootOnly,
       },
       fields: ({ defaultFields }) => {
         return [...defaultFields.map(labelSearchField), ...searchFields]
@@ -143,7 +143,7 @@ export const plugins: Plugin[] = [
     },
     tenantsArrayField: {
       includeDefaultField: true,
-      // Super-admins and tenant admins edit users' tenant rows; the validateTenantAssignments
+      // Root users and tenant admins edit users' tenant rows; the validateTenantAssignments
       // hook (collections/Users) then limits tenant admins to rows of tenants they administer.
       arrayFieldAccess: {
         create: ({ req: { user } }) => canManageTenantRows(user),
@@ -162,8 +162,8 @@ export const plugins: Plugin[] = [
         },
       ],
     },
-    // Super-admins manage every tenant; the preview service account reads every tenant.
-    userHasAccessToAllTenants: (user) => isSuperAdmin(user) || isPreviewReader(user),
+    // Root users manage every tenant; the preview service account reads every tenant.
+    userHasAccessToAllTenants: (user) => isRoot(user) || isPreviewReader(user),
     i18n: {
       translations: {
         pt: {

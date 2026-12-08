@@ -62,7 +62,7 @@ O `bootstrap:dev` cria:
 
 - a propriedade **Digio**, servida em http://localhost:3000;
 - a propriedade **Uber Conta**, servida em http://uberconta.localhost:3000 (`*.localhost` já aponta para a sua máquina, sem mexer no `/etc/hosts`);
-- o seu usuário super admin e a conta de serviço do preview (`preview@digio.local`);
+- o seu usuário root e a conta de serviço do preview (`preview@digio.local`);
 - conteúdo de exemplo nas duas propriedades, **diferente em cada uma** (a Uber Conta tem o seed em [src/endpoints/seed/uber-conta.ts](src/endpoints/seed/uber-conta.ts)):
   - **Digio**: home do design atual, blog e central de ajuda;
   - **Uber Conta**: conteúdo próprio da propriedade, ver `docs/uber-conta.md`.
@@ -77,7 +77,7 @@ Detalhes que costumam pegar quem roda pela primeira vez:
 - **O primeiro acesso a cada rota no `next dev` compila a página** e pode responder 503 por alguns segundos. Repita a requisição.
 - **Renomear a pasta do repositório muda o nome do projeto do compose**, e com ele os volumes (`<pasta>_postgres-data`, `<pasta>_minio-data`). O banco sobe vazio; os dados antigos continuam no volume com o nome anterior. Para voltar a usá-los, defina `COMPOSE_PROJECT_NAME` com o nome antigo, ou rode o `bootstrap:dev` para recriar tudo.
 
-Para só recriar o conteúdo num banco que já tem super admin, rode sem as variáveis `BOOTSTRAP_ADMIN_*`: os usuários ficam como estão.
+Para só recriar o conteúdo num banco que já tem usuário root, rode sem as variáveis `BOOTSTRAP_ADMIN_*`: os usuários ficam como estão.
 
 O design system do site está em `docs/design-system.md`.
 
@@ -100,7 +100,7 @@ Links locais:
 - **Resolução pelo domínio:** o site resolve o domínio da requisição para a propriedade em [src/proxy.ts](src/proxy.ts).
 - **Isolamento:** conteúdo, usuários e mídia ficam separados por propriedade. A mídia vai para `tenants/<slug>/` no bucket.
 - **Papéis:**
-  - `super-admin`: todas as propriedades;
+  - `root`: todas as propriedades;
   - `preview`: conta de serviço, só leitura;
   - `admin`, `editor` e `seo`: por propriedade.
 - **Testes:** as regras de isolamento e de papéis estão em [tests/int/tenant-isolation.int.spec.ts](tests/int/tenant-isolation.int.spec.ts), que roda com `npm run test:int`.
@@ -111,13 +111,13 @@ Se as portas 5432/9200/9201 já estiverem em uso, troque-as no `.env` e ajuste `
 
 O admin tem dois autenticadores independentes, cada um com a sua sessão e o seu logout:
 
-|              | Login local                                               | SSO corporativo (RH-SSO/Keycloak)                                                                        |
-| ------------ | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Como entra   | e-mail e senha                                            | botão "Entrar com SSO corporativo" (OIDC Authorization Code + PKCE)                                      |
-| Sessão       | cookie `payload-token` do Payload                         | cookie `digio-sso-session`, assinado e revogável                                                         |
-| Logout       | encerra só a sessão do CMS                                | encerra a sessão do CMS e a do RH-SSO                                                                    |
-| Papéis       | definidos no admin                                        | vêm do SSO a cada login (grupos `/tenants/<propriedade>/<admin\|editor\|seo>` e papel `cms-super-admin`) |
-| Liga/desliga | `AUTH_LOCAL_ENABLED` (em produção, sem valor = desligado) | `AUTH_SSO_ENABLED`                                                                                       |
+|              | Login local                                               | SSO corporativo (RH-SSO/Keycloak)                                                                 |
+| ------------ | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Como entra   | e-mail e senha                                            | botão "Entrar com SSO corporativo" (OIDC Authorization Code + PKCE)                               |
+| Sessão       | cookie `payload-token` do Payload                         | cookie `digio-sso-session`, assinado e revogável                                                  |
+| Logout       | encerra só a sessão do CMS                                | encerra a sessão do CMS e a do RH-SSO                                                             |
+| Papéis       | definidos no admin                                        | vêm do SSO a cada login (grupos `/tenants/<propriedade>/<admin\|editor\|seo>` e papel `cms-root`) |
+| Liga/desliga | `AUTH_LOCAL_ENABLED` (em produção, sem valor = desligado) | `AUTH_SSO_ENABLED`                                                                                |
 
 Regras:
 
@@ -129,7 +129,7 @@ No desenvolvimento, o `docker compose up -d` sobe um Keycloak em http://localhos
 
 | Usuário         | Cenário                                         |
 | --------------- | ----------------------------------------------- |
-| `sso.admin`     | super admin (papel `cms-super-admin`)           |
+| `sso.admin`     | root (papel `cms-root`)                         |
 | `sso.editor`    | editor da Digio                                 |
 | `sso.multi`     | `seo` na Digio e editor na Uber Conta           |
 | `sso.semacesso` | sem grupos: login recusado                      |

@@ -8,7 +8,7 @@ Admin: http://localhost:3000/admin
 
 | Conta | Papel | Como é criada |
 |---|---|---|
-| a que você informar no bootstrap | super admin (todas as propriedades) | `npm run bootstrap:dev`, com `BOOTSTRAP_ADMIN_EMAIL` e `BOOTSTRAP_ADMIN_PASSWORD` |
+| a que você informar no bootstrap | root (todas as propriedades) | `npm run bootstrap:dev`, com `BOOTSTRAP_ADMIN_EMAIL` e `BOOTSTRAP_ADMIN_PASSWORD` |
 
 ### Um usuário por perfil (`npm run users:local`)
 
@@ -16,7 +16,7 @@ Cria (ou atualiza) as contas abaixo, todas com a senha definida em `LOCAL_USERS_
 
 | E-mail | Perfil |
 |---|---|
-| `admin@digio.local` | super admin (todas as propriedades) |
+| `admin@digio.local` | root (todas as propriedades) |
 | `admin.digio@digio.local` | admin da Digio |
 | `editor.digio@digio.local` | editor da Digio |
 | `seo.digio@digio.local` | seo da Digio |
@@ -38,7 +38,7 @@ Botão **"Entrar com SSO corporativo"** na tela de login. Todos os usuários tê
 
 | Usuário | Resultado esperado |
 |---|---|
-| `sso.admin` | entra como super admin (papel `cms-super-admin`) |
+| `sso.admin` | entra como root (papel `cms-root`) |
 | `sso.editor` | entra como editor da Digio |
 | `sso.multi` | entra como `seo` na Digio e editor na Uber Conta |
 | `sso.semacesso` | recusado: não tem grupos |

@@ -16,7 +16,7 @@ import { signSsoSession, SSO_SESSION_COOKIE } from '@/auth/tokens'
 
 let payload: Payload
 const run = `${Date.now()}`
-const superAdminRole = 'cms-super-admin'
+const rootRole = 'cms-root'
 const email = (key: string) => `${key}-${run}@sso.test.local`
 let tenant: Tenant
 
@@ -78,7 +78,7 @@ describe('SSO', () => {
 
   describe('provisioning', () => {
     it('creates an SSO account with the roles from the groups', async () => {
-      const user = await provisionSsoUser(payload, claims('novo'), { superAdminRole })
+      const user = await provisionSsoUser(payload, claims('novo'), { rootRole })
       expect(user.authProvider).toBe('sso')
       expect(user.ssoSubject).toBe(`sub-novo-${run}`)
       expect(
@@ -94,7 +94,7 @@ describe('SSO', () => {
         payload,
         claims('novo', { groups: [`/tenants/${tenant.slug}/seo`] }),
         {
-          superAdminRole,
+          rootRole,
         },
       )
       expect(user.tenants?.[0]?.roles).toEqual(['seo'])
@@ -102,20 +102,20 @@ describe('SSO', () => {
 
     it('refuses the login when the IdP removes every group', async () => {
       await expectSsoError(
-        provisionSsoUser(payload, claims('novo', { groups: [] }), { superAdminRole }),
+        provisionSsoUser(payload, claims('novo', { groups: [] }), { rootRole }),
         'no_access',
       )
     })
 
-    it('grants super-admin through the realm role', async () => {
+    it('grants root through the realm role', async () => {
       const user = await provisionSsoUser(
         payload,
-        claims('admin', { groups: [], roles: [superAdminRole] }),
+        claims('admin', { groups: [], roles: [rootRole] }),
         {
-          superAdminRole,
+          rootRole,
         },
       )
-      expect(user.roles).toEqual(['super-admin'])
+      expect(user.roles).toEqual(['root'])
     })
 
     it('never links an SSO identity to a local account with the same e-mail', async () => {
@@ -124,18 +124,14 @@ describe('SSO', () => {
         data: { email: email('local'), password: 'Local-12345!' },
       })
       await expectSsoError(
-        provisionSsoUser(payload, claims('local'), { superAdminRole }),
+        provisionSsoUser(payload, claims('local'), { rootRole }),
         'local_account',
       )
     })
 
     it('refuses a second SSO identity for an e-mail already linked to another one', async () => {
       await expectSsoError(
-        provisionSsoUser(
-          payload,
-          { ...claims('novo'), sub: `outro-sub-${run}` },
-          { superAdminRole },
-        ),
+        provisionSsoUser(payload, { ...claims('novo'), sub: `outro-sub-${run}` }, { rootRole }),
         'subject_mismatch',
       )
     })
@@ -143,7 +139,7 @@ describe('SSO', () => {
     it('requires a verified e-mail', async () => {
       await expectSsoError(
         provisionSsoUser(payload, claims('naoverificado', { email_verified: false }), {
-          superAdminRole,
+          rootRole,
         }),
         'email_not_verified',
       )
@@ -151,7 +147,7 @@ describe('SSO', () => {
 
     it('requires the e-mail claim', async () => {
       await expectSsoError(
-        provisionSsoUser(payload, claims('semEmail', { email: undefined }), { superAdminRole }),
+        provisionSsoUser(payload, claims('semEmail', { email: undefined }), { rootRole }),
         'invalid_claims',
       )
     })
@@ -159,12 +155,12 @@ describe('SSO', () => {
 
   describe('session strategy', () => {
     it('authenticates a valid SSO session', async () => {
-      const user = await provisionSsoUser(payload, claims('sessao'), { superAdminRole })
+      const user = await provisionSsoUser(payload, claims('sessao'), { rootRole })
       expect((await authenticate(user))?.id).toBe(user.id)
     })
 
     it('rejects a session revoked by logout (version bumped)', async () => {
-      const user = await provisionSsoUser(payload, claims('sessao'), { superAdminRole })
+      const user = await provisionSsoUser(payload, claims('sessao'), { rootRole })
       expect(await authenticate(user, { version: (user.ssoSessionVersion ?? 0) + 1 })).toBeNull()
     })
 
@@ -177,12 +173,12 @@ describe('SSO', () => {
     })
 
     it('rejects the cookie on cross-site requests', async () => {
-      const user = await provisionSsoUser(payload, claims('sessao'), { superAdminRole })
+      const user = await provisionSsoUser(payload, claims('sessao'), { rootRole })
       expect(await authenticate(user, { headers: { Origin: 'https://evil.example' } })).toBeNull()
     })
 
     it('does nothing when SSO is disabled in the environment', async () => {
-      const user = await provisionSsoUser(payload, claims('sessao'), { superAdminRole })
+      const user = await provisionSsoUser(payload, claims('sessao'), { rootRole })
       process.env.AUTH_SSO_ENABLED = 'false'
       try {
         expect(await authenticate(user)).toBeNull()
@@ -194,7 +190,7 @@ describe('SSO', () => {
 
   describe('one authenticator per account', () => {
     it('an SSO account cannot log in with a password, even a correct one', async () => {
-      const user = await provisionSsoUser(payload, claims('senha'), { superAdminRole })
+      const user = await provisionSsoUser(payload, claims('senha'), { rootRole })
       // Only a trusted server-side call can set a password on an SSO account.
       await payload.update({
         collection: 'users',
@@ -219,7 +215,7 @@ describe('SSO', () => {
     })
 
     it('an SSO account cannot change its e-mail or password in the CMS', async () => {
-      const user = await provisionSsoUser(payload, claims('editar'), { superAdminRole })
+      const user = await provisionSsoUser(payload, claims('editar'), { rootRole })
       const as = { user: { ...user, collection: 'users' as const }, overrideAccess: false }
       await expect(
         payload.update({
@@ -240,7 +236,7 @@ describe('SSO', () => {
     })
 
     it('an SSO account cannot reset its password', async () => {
-      await provisionSsoUser(payload, claims('reset'), { superAdminRole })
+      await provisionSsoUser(payload, claims('reset'), { rootRole })
       const token = await payload.forgotPassword({
         collection: 'users',
         data: { email: email('reset') },
@@ -260,18 +256,18 @@ describe('SSO', () => {
         collection: 'users',
         where: { email: { equals: email('local') } },
       })
-      const superAdmin = await provisionSsoUser(
+      const root = await provisionSsoUser(
         payload,
-        claims('admin', { groups: [], roles: [superAdminRole] }),
+        claims('admin', { groups: [], roles: [rootRole] }),
         {
-          superAdminRole,
+          rootRole,
         },
       )
       const updated = await payload.update({
         collection: 'users',
         id: local.docs[0]!.id,
         data: { authProvider: 'sso', ssoSubject: 'sequestro' },
-        user: { ...superAdmin, collection: 'users' },
+        user: { ...root, collection: 'users' },
         overrideAccess: false,
       })
       expect(updated.authProvider).toBe('local')

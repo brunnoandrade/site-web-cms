@@ -132,11 +132,11 @@ for username, code in [
     check(f"{username} recusado com {code}", f"sso_error={code}" in url, url)
     check(f"{username} sem sessão", b.me() is None)
 
-print("SSO: super admin e usuário com papéis em duas propriedades")
+print("SSO: root e usuário com papéis em duas propriedades")
 b = Browser()
 sso_login(b, "sso.admin")
 user = b.me()
-check("super admin via papel do realm", bool(user) and user.get("roles") == ["super-admin"], str(user))
+check("root via papel do realm", bool(user) and user.get("roles") == ["root"], str(user))
 b = Browser()
 sso_login(b, "sso.multi")
 user = b.me() or {}

@@ -5,7 +5,7 @@ import { Gutter } from '@payloadcms/ui'
 import { redirect } from 'next/navigation'
 import React from 'react'
 
-import { getTenantIDsWithRoles, isSuperAdmin, TENANT_ROLES } from '@/access/roles'
+import { getTenantIDsWithRoles, isRoot, TENANT_ROLES } from '@/access/roles'
 import { designSystemPreviewPath } from '@/utilities/designSystemPreviewPath'
 
 import { DesignSystemFrame } from './Frame'
@@ -26,7 +26,7 @@ export const DesignSystemView = async ({
 
   if (!user) redirect(`${payload.config.routes.admin}/login`)
 
-  const allowed = isSuperAdmin(user) ? null : getTenantIDsWithRoles(user, TENANT_ROLES).map(String)
+  const allowed = isRoot(user) ? null : getTenantIDsWithRoles(user, TENANT_ROLES).map(String)
 
   const { docs: tenants } = await payload.find({
     collection: 'tenants',

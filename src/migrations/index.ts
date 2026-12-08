@@ -28,6 +28,7 @@ import * as migration_20261130_171900_hand_talk from './20261130_171900_hand_tal
 import * as migration_20261201_160007_digio_credit_page from './20261201_160007_digio_credit_page';
 import * as migration_20261201_192042_post_faq from './20261201_192042_post_faq';
 import * as migration_20261201_193812_blog_migrations from './20261201_193812_blog_migrations';
+import * as migration_20261207_210831_rename_super_admin_to_root from './20261207_210831_rename_super_admin_to_root';
 
 export const migrations = [
   {
@@ -178,6 +179,11 @@ export const migrations = [
   {
     up: migration_20261201_193812_blog_migrations.up,
     down: migration_20261201_193812_blog_migrations.down,
-    name: '20261201_193812_blog_migrations'
+    name: '20261201_193812_blog_migrations',
+  },
+  {
+    up: migration_20261207_210831_rename_super_admin_to_root.up,
+    down: migration_20261207_210831_rename_super_admin_to_root.down,
+    name: '20261207_210831_rename_super_admin_to_root'
   },
 ];

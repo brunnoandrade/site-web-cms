@@ -58,7 +58,7 @@ async function run(payload: Payload, user: User): Promise<Revalidation> {
 
     if (!claims || claims.sub !== user.ssoSubject) return revoke(payload, user)
 
-    const data = await accessDataFor(payload, claims, getSsoSettings().superAdminRole)
+    const data = await accessDataFor(payload, claims, getSsoSettings().rootRole)
 
     await payload.update({
       collection: 'users',

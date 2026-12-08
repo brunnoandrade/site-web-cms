@@ -20,7 +20,7 @@ Revisão estática (white-box) feita em 2026-10-05/06. Os itens marcados como **
 | **Formulário público quebrado**: todo envio anônimo dava 400 (`tenant` inválido), porque o hook `enforceTenantMembership` do plugin multi-tenant recusava o tenant atribuído pelo nosso hook | Campo `tenant` próprio em `form-submissions` e atribuição em `beforeChange` (depois do hook do plugin, que continua barrando tenant enviado pelo cliente) |
 | Envio de formulário sem limite de tamanho | Máx. 50 campos de 10 mil caracteres por envio |
 | `/search/?q=%00` dava 500 (NUL no Postgres) | `q` só aceita string, sem caracteres de controle, até 100 caracteres |
-| Histórico de versões dava **500** para qualquer não super-admin (`readVersions` filtrava `tenant` em vez de `version.tenant`) | `tenantRolesForVersions` em `access/roles.ts`; teste de regressão em `tenant-isolation.int.spec.ts` |
+| Histórico de versões dava **500** para qualquer não root (`readVersions` filtrava `tenant` em vez de `version.tenant`) | `tenantRolesForVersions` em `access/roles.ts`; teste de regressão em `tenant-isolation.int.spec.ts` |
 | SSRF na migração do WordPress: `<img src>` e `og:image` do conteúdo eram baixados de qualquer URL, seguindo redirects | `wordpress/safeFetch.ts`: só http(s), bloqueia loopback, redes privadas, link-local e metadata (inclusive via DNS e redirects), tamanho máximo de 50 MB |
 | Segredos `change-me` aceitos em ambiente publicado | O CMS não sobe com `https://` + `NODE_ENV=production` e segredo curto/placeholder (`assertSecrets.ts`) |
 
@@ -38,6 +38,7 @@ Revisão estática (white-box) feita em 2026-10-05/06. Os itens marcados como **
 - **Dependências sem correção**: `npm audit --omit=dev` ainda lista `braces` (sem versão corrigida, vem do `next-sitemap`, só em build) e `esbuild` (dev, via `drizzle-kit`). Reavaliar a cada atualização do Payload e do `next-sitemap`; rodar `pnpm audit` no CI.
 - **CSRF "same-site"**: o cookie SSO é aceito quando `Sec-Fetch-Site` é `same-site`. Se o CMS e os sites ficarem em subdomínios do mesmo domínio, um subdomínio comprometido ou com conteúdo de terceiros atingiria o admin sem `Origin`. Manter o CMS em um domínio próprio, fora dos domínios dos sites.
 - **Revalidação do SSO em várias instâncias**: ver a ressalva sobre rotação de refresh token na seção de teste ao vivo. Se o RH-SSO de PRD rotacionar refresh tokens, mover o controle para o banco (lock por usuário).
+- **Papel `super-admin` renomeado para `root`** (2026-12-07): o banco é convertido pela migração `20261207_210831_rename_super_admin_to_root` (`ALTER TYPE ... RENAME VALUE`, mantém os usuários). Fora do repositório, no mesmo deploy de cada ambiente (HML já tem banco): trocar a variável `OIDC_SUPER_ADMIN_ROLE` por `OIDC_ROOT_ROLE` e combinar com o time do RH-SSO o papel do realm. Se o papel continuar `cms-super-admin` lá, basta `OIDC_ROOT_ROLE=cms-super-admin`; sem a variável, o padrão é `cms-root` e nenhum login por SSO vira root. Banco local em modo push: converter os usuários com `UPDATE users_roles SET value = 'root' WHERE value = 'super-admin'` (ou rodar `setup-local` de novo).
 - **Ambiente local**: Postgres, MinIO e Keycloak escutam em `0.0.0.0` com credenciais padrão. Não reutilizar esses arquivos em DEV/HML/PRD.
 
 ## Teste ao vivo (2026-10-06)
@@ -55,7 +56,7 @@ Stack local (Postgres, MinIO, Keycloak, CMS e site). Testes de integração: 94/
 
 Escopo: links e redirects, formulários, rotas do site, scripts de migração e papéis por tenant **via REST** (usuários temporários, já removidos).
 
-- Papéis por REST (editor, seo, admin de A e de B, super-admin): leitura, escrita, movimentação e criação entre tenants são negadas; rascunhos e versões ficam isolados por tenant; ninguém escala papel, adiciona a si mesmo a outro tenant, cria API key, troca o slug do tenant ou cria super-admin. Atenção: o Payload responde **200** e descarta o campo sem permissão, então verifique o estado salvo, não o status.
+- Papéis por REST (editor, seo, admin de A e de B, root): leitura, escrita, movimentação e criação entre tenants são negadas; rascunhos e versões ficam isolados por tenant; ninguém escala papel, adiciona a si mesmo a outro tenant, cria API key, troca o slug do tenant ou cria usuário root. Atenção: o Payload responde **200** e descarta o campo sem permissão, então verifique o estado salvo, não o status.
 - Rotas do site: `/<slug-do-tenant>/` direto no host de outro tenant dá 404; `robots.txt` usa o host da requisição; `X-Forwarded-Host` desconhecido dá 404.
 - `scripts/public-api-smoke.py` repete as sondas anônimas contra qualquer ambiente (`CMS=… WEB=…`).
 - Não coberto: fuzzing do admin e teste de carga.

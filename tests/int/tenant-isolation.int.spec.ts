@@ -18,7 +18,7 @@ const context = { disableRevalidate: true }
 const run = `${Date.now()}`
 
 const tenants: Record<'a' | 'b', Tenant> = {} as never
-const users: Record<'editorA' | 'seoA' | 'adminA' | 'multi' | 'superAdmin' | 'preview', User> =
+const users: Record<'editorA' | 'seoA' | 'adminA' | 'multi' | 'root' | 'preview', User> =
   {} as never
 const pages: Record<'draftA' | 'publishedA' | 'publishedB', Page> = {} as never
 
@@ -85,7 +85,7 @@ describe('multi-tenant isolation', () => {
         { tenant: tenants.b.id, roles: ['editor'] },
       ],
     })
-    users.superAdmin = await createUser('super', { roles: ['super-admin'] })
+    users.root = await createUser('root', { roles: ['root'] })
     users.preview = await createUser('preview', { roles: ['preview'] })
 
     pages.draftA = await createPage(tenants.a, 'rascunho', 'draft')
@@ -233,14 +233,14 @@ describe('multi-tenant isolation', () => {
   })
 
   describe('users and privilege escalation', () => {
-    it('a user cannot make themselves super-admin', async () => {
+    it('a user cannot make themselves root', async () => {
       const updated = await payload.update({
         collection: 'users',
         id: users.editorA.id,
-        data: { roles: ['super-admin'] },
+        data: { roles: ['root'] },
         ...as(users.editorA),
       })
-      expect(updated.roles ?? []).not.toContain('super-admin')
+      expect(updated.roles ?? []).not.toContain('root')
     })
 
     // Writes to the tenants array by non-admins are discarded (field access), so these check
@@ -350,11 +350,11 @@ describe('multi-tenant isolation', () => {
       ).rejects.toThrow()
     })
 
-    it('a tenant admin cannot see super-admins', async () => {
+    it('a tenant admin cannot see root users', async () => {
       const { docs } = await payload.find({ collection: 'users', limit: 100, ...as(users.adminA) })
       const ids = docs.map((doc) => doc.id)
       expect(ids).toContain(users.editorA.id)
-      expect(ids).not.toContain(users.superAdmin.id)
+      expect(ids).not.toContain(users.root.id)
     })
 
     it('an editor only sees their own account', async () => {
@@ -424,7 +424,7 @@ describe('multi-tenant isolation', () => {
       })
     })
 
-    it('only super-admins create tenants', async () => {
+    it('only root users create tenants', async () => {
       await expect(
         payload.create({
           collection: 'tenants',

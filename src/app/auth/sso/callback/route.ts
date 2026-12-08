@@ -67,7 +67,7 @@ export async function GET(request: NextRequest): Promise<Response> {
   try {
     const payload = await getPayload({ config })
     const user = await provisionSsoUser(payload, claims, {
-      superAdminRole: settings.superAdminRole,
+      rootRole: settings.rootRole,
       refreshToken,
     })
 

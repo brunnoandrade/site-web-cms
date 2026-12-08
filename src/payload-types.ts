@@ -724,7 +724,7 @@ export interface User {
   /**
    * Deixe vazio para usuários comuns: o acesso deles vem dos papéis em cada propriedade.
    */
-  roles?: ('super-admin' | 'preview')[] | null;
+  roles?: ('root' | 'preview')[] | null;
   tenants?:
     | {
         tenant: number | Tenant;

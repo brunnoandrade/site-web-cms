@@ -9,8 +9,7 @@ export type TenantRole = (typeof TENANT_ROLES)[number]
 type MaybeUser = Partial<User> | null | undefined
 
 /** Platform-wide administrator: sees and manages every tenant. */
-export const isSuperAdmin = (user: MaybeUser): boolean =>
-  Boolean(user?.roles?.includes('super-admin'))
+export const isRoot = (user: MaybeUser): boolean => Boolean(user?.roles?.includes('root'))
 
 /**
  * Service account used by the website to read drafts in preview (API key, no admin login).
@@ -39,10 +38,10 @@ export const getTenantIDsWithRoles = (
 
 /** Whether the user can use the admin panel at all. */
 export const canAccessAdmin = ({ req: { user } }: AccessArgs<User>): boolean =>
-  isSuperAdmin(user) || getTenantIDsWithRoles(user, TENANT_ROLES).length > 0
+  isRoot(user) || getTenantIDsWithRoles(user, TENANT_ROLES).length > 0
 
 /**
- * Access for tenant-scoped collections: super-admins can do everything; other users only act
+ * Access for tenant-scoped collections: root users can do everything; other users only act
  * on documents of tenants where they have one of `roles`.
  *
  * The multi-tenant plugin additionally limits every query to the user's tenants; this adds the
@@ -52,7 +51,7 @@ export const tenantRoles =
   (roles: readonly TenantRole[], field = 'tenant'): Access =>
   ({ req: { user }, data }) => {
     if (!user) return false
-    if (isSuperAdmin(user)) return true
+    if (isRoot(user)) return true
 
     const tenantIDs = getTenantIDsWithRoles(user, roles)
     if (tenantIDs.length === 0) return false
@@ -86,4 +85,4 @@ export const tenantRolesForVersions = (roles: readonly TenantRole[]): Access =>
 
 export const anyone: Access = () => true
 
-export const superAdminOnly: Access = ({ req: { user } }) => isSuperAdmin(user)
+export const rootOnly: Access = ({ req: { user } }) => isRoot(user)

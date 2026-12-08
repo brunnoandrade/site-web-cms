@@ -20,8 +20,8 @@ export type SsoSettings = {
   issuer: URL
   clientId: string
   clientSecret: string
-  /** Realm role (claim `roles`) that makes the user a platform super-admin. */
-  superAdminRole: string
+  /** Realm role (claim `roles`) that makes the user root (every tenant). */
+  rootRole: string
   /** SSO session lifetime, in seconds. */
   sessionTTL: number
   /** Public URL of this CMS, used to build the redirect URIs. */
@@ -41,7 +41,7 @@ export const getSsoSettings = (): SsoSettings => {
     issuer: new URL(OIDC_ISSUER),
     clientId: OIDC_CLIENT_ID,
     clientSecret: OIDC_CLIENT_SECRET,
-    superAdminRole: process.env.OIDC_SUPER_ADMIN_ROLE || 'cms-super-admin',
+    rootRole: process.env.OIDC_ROOT_ROLE || 'cms-root',
     sessionTTL: Number(process.env.SSO_SESSION_HOURS || 8) * 60 * 60,
     serverURL: process.env.SERVER_URL || 'http://localhost:3000',
   }

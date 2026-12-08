@@ -54,7 +54,7 @@ export const Posts: CollectionConfig<'posts'> = {
   },
   admin: {
     components: {
-      // "Migração do blog" panel (WordPress): shown to super-admins only.
+      // "Migração do blog" panel (WordPress): shown to root users only.
       beforeListTable: ['@/components/admin/BlogMigration#BlogMigrationPanel'],
       edit: {
         beforeDocumentControls: ['@/components/LivePreviewRevertSync#LivePreviewRevertSync'],

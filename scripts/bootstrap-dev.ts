@@ -1,7 +1,7 @@
 /**
  * Local development bootstrap. Run with: npm run bootstrap:dev
  *
- * Creates (or updates) the demo tenants, a super-admin, the preview service account and seeds
+ * Creates (or updates) the demo tenants, a root user, the preview service account and seeds
  * demo content into each tenant. Refuses to run with NODE_ENV=production.
  *
  * Env: BOOTSTRAP_ADMIN_EMAIL and BOOTSTRAP_ADMIN_PASSWORD (required on the first run; without
@@ -77,20 +77,20 @@ for (const tenant of tenants) {
 
 if (adminEmail && adminPassword) {
   await upsert('users', 'email', adminEmail, {
-    name: 'Super Admin',
+    name: 'Root',
     email: adminEmail,
     password: adminPassword,
-    roles: ['super-admin'],
+    roles: ['root'],
   })
-  payload.logger.info(`Super-admin ready: ${adminEmail}`)
+  payload.logger.info(`Root user ready: ${adminEmail}`)
 } else {
   const { totalDocs } = await payload.count({
     collection: 'users',
     req,
-    where: { roles: { contains: 'super-admin' } },
+    where: { roles: { contains: 'root' } },
   })
   if (totalDocs === 0) throw new Error('Set BOOTSTRAP_ADMIN_EMAIL and BOOTSTRAP_ADMIN_PASSWORD')
-  payload.logger.info('Super-admin unchanged (BOOTSTRAP_ADMIN_* not set)')
+  payload.logger.info('Root user unchanged (BOOTSTRAP_ADMIN_* not set)')
 }
 
 if (process.env.CMS_API_KEY) {

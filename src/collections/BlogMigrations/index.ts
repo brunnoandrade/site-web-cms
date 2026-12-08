@@ -1,12 +1,12 @@
 import type { CollectionConfig, PayloadRequest } from 'payload'
 
-import { isSuperAdmin, superAdminOnly } from '../../access/roles'
+import { isRoot, rootOnly } from '../../access/roles'
 import { BLOG_MIGRATION_TENANT, blogSource, STALE_AFTER_MS } from '../../wordpress/config'
 import { t } from '../../utilities/labels'
 
 const json = (body: unknown, status = 200) => Response.json(body, { status })
 
-const allowed = (req: PayloadRequest) => isSuperAdmin(req.user)
+const allowed = (req: PayloadRequest) => isRoot(req.user)
 
 /**
  * One document per run of the WordPress blog migration started from the posts list (see
@@ -19,10 +19,10 @@ export const BlogMigrations: CollectionConfig = {
     plural: t('Migrações do blog', 'Blog migrations'),
   },
   access: {
-    read: superAdminOnly,
+    read: rootOnly,
     create: () => false,
     update: () => false,
-    delete: superAdminOnly,
+    delete: rootOnly,
   },
   admin: {
     group: t('Blog', 'Blog'),

@@ -26,10 +26,10 @@ export async function seedTestUser(): Promise<void> {
   })
 
   // Create fresh test user
-  // Super-admin: users without roles cannot open the admin panel.
+  // Root user: users without roles cannot open the admin panel.
   await payload.create({
     collection: 'users',
-    data: { ...testUser, roles: ['super-admin'] },
+    data: { ...testUser, roles: ['root'] },
   })
 }
 

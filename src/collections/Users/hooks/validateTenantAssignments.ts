@@ -3,7 +3,7 @@ import { Forbidden } from 'payload'
 
 import type { User } from '@/payload-types'
 
-import { getTenantIDsWithRoles, isSuperAdmin } from '../../../access/roles'
+import { getTenantIDsWithRoles, isRoot } from '../../../access/roles'
 
 type TenantRow = NonNullable<User['tenants']>[number]
 
@@ -14,7 +14,7 @@ const rowSignature = (row: TenantRow): string =>
   `${tenantKey(row)}:${[...(row.roles ?? [])].sort().join(',')}`
 
 /**
- * Prevents privilege escalation through the tenants array: a user who is not a super-admin
+ * Prevents privilege escalation through the tenants array: a user who is not root
  * can only add, remove or change rows of tenants where they are an admin. This also stops
  * users from granting themselves roles when editing their own account.
  */
@@ -26,7 +26,7 @@ export const validateTenantAssignments: CollectionBeforeValidateHook<User> = ({
   const actor = req.user as User | null | undefined
 
   // Local API calls without a user (seed, scripts, SSO provisioning) are trusted.
-  if (!actor || isSuperAdmin(actor) || !data?.tenants) return data
+  if (!actor || isRoot(actor) || !data?.tenants) return data
 
   const adminTenants = new Set(getTenantIDsWithRoles(actor, ['admin']).map(String))
   const before = new Map((originalDoc?.tenants ?? []).map((row) => [tenantKey(row), row]))
@@ -62,7 +62,7 @@ export const guardOtherUserUpdates: CollectionBeforeValidateHook<User> = ({
 }) => {
   const actor = req.user as User | null | undefined
 
-  if (operation !== 'update' || !actor || isSuperAdmin(actor) || !originalDoc) return
+  if (operation !== 'update' || !actor || isRoot(actor) || !originalDoc) return
   if (String(originalDoc.id) === String(actor.id)) return
 
   const adminTenants = new Set(getTenantIDsWithRoles(actor, ['admin']).map(String))

@@ -1,11 +1,6 @@
 import type { Access, CollectionConfig, Where } from 'payload'
 
-import {
-  canAccessAdmin,
-  getTenantIDsWithRoles,
-  isSuperAdmin,
-  superAdminOnly,
-} from '../../access/roles'
+import { canAccessAdmin, getTenantIDsWithRoles, isRoot, rootOnly } from '../../access/roles'
 import { isLocalAuthEnabled, isSsoEnabled } from '../../auth/config'
 import { ssoStrategy } from '../../auth/strategy'
 import {
@@ -18,12 +13,12 @@ import { canManageAPIKey, revokeAPIKeyOfNonServiceAccounts } from './hooks/apiKe
 import { guardOtherUserUpdates, validateTenantAssignments } from './hooks/validateTenantAssignments'
 
 /**
- * Super-admins manage every user. Tenant admins manage users of their tenants.
+ * Root users manage every user. Tenant admins manage users of their tenants.
  * Everyone else only sees and edits their own account.
  */
 const selfOrTenantAdmin: Access = ({ req: { user } }) => {
   if (!user) return false
-  if (isSuperAdmin(user)) return true
+  if (isRoot(user)) return true
 
   const adminTenantIDs = getTenantIDsWithRoles(user, ['admin'])
   const self: Where = { id: { equals: user.id } }
@@ -33,16 +28,16 @@ const selfOrTenantAdmin: Access = ({ req: { user } }) => {
     : self
 }
 
-const superAdminOrTenantAdmin: Access = ({ req: { user } }) =>
-  isSuperAdmin(user) || getTenantIDsWithRoles(user, ['admin']).length > 0
+const rootOrTenantAdmin: Access = ({ req: { user } }) =>
+  isRoot(user) || getTenantIDsWithRoles(user, ['admin']).length > 0
 
 export const Users: CollectionConfig = {
   slug: 'users',
   labels: { singular: 'Usuário', plural: 'Usuários' },
   access: {
     admin: canAccessAdmin,
-    create: superAdminOrTenantAdmin,
-    delete: superAdminOnly,
+    create: rootOrTenantAdmin,
+    delete: rootOnly,
     read: selfOrTenantAdmin,
     update: selfOrTenantAdmin,
   },
@@ -53,7 +48,7 @@ export const Users: CollectionConfig = {
   },
   auth: {
     // Lets the website read drafts for preview with a service user's API key (CMS_API_KEY).
-    // Restricted to service accounts and super-admins: see the `apiKey` field below.
+    // Restricted to service accounts and root users: see the `apiKey` field below.
     useAPIKey: true,
     // Local (e-mail/password) login can be switched off per environment (off in PRD).
     // The auth fields stay in the schema so the database is the same in every environment.
@@ -136,7 +131,7 @@ export const Users: CollectionConfig = {
       hasMany: true,
       saveToJWT: true,
       options: [
-        { label: 'Super admin (todas as propriedades)', value: 'super-admin' },
+        { label: 'Root (todas as propriedades)', value: 'root' },
         { label: 'Leitor de preview (conta de serviço)', value: 'preview' },
       ],
       admin: {
@@ -144,8 +139,8 @@ export const Users: CollectionConfig = {
           'Deixe vazio para usuários comuns: o acesso deles vem dos papéis em cada propriedade.',
       },
       access: {
-        create: ({ req: { user } }) => isSuperAdmin(user),
-        update: ({ req: { user } }) => isSuperAdmin(user),
+        create: ({ req: { user } }) => isRoot(user),
+        update: ({ req: { user } }) => isRoot(user),
       },
     },
     {

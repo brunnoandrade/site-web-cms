@@ -67,7 +67,7 @@ const texts = {
 }
 
 /**
- * Panel above the posts list to start the WordPress blog migration. Only super-admins get it (the
+ * Panel above the posts list to start the WordPress blog migration. Only root users get it (the
  * status endpoint answers `enabled: false` to everyone else), and only while the property selected
  * in the admin is the one that receives the posts (Digio).
  */
