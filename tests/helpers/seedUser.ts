@@ -4,7 +4,9 @@ import { getPayload } from 'payload'
 import config from '../../src/payload.config.js'
 
 export const testUser = {
-  email: 'e2e-admin@digio.local',
+  // One account per Playwright worker: each worker draws its own password, so a shared e-mail let
+  // one spec file recreate the user under another's feet and its login failed.
+  email: `e2e-admin-${process.env.TEST_WORKER_INDEX ?? 0}@digio.local`,
   // Random per run (or E2E_ADMIN_PASSWORD); the user is created and removed by these helpers.
   password: process.env.E2E_ADMIN_PASSWORD || `E2e-${randomBytes(12).toString('hex')}!`,
 }

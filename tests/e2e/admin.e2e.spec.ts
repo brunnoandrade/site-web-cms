@@ -31,7 +31,8 @@ test.describe('Admin Panel', () => {
 
   test('can navigate to list view', async () => {
     await page.goto('http://localhost:3000/admin/collections/users')
-    await expect(page).toHaveURL('http://localhost:3000/admin/collections/users')
+    // Payload adds the list query (?depth=1&limit=10) right after loading: accept it or not.
+    await expect(page).toHaveURL(/^http:\/\/localhost:3000\/admin\/collections\/users(\?.*)?$/)
     const listViewArtifact = page.locator('h1', { hasText: 'Usuários' }).first()
     await expect(listViewArtifact).toBeVisible()
   })

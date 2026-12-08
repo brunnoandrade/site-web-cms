@@ -85,8 +85,13 @@ test.describe('website', () => {
     await page.getByRole('link', { name: /Cartão Digio/ }).click()
     await expect(page).toHaveURL(`${DIGIO}/central-de-ajuda/cartao-digio/`)
 
-    await page.getByRole('link', { name: 'O cartão tem anuidade?' }).click()
-    await expect(page).toHaveURL(`${DIGIO}/central-de-ajuda/cartao-digio/o-cartao-tem-anuidade/`)
+    // Any question of the topic: the questions differ between the bootstrap demo content and the
+    // load of the current site (npm run digio:help), which replaces the topic's list.
+    const question = page.locator('main a[href^="/central-de-ajuda/cartao-digio/"]').first()
+    const href = await question.getAttribute('href')
+    expect(href).toMatch(/^\/central-de-ajuda\/cartao-digio\/[a-z0-9-]+\/$/)
+    await question.click()
+    await expect(page).toHaveURL(`${DIGIO}${href}`)
     await expect(page.getByRole('navigation', { name: 'Trilha de navegação' })).toContainText(
       'Cartão Digio',
     )
