@@ -73,8 +73,9 @@ export default async function HelpCenter({ params }: Args) {
 
   const topicsOf = (categoryID: number) =>
     topics.docs.filter((topic) => {
+      // A topic can lose its category (deleted category, old content): leave it out, never fail.
       const { category } = topic
-      return (typeof category === 'object' ? category.id : category) === categoryID
+      return (category && typeof category === 'object' ? category.id : category) === categoryID
     })
 
   return (
