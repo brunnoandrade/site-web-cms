@@ -7,6 +7,9 @@
  * Never log secrets, tokens, cookies, e-mails or request bodies: only the fields below.
  */
 
+import pino, { type Logger } from 'pino'
+import pretty from 'pino-pretty'
+
 export type LogLevel = 'debug' | 'info' | 'warn' | 'error'
 export type LogSource = 'database' | 'storage' | 'sso' | 'app'
 
@@ -111,7 +114,8 @@ function isJsonFormat(): boolean {
   return process.env.NODE_ENV === 'production'
 }
 
-function pretty(line: Record<string, unknown>): string {
+/** One readable line for local development. */
+export function formatPretty(line: Record<string, unknown>): string {
   const { time, level, service, source, msg, err, ...rest } = line
   void time
   void service
@@ -122,21 +126,49 @@ function pretty(line: Record<string, unknown>): string {
   return `${String(level).toUpperCase()} [${String(source)}] ${String(msg)}${detail}${extra}`
 }
 
+/** Both outputs are pino loggers: errors go to stderr, the rest to stdout. Built once per format. */
+const instances = new Map<string, Logger>()
+
+function output(json: boolean, stream: 'stdout' | 'stderr'): Logger {
+  const key = `${json ? 'json' : 'pretty'}:${stream}`
+  let instance = instances.get(key)
+  if (!instance) {
+    instance = json
+      ? pino(
+          {
+            level: 'debug',
+            base: { service: 'web-platform' },
+            timestamp: pino.stdTimeFunctions.isoTime,
+            formatters: { level: (label) => ({ level: label }) },
+            serializers: { err: (value: unknown) => value },
+          },
+          process[stream],
+        )
+      : pino(
+          { level: 'debug', base: undefined, timestamp: false },
+          pretty({
+            sync: true,
+            destination: stream === 'stderr' ? 2 : 1,
+            colorize: false,
+            ignore: 'pid,hostname,time,level',
+            messageFormat: '{msg}',
+            hideObject: true,
+          }),
+        )
+    instances.set(key, instance)
+  }
+  return instance
+}
+
 function write(level: LogLevel, msg: string, fields: LogFields = {}) {
   if (LEVELS[level] < threshold()) return
   const { err, source, ...rest } = fields
-  const line: Record<string, unknown> = {
-    time: new Date().toISOString(),
-    level,
-    service: 'web-platform',
-    source: source ?? (err === undefined ? 'app' : classifyError(err)),
-    msg,
-    ...rest,
-  }
-  if (err !== undefined) line.err = serializeError(err)
-  const text = isJsonFormat() ? JSON.stringify(line) : pretty(line)
-  if (level === 'error') console.error(text)
-  else console.log(text)
+  const resolved = source ?? (err === undefined ? 'app' : classifyError(err))
+  const json = isJsonFormat()
+  const out = output(json, level === 'error' ? 'stderr' : 'stdout')
+  const errField = err !== undefined ? { err: serializeError(err) } : {}
+  if (json) out[level]({ source: resolved, ...rest, ...errField }, msg)
+  else out[level](formatPretty({ level, source: resolved, msg, ...rest, ...errField }))
 }
 
 export const logger = {
