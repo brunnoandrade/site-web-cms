@@ -27,6 +27,7 @@ import { plugins } from './plugins'
 import { versionAuthorPlugin } from './versionAuthor/plugin'
 import { defaultLexical } from '@/fields/defaultLexical'
 import { getServerSideURL, getWebURL } from './utilities/getURL'
+import { isLocalDatabase } from './utilities/localDatabase'
 
 import { assertStrongSecrets } from './utilities/assertSecrets'
 
@@ -126,6 +127,10 @@ export default buildConfig({
     // Schema comes from migrations (src/migrations). In production they run on startup;
     // locally, dev mode keeps using schema push. Create one with `npm run payload migrate:create`.
     prodMigrations: migrations,
+    // Push only against a local database. Payload pushes whenever NODE_ENV is not production, so a
+    // `payload run` script pointed at HML/PRD would push there and leave the `dev` row that makes
+    // the next deploy hang on migrate (docs/banco-e-migracoes.md).
+    push: isLocalDatabase(process.env.DATABASE_URL),
     pool: {
       connectionString: process.env.DATABASE_URL || '',
       // Without a timeout an unreachable database hangs the request and nothing is logged.
