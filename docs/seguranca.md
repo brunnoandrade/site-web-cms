@@ -62,3 +62,35 @@ Escopo: links e redirects, formulários, rotas do site, scripts de migração e 
 - Não coberto: fuzzing do admin e teste de carga.
 
 - Ressalva da revalidação: se o Keycloak ativar rotação de refresh token com reuso proibido, requisições paralelas em várias instâncias do CMS podem se atropelar (há controle só dentro do processo).
+
+## Dependências vulneráveis (2026-12-09)
+
+Origem: lista de CVE/GHSA de Next.js, Vitest e pacotes transitivos. `npm audit` apontava 5 problemas (2 críticos).
+
+- **Next.js 16.3.8 → 16.5.1** (e `eslint-config-next` junto). Cobre SVG no `/_next/image`, `use cache` (vazamento entre parâmetros/tenants), cookies HttpOnly em rotas Edge e injeção de resposta entre clientes. Compatível com o Payload 3.90.2 (peer `next >=16.3.3 <17`).
+- **Vitest 4.0.18 → 4.1.12** (dev): leitura de arquivos/execução de código com UI/API de dev exposta. Leva junto `@vitest/mocker`.
+- **postcss-selector-parser** preso a `^6.1.5` por `overrides` (vem do `@tailwindcss/typography`; o "fix" sugerido pelo audit era um downgrade para 0.5.4 e foi ignorado).
+- Já corrigidos por `overrides` antes: happy-dom, fast-uri, ws. cross-spawn, esbuild, minimatch e zod instalados estão acima das versões da lista.
+- Resultado: `npm audit` com 0 vulnerabilidades; `tsc` e `next build` (compilação e TypeScript) passam.
+- Atenção: o `next build` local para na geração estática com o prompt do Payload "run in dev mode... proceed?" (banco local com push). Não é do upgrade; rodar o build contra um banco migrado (`docs/banco-e-migracoes.md`) ou no CI.
+- Dev server do Vitest/Vite/esbuild nunca deve ficar exposto fora do localhost.
+
+### Conferência item a item (2026-12-09)
+
+Cada aviso foi consultado na base do GitHub (`gh api /advisories/...`) e comparado com **todas as cópias** instaladas (`npm ls --all`):
+
+| Pacote | Corrigido em | Instalado |
+|---|---|---|
+| next | 16.4.5 | 16.5.1 |
+| vitest / @vitest/mocker | 4.1.12 | 4.1.12 |
+| happy-dom | 21.0.4 | 21.0.4 |
+| fast-uri | 3.1.9 | 3.1.9 |
+| ws | 8.23.0 | 8.23.1 |
+| cross-spawn | 7.1.1 | 7.1.2 |
+| esbuild | 0.25.0 | 0.25.12 e 0.28.2 |
+| minimatch | 11.0.8 (faixa 7.x a 11.0.7) | 11.0.10; a 3.1.5 fica fora da faixa afetada |
+| zod | 4.6.6 | 4.6.7 |
+| postcss-selector-parser | 6.1.5 | 6.1.6 |
+| librsvg (CVE-2026-96889, via sharp) | 2.63.2 | 2.63.4 (sharp 0.35.6); a imagem de produção é Alpine (musl) e o aviso é de glibc |
+
+Se o scanner da infra ainda acusar algo, comparar o relatório dele com esta tabela: o provável é ele ler o `package-lock.json` antigo, ou uma imagem Docker base desatualizada.
