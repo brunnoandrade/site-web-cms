@@ -63,7 +63,7 @@ describe('logger', () => {
   })
 
   it('writes one JSON line with source, and errors go to stderr', () => {
-    const err = vi.spyOn(process.stderr, 'write').mockImplementation(() => true)
+    const err = vi.spyOn(console, 'error').mockImplementation(() => true)
     logger.error('query failed', { err: Object.assign(new Error('x'), { code: '53300' }) })
     const line = JSON.parse(String(err.mock.calls[0][0]))
     expect(line).toMatchObject({ level: 'error', source: 'database', msg: 'query failed' })
@@ -72,19 +72,19 @@ describe('logger', () => {
 
   it('respects LOG_LEVEL', () => {
     vi.stubEnv('LOG_LEVEL', 'error')
-    const out = vi.spyOn(process.stdout, 'write').mockImplementation(() => true)
+    const out = vi.spyOn(console, 'log').mockImplementation(() => true)
     logger.info('hidden')
     expect(out).not.toHaveBeenCalled()
   })
 
   it('prints one readable line outside production', () => {
     vi.stubEnv('LOG_FORMAT', 'pretty')
-    const err = vi.spyOn(process.stderr, 'write').mockImplementation(() => true)
+    const err = vi.spyOn(console, 'error').mockImplementation(() => true)
     logger.error('readiness check failed', {
       err: new Error('x', { cause: Object.assign(new Error('boom'), { code: '57P01' }) }),
     })
     expect(String(err.mock.calls[0][0])).toBe(
-      'ERROR [database] readiness check failed | 57P01 boom\n',
+      'ERROR [database] readiness check failed | 57P01 boom',
     )
   })
 })

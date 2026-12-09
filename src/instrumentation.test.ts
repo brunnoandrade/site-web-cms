@@ -19,7 +19,7 @@ describe('onRequestError', () => {
   })
 
   it('logs the failure with origin, route and digest, and never the query string', async () => {
-    const out = vi.spyOn(process.stderr, 'write').mockImplementation(() => true)
+    const out = vi.spyOn(console, 'error').mockImplementation(() => true)
     const pg = Object.assign(new Error('connect ECONNREFUSED 10.0.0.5:5432'), {
       code: 'ECONNREFUSED',
     })

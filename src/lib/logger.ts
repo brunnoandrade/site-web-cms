@@ -135,8 +135,8 @@ function write(level: LogLevel, msg: string, fields: LogFields = {}) {
   }
   if (err !== undefined) line.err = serializeError(err)
   const text = isJsonFormat() ? JSON.stringify(line) : pretty(line)
-  if (level === 'error') process.stderr.write(`${text}\n`)
-  else process.stdout.write(`${text}\n`)
+  if (level === 'error') console.error(text)
+  else console.log(text)
 }
 
 export const logger = {
