@@ -23,6 +23,8 @@ Revisão estática (white-box) feita em 2026-10-05/06. Os itens marcados como **
 | Histórico de versões dava **500** para qualquer não root (`readVersions` filtrava `tenant` em vez de `version.tenant`) | `tenantRolesForVersions` em `access/roles.ts`; teste de regressão em `tenant-isolation.int.spec.ts` |
 | SSRF na migração do WordPress: `<img src>` e `og:image` do conteúdo eram baixados de qualquer URL, seguindo redirects | `wordpress/safeFetch.ts`: só http(s), bloqueia loopback, redes privadas, link-local e metadata (inclusive via DNS e redirects), tamanho máximo de 50 MB |
 | Segredos `change-me` aceitos em ambiente publicado | O CMS não sobe com `https://` + `NODE_ENV=production` e segredo curto/placeholder (`assertSecrets.ts`) |
+| Desbloqueio de conta local (`/api/users/unlock`) liberado a qualquer autenticado, inclusive a conta de preview (padrão do Payload) | `unlockAccess`: `root` qualquer conta; `admin` só contas sem papel de plataforma e exclusivas das suas propriedades; demais, negado |
+| Perfil `seo` alterava, publicava e despublicava qualquer campo de páginas, posts e tópicos de ajuda | `src/access/seoRole.ts`: só a aba SEO; não publica conteúdo pendente de outra pessoa, não despublica nem restaura versões. Tópicos de ajuda só consulta. Testes em `tests/int/seo-role.int.spec.ts` |
 
 ## Pendente / decisões
 
