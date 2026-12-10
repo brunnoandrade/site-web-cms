@@ -10,7 +10,11 @@ import {
   revokeSsoSessionsOnLogout,
 } from './hooks/authProviders'
 import { canManageAPIKey, revokeAPIKeyOfNonServiceAccounts } from './hooks/apiKey'
-import { guardOtherUserUpdates, validateTenantAssignments } from './hooks/validateTenantAssignments'
+import {
+  guardOtherUserUpdates,
+  unlockAccess,
+  validateTenantAssignments,
+} from './hooks/validateTenantAssignments'
 
 /**
  * Root users manage every user. Tenant admins manage users of their tenants.
@@ -39,6 +43,7 @@ export const Users: CollectionConfig = {
     create: rootOrTenantAdmin,
     delete: rootOnly,
     read: selfOrTenantAdmin,
+    unlock: unlockAccess,
     update: selfOrTenantAdmin,
   },
   admin: {
