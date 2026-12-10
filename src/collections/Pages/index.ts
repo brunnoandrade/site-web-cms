@@ -49,7 +49,7 @@ export const Pages: CollectionConfig<'pages'> = {
     delete: tenantRoles(['admin', 'editor']),
     read: publishedOrTenantMember,
     readVersions: tenantRolesForVersions(['admin', 'editor', 'seo']),
-    // The SEO role edits meta fields of existing documents.
+    // The SEO role edits the SEO tab of existing documents (see access/seoRole.ts).
     update: tenantRoles(['admin', 'editor', 'seo']),
   },
   // Slugs are unique per tenant, not across the whole platform.
