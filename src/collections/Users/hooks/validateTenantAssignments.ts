@@ -1,4 +1,4 @@
-import type { CollectionBeforeValidateHook } from 'payload'
+import type { Access, CollectionBeforeValidateHook } from 'payload'
 import { Forbidden } from 'payload'
 
 import type { User } from '@/payload-types'
@@ -51,10 +51,22 @@ export const validateTenantAssignments: CollectionBeforeValidateHook<User> = ({
 }
 
 /**
- * A tenant admin may only change another user's account (email, password, name, roles) when
- * that user has no platform role and belongs exclusively to tenants the admin manages.
- * Otherwise an admin of tenant A could take over an account that also has access to tenant B.
+ * A tenant admin may only manage another user's account when that user has no platform role
+ * and belongs exclusively to tenants the admin manages. Otherwise an admin of tenant A could
+ * act on an account that also has access to tenant B.
  */
+const isManageableBy = (actor: User, target: Pick<User, 'roles' | 'tenants'>): boolean => {
+  const adminTenants = new Set(getTenantIDsWithRoles(actor, ['admin']).map(String))
+  const targetTenants = (target.tenants ?? []).map(tenantKey)
+
+  return (
+    (target.roles ?? []).length === 0 &&
+    targetTenants.length > 0 &&
+    targetTenants.every((key) => adminTenants.has(key))
+  )
+}
+
+/** Applies the rule above to changes of another account (email, password, name, roles). */
 export const guardOtherUserUpdates: CollectionBeforeValidateHook<User> = ({
   operation,
   originalDoc,
@@ -65,13 +77,31 @@ export const guardOtherUserUpdates: CollectionBeforeValidateHook<User> = ({
   if (operation !== 'update' || !actor || isRoot(actor) || !originalDoc) return
   if (String(originalDoc.id) === String(actor.id)) return
 
-  const adminTenants = new Set(getTenantIDsWithRoles(actor, ['admin']).map(String))
-  const targetTenants = (originalDoc.tenants ?? []).map(tenantKey)
+  if (!isManageableBy(actor, originalDoc)) throw new Forbidden(req.t)
+}
 
-  const manageable =
-    (originalDoc.roles ?? []).length === 0 &&
-    targetTenants.length > 0 &&
-    targetTenants.every((key) => adminTenants.has(key))
+/**
+ * Who can clear the lock of too many failed logins: root users any account, tenant admins the
+ * accounts they manage, nobody else (Payload's default allows any authenticated user).
+ * Returns a filter, not a boolean per request, so it holds on every API.
+ */
+export const unlockAccess: Access = async ({ req }) => {
+  const actor = req.user as User | null | undefined
+  if (!actor) return false
+  if (isRoot(actor)) return true
 
-  if (!manageable) throw new Forbidden(req.t)
+  const adminTenants = getTenantIDsWithRoles(actor, ['admin'])
+  if (adminTenants.length === 0) return false
+
+  const { docs } = await req.payload.find({
+    collection: 'users',
+    where: { 'tenants.tenant': { in: adminTenants } },
+    depth: 0,
+    pagination: false,
+    overrideAccess: true,
+    req,
+  })
+  const ids = docs.filter((user) => isManageableBy(actor, user)).map((user) => user.id)
+
+  return ids.length > 0 ? { id: { in: ids } } : false
 }
