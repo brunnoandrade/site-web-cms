@@ -64,7 +64,8 @@ export const HelpTopics: CollectionConfig = {
     delete: tenantRoles(['admin', 'editor']),
     read: publishedOrTenantMember,
     readVersions: tenantRolesForVersions(['admin', 'editor', 'seo']),
-    update: tenantRoles(['admin', 'editor', 'seo']),
+    // No SEO fields here, so nothing for the SEO role to change.
+    update: tenantRoles(['admin', 'editor']),
   },
   admin: {
     group: t('Central de ajuda', 'Help center'),
