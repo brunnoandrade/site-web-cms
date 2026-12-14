@@ -45,7 +45,13 @@ check("GraphQL desligado", status == 404, str(status))
 
 print("Site")
 status, _ = call(f"{WEB}/api/revalidate/", {}, method="POST")
-check("revalidate sem token: 401", status == 401, str(status))
+# Sem ADMIN_HOST (local) a rota responde e recusa pelo segredo; publicada, nem aparece.
+expected = 401 if "localhost" in WEB else 404
+check(f"revalidate anônimo: {expected}", status == expected, str(status))
+if WEB != CMS:
+    for path in ("users/me", "pages", "graphql"):
+        status, _ = call(f"{WEB}/api/{path}")
+        check(f"/api/{path} não existe no site público", status == 404, str(status))
 for query in ("%00", "a", "%27"):
     status, _ = call(f"{WEB}/search/?q={query}")
     check(f"busca com q={query} não quebra", status == 200, str(status))

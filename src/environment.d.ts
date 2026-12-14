@@ -9,6 +9,8 @@ declare global {
       ADMIN_HOST?: string
       WEB_URL?: string
       WEB_INTERNAL_URL?: string
+      /** web | admin, when the image is deployed twice (docs/duas-instancias.md). Empty: both. */
+      APP_ROLE?: string
       CRON_SECRET: string
       PREVIEW_SECRET: string
       REVALIDATE_SECRET: string

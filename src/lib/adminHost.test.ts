@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
-import { isAdminHost, isAdminHostAllowed, isPublicApiPath } from './adminHost'
+import {
+  appRole,
+  isAdminHost,
+  isAdminHostAllowed,
+  isInternalCall,
+  isPublicApiPath,
+  isRevalidatePath,
+} from './adminHost'
 
 describe('isAdminHostAllowed', () => {
   it('allows every host when ADMIN_HOST is empty', () => {
@@ -42,19 +49,62 @@ describe('isAdminHost', () => {
 })
 
 describe('isPublicApiPath', () => {
-  it('allows the probes, the help suggestions and the revalidation webhook', () => {
-    for (const path of [
-      '/api/health',
-      '/api/health/',
-      '/api/health/ready',
-      '/api/help-suggest',
-      '/api/revalidate/',
-    ])
+  it('allows the probes and the help suggestions', () => {
+    for (const path of ['/api/health', '/api/health/', '/api/health/ready', '/api/help-suggest'])
       expect(isPublicApiPath(path)).toBe(true)
   })
 
   it('keeps Payload REST routes for the admin host', () => {
-    for (const path of ['/api/users/login', '/api/pages', '/api/media', '/api/health/x', '/api/'])
+    for (const path of [
+      '/api/users/login',
+      '/api/pages',
+      '/api/media',
+      '/api/graphql',
+      '/api/revalidate',
+      '/api/health/x',
+      '/api/',
+    ])
       expect(isPublicApiPath(path)).toBe(false)
+  })
+})
+
+describe('isRevalidatePath', () => {
+  it('matches the webhook with and without trailing slash', () => {
+    expect(isRevalidatePath('/api/revalidate')).toBe(true)
+    expect(isRevalidatePath('/api/revalidate/')).toBe(true)
+    expect(isRevalidatePath('/api/revalidate/x')).toBe(false)
+  })
+})
+
+describe('isInternalCall', () => {
+  const internal = 'http://site-web:3000'
+
+  it('accepts a request addressed to the internal Service', () => {
+    expect(isInternalCall('site-web:3000', 'site-web:3000', internal)).toBe(true)
+    expect(isInternalCall('Site-Web:3000', null, internal)).toBe(true)
+  })
+
+  it('refuses public hosts, including a forged Host behind the ingress', () => {
+    expect(isInternalCall('digio.com.br', 'digio.com.br', internal)).toBe(false)
+    expect(isInternalCall('site-web:3000', 'digio.com.br', internal)).toBe(false)
+    expect(isInternalCall('digio.com.br', 'site-web:3000', internal)).toBe(false)
+  })
+
+  it('refuses everything without WEB_INTERNAL_URL', () => {
+    expect(isInternalCall('site-web:3000', null, undefined)).toBe(false)
+    expect(isInternalCall('site-web:3000', null, '')).toBe(false)
+  })
+})
+
+describe('appRole', () => {
+  it('serves everything when APP_ROLE is empty', () => {
+    expect(appRole(undefined)).toBe('all')
+    expect(appRole(' ')).toBe('all')
+  })
+
+  it('reads the role, treating an unknown value as web', () => {
+    expect(appRole('Admin')).toBe('admin')
+    expect(appRole('web')).toBe('web')
+    expect(appRole('admn')).toBe('web')
   })
 })

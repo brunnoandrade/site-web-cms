@@ -1,7 +1,14 @@
 import { NextResponse, type NextRequest } from 'next/server'
 
 import { frameAncestors } from './lib/frameAncestors'
-import { isAdminHost, isAdminHostAllowed, isPublicApiPath } from './lib/adminHost'
+import {
+  appRole,
+  isAdminHost,
+  isAdminHostAllowed,
+  isInternalCall,
+  isPublicApiPath,
+  isRevalidatePath,
+} from './lib/adminHost'
 import { logger } from './lib/logger'
 import { resolveTenant, type TenantInfo } from './lib/tenantResolver'
 import { internalPath, policyRedirect } from './lib/urlPolicy'
@@ -34,11 +41,35 @@ function adminResponse(request: NextRequest) {
 const isAdminPath = (pathname: string) =>
   pathname === '/admin' || pathname.startsWith('/admin/') || pathname.startsWith('/auth/')
 
+const notFound = () => new NextResponse('Não encontrado.', { status: 404 })
+
+/**
+ * Who reaches /api. The public routes answer everywhere. The `web` instance (APP_ROLE) has no
+ * other API but the revalidation webhook, through the internal Service. Elsewhere, with
+ * ADMIN_HOST set (published environments) the webhook also needs the internal Service and the
+ * rest the admin host; without it (local development) everything answers.
+ */
+function isApiAllowed(request: NextRequest, host: string, adminHost: string | undefined) {
+  const { pathname } = request.nextUrl
+  if (isPublicApiPath(pathname)) return true
+
+  const isWeb = appRole(process.env.APP_ROLE) === 'web'
+  if (!isWeb && !adminHost?.trim()) return true
+  if (!isRevalidatePath(pathname)) return !isWeb && isAdminHostAllowed(host, adminHost)
+
+  return isInternalCall(
+    request.headers.get('host'),
+    request.headers.get('x-forwarded-host'),
+    process.env.WEB_INTERNAL_URL,
+  )
+}
+
 /**
  * Entry point of every page request:
  * 0. the CMS admin (/admin), the SSO routes (/auth) and Payload's REST API (/api, except the
  *    public routes) are not tenant pages. With ADMIN_HOST set they answer 404 on every other
- *    host; the admin gets its language and theme defaults;
+ *    host (the revalidation webhook, on every host but the internal Service's); the admin gets
+ *    its language and theme defaults. The `web` instance (APP_ROLE) never serves the CMS;
  * 1. resolves the request host to a tenant;
  * 2. applies the property's URL policy (trailing slash form, flat blog URLs; see lib/urlPolicy.ts);
  * 3. rewrites to the internal `/<tenant>/...` routes (app/(frontend)/[tenant]).
@@ -47,24 +78,26 @@ export async function proxy(request: NextRequest) {
   // Behind the CDN the original host may come in X-Forwarded-Host.
   const host = request.headers.get('x-forwarded-host') ?? request.headers.get('host') ?? ''
   const adminHost = process.env.ADMIN_HOST
+  const isWeb = appRole(process.env.APP_ROLE) === 'web'
 
-  // Payload's REST API is part of the CMS: only the admin host answers it (see isPublicApiPath).
+  // Payload's admin runs on a server action, which Next accepts as a POST to any page. The public
+  // site has none.
+  if (isWeb && request.headers.has('next-action')) return notFound()
+
+  // Payload's REST API is part of the CMS, not of the public site (see isApiAllowed).
   if (request.nextUrl.pathname.startsWith('/api/')) {
-    return isPublicApiPath(request.nextUrl.pathname) || isAdminHostAllowed(host, adminHost)
-      ? NextResponse.next()
-      : new NextResponse('Não encontrado.', { status: 404 })
+    return isApiAllowed(request, host, adminHost) ? NextResponse.next() : notFound()
   }
 
   if (isAdminPath(request.nextUrl.pathname)) {
-    if (!isAdminHostAllowed(host, adminHost))
-      return new NextResponse('Não encontrado.', { status: 404 })
+    if (isWeb || !isAdminHostAllowed(host, adminHost)) return notFound()
     return request.nextUrl.pathname.startsWith('/auth/')
       ? NextResponse.next()
       : adminResponse(request)
   }
 
   // The admin host has no site: its root goes to the admin.
-  if (isAdminHost(host, adminHost) && request.nextUrl.pathname === '/') {
+  if (!isWeb && isAdminHost(host, adminHost) && request.nextUrl.pathname === '/') {
     return NextResponse.redirect(new URL('/admin', request.nextUrl.origin))
   }
 
@@ -105,6 +138,9 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // Everything except Next.js internals and static files. /admin, /auth and /api are matched on
-  // purpose: see isAdminPath and isPublicApiPath.
-  matcher: ['/((?!_next/|next/|brand/|fonts/|favicon\\.ico|favicon\\.svg).*)'],
+  // purpose: see isAdminPath and isPublicApiPath. Server actions are matched on any path.
+  matcher: [
+    '/((?!_next/|next/|brand/|fonts/|favicon\\.ico|favicon\\.svg).*)',
+    { source: '/:path*', has: [{ type: 'header', key: 'next-action' }] },
+  ],
 }

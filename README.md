@@ -11,7 +11,7 @@ Site institucional da Digio. Um único app Next.js (App Router) com o código em
 
 Imagem única: [Dockerfile](Dockerfile) (compatível com Podman) e [Jenkinsfile](Jenkinsfile) na raiz.
 
-**Admin por host:** com `ADMIN_HOST` definido (ex.: `admin.digio.com.br`), `/admin` e `/auth/sso` respondem só nesse host e dão 404 nos domínios das propriedades; a raiz do host do admin redireciona para `/admin`. Vazio, vale qualquer domínio (desenvolvimento). A API (`/api`) continua em todos os hosts, porque o site a usa; a restrição dela é da CDN/WAF.
+**Admin por host:** com `ADMIN_HOST` definido (ex.: `admin.digio.com.br`), `/admin` e `/auth/sso` respondem só nesse host e dão 404 nos domínios das propriedades; a raiz do host do admin redireciona para `/admin`. Vazio, vale qualquer domínio (desenvolvimento). Com `ADMIN_HOST`, a API (`/api`, inclusive `/api/graphql`) também dá 404 nos domínios das propriedades, exceto `/api/health`, `/api/health/ready` e `/api/help-suggest`; o `/api/revalidate` responde só no host do `WEB_INTERNAL_URL` (Service interno), com `REVALIDATE_SECRET`. A mesma imagem pode subir como duas instâncias, site e admin (`APP_ROLE`): [docs/duas-instancias.md](docs/duas-instancias.md).
 
 Contexto do projeto: [CLAUDE.md](CLAUDE.md) e [docs/](docs/). Usuários e senhas do ambiente local: [docs/usuarios-locais.md](docs/usuarios-locais.md). Validação de URLs: [docs/validate-urls.md](docs/validate-urls.md). Migração do blog: [docs/migracao-blog.md](docs/migracao-blog.md). Revisão de segurança, correções e pendências: [docs/seguranca.md](docs/seguranca.md). Referência do template original: [README.payload-template.md](README.payload-template.md).
 
