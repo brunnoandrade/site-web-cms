@@ -27,7 +27,7 @@ navegador ──► app Next.js ──► Postgres
 ```
 
 - **Conteúdo:** o site lê pela Local API do Payload ([src/lib/cms.ts](src/lib/cms.ts)), sem HTTP, e guarda em cache (`unstable_cache`) com tags. O proxy (tenant e política de URL) e o relay do live preview também rodam em processo. O único HTTP interno é o webhook de revalidação, usado por seed e migração, que rodam fora do servidor.
-- **Publicação:** os hooks do CMS chamam `POST /api/revalidate/` no site, que invalida as páginas e tags afetadas ([src/utilities/revalidateWeb.ts](src/utilities/revalidateWeb.ts)).
+- **Publicação:** os hooks do CMS chamam `POST /api/revalidate/` no site, que invalida as páginas e tags afetadas ([src/utilities/revalidateWeb.ts](src/utilities/revalidateWeb.ts)). O que estava no ar antes da mudança vem de [src/utilities/liveDocument.ts](src/utilities/liveDocument.ts), nunca do `previousDoc` do Payload: com rascunho pendente ele é o rascunho, e despublicar ou mudar o endereço deixava a página antiga no ar. Coleção nova com rascunhos usa `rememberLive` no `beforeChange`.
 - **Mídia:** as imagens saem direto do storage (`MEDIA_PUBLIC_URL`), sem passar pelo CMS.
 - **Se o banco ou o CMS cair:** como o site e o CMS são o mesmo processo, a resiliência vem do cache (ISR) e do fallback estático na CDN, não de processos separados.
 - **Build:** o build não precisa do banco nem do CMS no ar. As páginas são geradas no primeiro acesso (ISR).

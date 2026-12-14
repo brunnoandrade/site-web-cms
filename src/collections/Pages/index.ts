@@ -35,6 +35,7 @@ import { Testimonials } from '../../blocks/Testimonials/config'
 import { hero } from '@/heros/config'
 import { withStylePictures, withThumbnail } from '../../lib/designSystem/blockThumbnails'
 import { populatePublishedAt } from '../../hooks/populatePublishedAt'
+import { rememberLive } from '../../utilities/liveDocument'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
 import { clearHeroWithoutHero } from './hooks/clearHeroWithoutHero'
 import { revalidateDelete, revalidatePage } from './hooks/revalidatePage'
@@ -187,7 +188,7 @@ export const Pages: CollectionConfig<'pages'> = {
   ],
   hooks: {
     afterChange: [revalidatePage],
-    beforeChange: [clearHeroWithoutHero, populatePublishedAt],
+    beforeChange: [rememberLive, clearHeroWithoutHero, populatePublishedAt],
     afterDelete: [revalidateDelete],
   },
   versions: {

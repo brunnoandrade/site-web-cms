@@ -2,6 +2,7 @@ import type { CollectionAfterChangeHook, CollectionAfterDeleteHook } from 'paylo
 
 import type { Post } from '@/payload-types'
 
+import { isDraftOverLive, liveBefore } from '../../../utilities/liveDocument'
 import { revalidateWeb } from '../../../utilities/revalidateWeb'
 import { routablePath } from '@/utilities/routablePath'
 
@@ -14,10 +15,12 @@ export const revalidatePost: CollectionAfterChangeHook<Post> = async ({
   req,
 }) => {
   if (!req.context.disableRevalidate) {
+    const before = liveBefore<Post>(req, 'posts', doc.id, previousDoc)
+    if (await isDraftOverLive(req, 'posts', doc, before)) return doc
+
     const paths = new Set<string>()
     const current = await routablePath(req, 'posts', doc)
-    const previous =
-      previousDoc?._status === 'published' ? await routablePath(req, 'posts', previousDoc) : null
+    const previous = before ? await routablePath(req, 'posts', before) : null
 
     if (doc._status === 'published' && current) paths.add(current)
     // The previous URL, when the post moved (slug or category) or was unpublished.

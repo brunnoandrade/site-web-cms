@@ -6,6 +6,7 @@ import { iconField } from '@/fields/icon'
 import { link } from '@/fields/link'
 import { tenantName } from '@/fields/tenantName'
 import { revalidateHeader } from './hooks/revalidateHeader'
+import { rememberLive } from '../utilities/liveDocument'
 
 /**
  * One header per tenant: a collection handled as a global by the multi-tenant plugin
@@ -230,6 +231,7 @@ export const Header: CollectionConfig = {
   ],
   versions: layoutVersions,
   hooks: {
+    beforeChange: [rememberLive],
     afterChange: [revalidateHeader],
   },
 }

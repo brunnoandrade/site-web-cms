@@ -23,6 +23,7 @@ import { Code } from '../../blocks/Code/config'
 import { MediaBlock } from '../../blocks/MediaBlock/config'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
 import { revalidateDelete, revalidatePost } from './hooks/revalidatePost'
+import { rememberLive } from '../../utilities/liveDocument'
 
 import { seoTab } from '@/fields/seo'
 import { wpIdField } from '../../fields/wpId'
@@ -236,6 +237,7 @@ export const Posts: CollectionConfig<'posts'> = {
     },
   ],
   hooks: {
+    beforeChange: [rememberLive],
     afterChange: [revalidatePost],
     afterDelete: [revalidateDelete],
   },

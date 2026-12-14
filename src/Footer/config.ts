@@ -5,6 +5,7 @@ import { layoutPreview, layoutReadAccess, layoutVersions } from '@/fields/layout
 import { link } from '@/fields/link'
 import { tenantName } from '@/fields/tenantName'
 import { revalidateFooter } from './hooks/revalidateFooter'
+import { rememberLive } from '../utilities/liveDocument'
 
 /**
  * One footer per tenant: a collection handled as a global by the multi-tenant plugin
@@ -189,6 +190,7 @@ export const Footer: CollectionConfig = {
   ],
   versions: layoutVersions,
   hooks: {
+    beforeChange: [rememberLive],
     afterChange: [revalidateFooter],
   },
 }
