@@ -131,7 +131,8 @@ export async function proxy(request: NextRequest) {
   const response = NextResponse.rewrite(url)
   response.headers.set(
     'Content-Security-Policy',
-    `frame-ancestors ${frameAncestors({ SERVER_URL: process.env.SERVER_URL, ADMIN_HOST: adminHost })}`,
+    // object-src and base-uri do not depend on third-party scripts, so they are safe without nonces.
+    `frame-ancestors ${frameAncestors({ SERVER_URL: process.env.SERVER_URL, ADMIN_HOST: adminHost })}; object-src 'none'; base-uri 'self'`,
   )
   return response
 }

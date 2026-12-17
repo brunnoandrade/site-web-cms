@@ -21,13 +21,13 @@ describe('proxy: frame-ancestors', () => {
     vi.stubEnv('ADMIN_HOST', '')
     const res = await proxy(request('/sobre/'))
     expect(res.headers.get('content-security-policy')).toBe(
-      "frame-ancestors 'self' https://cms.hml.test",
+      "frame-ancestors 'self' https://cms.hml.test; object-src 'none'; base-uri 'self'",
     )
 
     vi.stubEnv('SERVER_URL', 'https://cms.prd.test')
     const res2 = await proxy(request('/sobre/'))
     expect(res2.headers.get('content-security-policy')).toBe(
-      "frame-ancestors 'self' https://cms.prd.test",
+      "frame-ancestors 'self' https://cms.prd.test; object-src 'none'; base-uri 'self'",
     )
   })
 })
