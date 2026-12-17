@@ -35,11 +35,12 @@ const generateDescription: GenerateDescription<Post | Page> = ({ doc }) => {
   return content ? excerpt(lexicalText((content as { root?: unknown }).root)) : ''
 }
 
-// Featured image of a post or hero image of a page (ids in the form data); videos do not count.
+// Featured image of a post (id in the form data). A page has none: its hero is a background, so
+// the site falls back to the property's share image (see documentSeo).
 const generateImage: GenerateImage<Post | Page> = ({ doc }) => {
   const id = (value: unknown) =>
     typeof value === 'object' && value ? (value as { id?: number | string }).id : value
-  const image = (doc as Partial<Post>)?.heroImage ?? (doc as Partial<Page>)?.hero?.media
+  const image = (doc as Partial<Post>)?.heroImage
   return (id(image) as string) ?? ''
 }
 

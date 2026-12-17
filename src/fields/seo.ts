@@ -18,8 +18,8 @@ const metaImage = {
   admin: {
     ...pluginImage.admin,
     description: t(
-      'Imagem do compartilhamento (WhatsApp, LinkedIn, Facebook, X) e do Google. Ideal: 1200×630. Vazia, o site usa a imagem de destaque ou do hero do documento, depois a padrão da propriedade.',
-      'Share image (WhatsApp, LinkedIn, Facebook, X) and Google. Ideal: 1200×630. Empty, the site uses the document’s featured or hero image, then the property default.',
+      'Imagem do compartilhamento (WhatsApp, LinkedIn, Facebook, X) e do Google. Ideal: 1200×630. Vazia, o site usa a imagem de destaque (posts) e, sem ela, a padrão da propriedade. O hero da página não é usado.',
+      'Share image (WhatsApp, LinkedIn, Facebook, X) and Google. Ideal: 1200×630. Empty, the site uses the post’s featured image, then the property default. A page hero is not used.',
     ),
   },
 } as UploadField

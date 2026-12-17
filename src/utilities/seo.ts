@@ -97,20 +97,21 @@ type SeoDoc = {
     image?: Media | number | null
   } | null
   heroImage?: Media | number | null
-  hero?: { media?: Media | number | null } | null
   content?: unknown
 }
 
 /**
  * What a page or post sends when its SEO tab is left empty: its own title; for posts the start of
- * the text; its featured image (post) or hero image (page).
+ * the text; its featured image (post). A page without its own image gets the property's default.
  */
 export const documentSeo = (doc?: SeoDoc | null) => ({
   title: doc?.meta?.title || doc?.title,
   description:
     doc?.meta?.description ||
     (doc?.content ? excerpt(lexicalText((doc.content as { root?: unknown }).root)) : undefined),
-  image: imageOf(doc?.meta?.image) ?? imageOf(doc?.heroImage) ?? imageOf(doc?.hero?.media),
+  // A page's hero is a layout background (often without the brand), so it is not a share image:
+  // pages fall back to the property's image. A post's featured image is its content.
+  image: imageOf(doc?.meta?.image) ?? imageOf(doc?.heroImage),
 })
 
 type Args = {

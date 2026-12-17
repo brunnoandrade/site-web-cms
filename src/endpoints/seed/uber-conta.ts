@@ -330,7 +330,6 @@ export async function seedUberConta({ payload, req, tenant, images, context }: A
         title: 'Receba seus ganhos na hora com a Uber Conta!',
         description:
           'Plataforma financeira integrada para motoristas e usuários, com soluções de conta digital, cartão, empréstimos, benefícios e serviços inteligentes.',
-        image: images[0].id,
       },
     }),
   })

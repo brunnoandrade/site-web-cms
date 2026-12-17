@@ -46,7 +46,7 @@ export const SharePreview: React.FC = () => {
     (value('meta.description') as string) ||
     (value('content') ? cut(text((value('content') as { root?: unknown }).root)) : '')
   const imageId =
-    idOf(value('meta.image')) ?? idOf(value('heroImage')) ?? idOf(value('hero.media')) ?? null
+    idOf(value('meta.image')) ?? idOf(value('heroImage')) ?? null
   const fromFallback = !value('meta.image') && imageId !== null
 
   const [loaded, setLoaded] = useState<{ id: unknown; src: string } | null>(null)
@@ -146,7 +146,7 @@ export const SharePreview: React.FC = () => {
       </div>
       {fromFallback && src && (
         <div style={{ color: '#9A9A9A', marginTop: 6, fontSize: 12 }}>
-          Imagem tirada do destaque/hero do documento (campo de imagem SEO vazio).
+          Imagem tirada do destaque do post (campo de imagem SEO vazio).
         </div>
       )}
     </div>

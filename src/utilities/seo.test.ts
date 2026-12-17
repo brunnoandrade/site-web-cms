@@ -133,10 +133,14 @@ describe('documentSeo', () => {
       title: 'Dicas',
       meta: { title: 'T', description: 'D', image: 3 },
       heroImage: img(7, { mimeType: 'video/mp4' }),
-      hero: { media: img(9) },
     })
     expect(seo).toMatchObject({ title: 'T', description: 'D' })
-    expect(seo.image).toMatchObject({ id: 9 })
+    expect(seo.image).toBeUndefined()
+  })
+
+  it('does not take a page hero as share image (the property default applies)', () => {
+    const seo = documentSeo({ title: 'Home', hero: { media: img(9) } } as never)
+    expect(seo.image).toBeUndefined()
   })
 })
 
