@@ -26,6 +26,21 @@ Corrigido no código (nada muda na tela):
 - Carrossel do blog: o título do card passou de `h4` para `h3`, porque vinha depois de um `h2` e pulava um nível. O estilo dos títulos é o mesmo na base.
 - Cards de atalho: `sizes` de acordo com a grade (uma coluna abaixo de 768px, duas a partir daí). Antes era `100vw`.
 
+### PageSpeed em UAT (Digio, home, mobile, 17/12/2026)
+
+`https://uat-wp-site-digio.cbssdigital.com.br/`: desempenho 53, acessibilidade 100, boas práticas 73, SEO 100. FCP 1,4 s, LCP 4,7 s, TBT 1.620 ms, CLS 0, SI 5,1 s.
+
+- **TBT (1.620 ms) é quase todo de terceiros**, dos quais o código só controla o momento de carga: GTM com 5 `gtag` extras (cerca de 1,5 s de avaliação de script e 1,1 MB), TikTok (330 ms), Facebook (320 ms), Hand Talk (410 KB), Insider (140 KB), Pinterest, Tail Target/Orbital, AppsFlyer, Kenshoo. GTM e Hand Talk já carregam ociosos (`Tracking`, `HandTalk`), mas o Lighthouse mede a janela inteira. O ganho está em enxugar o container do GTM (o mesmo do site atual) ou em carregar só após a primeira interação, e isso muda números de mídia: decisão de negócio.
+- **Boas práticas 73**, relatório completo (17/12/2026):
+  - **Cookie de terceiro** (`15894109.fls.doubleclick.net`, Floodlight) e **erros de console** vêm do container do GTM e de tags de mídia: 403 em `tag.navdmp.com` (Navegg) e `TypeError ... reading 'style'` em duas tags do GTM-536PM49 que procuram um elemento que não existe no site novo. Corrigir no container (mesmo do site atual), não no código.
+  - **404 em `/componentes/?_rsc=`**: algum link do conteúdo de UAT ainda aponta para a página de teste `componentes`, removida em 27/11/2026. Procurar o link no Cabeçalho, Rodapé e blocos de UAT e trocar (o seed já não o tem).
+  - **COOP**: `Cross-Origin-Opener-Policy: same-origin-allow-popups` (`next.config.ts`), para não quebrar popups de terceiros.
+  - **CSP**: `object-src 'none'` e `base-uri 'self'` entram junto com o `frame-ancestors` no proxy. `script-src` e Trusted Types continuam pendentes: exigem nonces e a lista de domínios do GTM, Meta, TikTok, AppsFlyer e Hand Talk; fazer em `Report-Only` primeiro (ver `docs/seguranca.md`).
+  - **HSTS `preload`**: não adicionado. Entrar na lista de preload é difícil de desfazer e vale para o domínio raiz e todos os subdomínios; decisão da infra/segurança da Digio antes da virada.
+- **Imagens**: 505 KiB em `/_next/image` e economia estimada de 456 KiB. Conferir `size` e prioridade das imagens da primeira tela dos blocos da home (regra em "Regras que saíram disso").
+- **Próprios, já conhecidos**: CSS bloqueante (110 ms, `inlineCss`), JavaScript legado (14 KiB, polyfills do Next), sem `preconnect` para a mídia.
+- **Cache**: os chunks próprios saem com TTL de 6 dias 23 h, ou seja, a CDN/ingress de UAT reescreve o `immutable` (mesma pendência do Uber Conta).
+
 Fora do código:
 
 - **Vídeo**: o `hero-mobile.mp4` enviado ao CMS de UAT tem 18 MB e o `solutions-mobile.mp4` tem 4 MB. Eles precisam ser comprimidos (comando em "Pendências") e enviados de novo.
