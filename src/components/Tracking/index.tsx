@@ -42,6 +42,13 @@ const isLocalHost = () =>
   process.env.NEXT_PUBLIC_TRACKING_ON_LOCALHOST !== 'true' &&
   /^(localhost|127\.0\.0\.1|\[::1\]|.*\.localhost)$/.test(window.location.hostname)
 
+/**
+ * True when the page runs inside an iframe (the CMS live preview). Comparing the window objects is
+ * allowed across origins; reading anything of the parent is not, and tags that try it fail with a
+ * SecurityError. Embedded pages never load tracking, whatever the draft cookie says.
+ */
+const isEmbedded = () => window.self !== window.top
+
 const storageKey = (tenant: string) => `consent:${tenant}`
 
 const CHANGE_EVENT = 'consent-change'
@@ -109,8 +116,14 @@ export const Tracking: React.FC<Props> = ({
     () => 'granted' as Choice | null,
   )
 
+  const embedded = useSyncExternalStore(
+    () => () => {},
+    isEmbedded,
+    () => false,
+  )
+
   useEffect(() => {
-    if (!enabled || isLocalHost()) return
+    if (!enabled || embedded || isLocalHost()) return
     const choice = consentBanner ? readChoice(tenant) : 'granted'
 
     window.dataLayer ??= []
@@ -141,9 +154,9 @@ export const Tracking: React.FC<Props> = ({
     return () => {
       if (window.cancelIdleCallback && typeof handle === 'number') window.cancelIdleCallback(handle)
     }
-  }, [enabled, tenant, gtmId, ga4Id, consentBanner])
+  }, [enabled, embedded, tenant, gtmId, ga4Id, consentBanner])
 
-  if (!enabled || !consentBanner || stored !== null) return null
+  if (!enabled || embedded || !consentBanner || stored !== null) return null
 
   const choose = (choice: Choice) => {
     try {
