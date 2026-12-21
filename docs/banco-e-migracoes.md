@@ -16,6 +16,27 @@ O Payload faz push sempre que `NODE_ENV` não é `production`. Por isso a causa 
 
 **Proteção:** o push só roda contra banco local (`localhost`, `127.0.0.1`, `::1` ou o serviço `postgres` do compose; regra em `src/utilities/localDatabase.ts`). Apontados para HML ou PRD, os scripts não alteram mais o schema. Para eles funcionarem, as migrações do código têm que estar aplicadas lá (o deploy faz isso).
 
+## Nova migração e troca de máquina
+
+Rotina para o schema chegar igual a todo lugar, sem criar o registro `dev` em HML ou PRD:
+
+1. Criar a migração **na máquina de desenvolvimento, com o banco local**: `npm run payload migrate:create <nome>`. Versionar o `.ts`, o `.json` (snapshot) e o `src/migrations/index.ts`: sem eles a imagem sobe sem as colunas novas.
+2. Provar a cadeia num banco vazio e descartável (nada de HML ou PRD):
+   ```bash
+   createdb tmp_check
+   DATABASE_URL='postgres://<usuario>:<senha>@127.0.0.1:5432/tmp_check' NODE_ENV=production npm run payload migrate
+   DATABASE_URL='postgres://<usuario>:<senha>@127.0.0.1:5432/tmp_check' npm run db:check   # OK e "Pendentes: nenhuma"
+   dropdb tmp_check
+   ```
+   `NODE_ENV=production` é o que impede o push. Em 18/12/2026 as 34 migrações passaram assim.
+3. Em HML e PRD, só o deploy aplica migrações (ou `NODE_ENV=production npm run payload migrate` uma vez, num job). Antes: snapshot e `npm run db:check` contra o banco do ambiente.
+
+**O que cria o registro `dev`:** qualquer comando do Payload sem `NODE_ENV=production` contra um banco que o código reconhece como local. A trava é por nome de host. Portanto:
+
+- **Túnel ou port-forward para HML/PRD** aparece como `localhost` e **passa pela trava**: com túnel aberto, rode só `db:check` (só leitura) ou `migrate` com `NODE_ENV=production`; nunca `dev`, `payload run`, `digio:*` ou `migrate:create`.
+- **Não copie o banco local** (dump) para HML ou PRD: ele traz o `dev`. Banco novo recebe o schema pelas migrações.
+- Banco local novo (outra máquina): subir o `docker compose` e rodar `npm run dev`; o push monta o schema e grava o `dev` só ali, o que é esperado. Para um banco local igual ao de HML, use `NODE_ENV=production npm run payload migrate` em vez do push.
+
 ## Antes de cada deploy em HML ou PRD
 
 ```bash
