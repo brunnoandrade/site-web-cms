@@ -67,7 +67,7 @@ export const VideoStepsBlock: React.FC<Props> = ({
                     key={step.id ?? i}
                   >
                     <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-white/20">
-                      <Icon className="size-5" name={step.icon ?? undefined} />
+                      <Icon className="size-5" solid name={step.icon ?? undefined} />
                     </span>
                     <p className="m-0 text-sm font-semibold leading-6 lg:text-base">
                       <Lines text={step.text} />

@@ -84,11 +84,11 @@ const WideCard: React.FC<{ item: Item }> = ({ item }) => (
         </span>
       </div>
       <div>
-        <h3 className="text-[1.75rem] font-normal leading-[1.2] md:text-[2.5rem] digio:ds-heading-2 digio:max-md:text-2xl digio:max-md:leading-7">
+        <h3 className="text-[1.75rem] font-normal leading-[1.2] md:text-[2.5rem] digio:ds-heading-2 digio:lg:!text-[2.5rem] digio:lg:!leading-[3rem] digio:max-md:text-2xl digio:max-md:leading-7">
           <Lines text={item.title} />
         </h3>
         {item.text && (
-          <p className="mt-4 text-sm font-medium opacity-90 md:mt-6 md:opacity-80 digio:max-md:text-xs digio:max-md:leading-5">
+          <p className="mt-4 text-sm font-medium opacity-90 md:mt-6 md:opacity-80 digio:lg:leading-6 digio:max-md:text-xs digio:max-md:leading-5">
             {item.text}
           </p>
         )}

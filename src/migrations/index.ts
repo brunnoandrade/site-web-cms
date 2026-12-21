@@ -29,6 +29,9 @@ import * as migration_20261201_160007_digio_credit_page from './20261201_160007_
 import * as migration_20261201_192042_post_faq from './20261201_192042_post_faq';
 import * as migration_20261201_193812_blog_migrations from './20261201_193812_blog_migrations';
 import * as migration_20261207_210831_rename_super_admin_to_root from './20261207_210831_rename_super_admin_to_root';
+import * as migration_20261217_203108_digio_spotlight_features from './20261217_203108_digio_spotlight_features';
+import * as migration_20261218_123633_hero_eyebrow_style from './20261218_123633_hero_eyebrow_style';
+import * as migration_20261218_174207_digio_install_mobile_icon from './20261218_174207_digio_install_mobile_icon';
 import * as migration_20261221_120000_tenant_role_ga from './20261221_120000_tenant_role_ga';
 
 export const migrations = [
@@ -186,6 +189,21 @@ export const migrations = [
     up: migration_20261207_210831_rename_super_admin_to_root.up,
     down: migration_20261207_210831_rename_super_admin_to_root.down,
     name: '20261207_210831_rename_super_admin_to_root',
+  },
+  {
+    up: migration_20261217_203108_digio_spotlight_features.up,
+    down: migration_20261217_203108_digio_spotlight_features.down,
+    name: '20261217_203108_digio_spotlight_features',
+  },
+  {
+    up: migration_20261218_123633_hero_eyebrow_style.up,
+    down: migration_20261218_123633_hero_eyebrow_style.down,
+    name: '20261218_123633_hero_eyebrow_style',
+  },
+  {
+    up: migration_20261218_174207_digio_install_mobile_icon.up,
+    down: migration_20261218_174207_digio_install_mobile_icon.down,
+    name: '20261218_174207_digio_install_mobile_icon'
   },
   {
     up: migration_20261221_120000_tenant_role_ga.up,

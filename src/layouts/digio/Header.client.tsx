@@ -159,13 +159,7 @@ export const HeaderClient: React.FC<{ data: Partial<Header> }> = ({ data }) => {
               <CMSLink
                 {...data.cta}
                 appearance="accent"
-                className="header-dark:hidden digio:h-10 digio:lg:h-12 max-lg:px-3 max-lg:text-xs lg:px-4"
-                size="sm"
-              />
-              <CMSLink
-                {...data.cta}
-                appearance="inverse"
-                className="hidden shadow-sm ring-1 ring-black/5 hover:bg-white/20 hover:text-white hover:shadow-none hover:ring-white/35 hover:backdrop-blur-sm header-dark:inline-flex digio:h-10 digio:lg:h-12 max-lg:px-3 max-lg:text-xs lg:px-4"
+                className="digio:h-10 digio:lg:h-12 max-lg:px-3 max-lg:text-xs lg:px-4"
                 size="sm"
               />
             </div>

@@ -70,6 +70,8 @@ const Tooth = createLucideIcon('Tooth', [
   ],
 ])
 
+import { solidIcons } from './solid'
+
 // Same names as the CMS icon lists (ICONS and HELP_ICONS in src/fields/icon.ts). Keep both lists in sync.
 const icons = {
   accessibility: Accessibility,
@@ -128,12 +130,20 @@ const icons = {
   'bookmark-check': BookmarkCheck,
   headset: Headset,
   hand: Hand,
+  'install-mobile': solidIcons['install-mobile']!,
 } as const
 
 export type IconName = keyof typeof icons
 
-/** Decorative icon (hidden from screen readers; the text next to it carries the meaning). */
-export const Icon: React.FC<{ name?: string | null } & LucideProps> = ({ name, ...props }) => {
-  const Component = name ? icons[name as IconName] : undefined
+/**
+ * Decorative icon (hidden from screen readers; the text next to it carries the meaning).
+ * `solid` draws the filled version, when the icon has one.
+ */
+export const Icon: React.FC<{ name?: string | null; solid?: boolean } & LucideProps> = ({
+  name,
+  solid,
+  ...props
+}) => {
+  const Component = name ? (solid && solidIcons[name]) || icons[name as IconName] : undefined
   return Component ? <Component aria-hidden focusable={false} {...props} /> : null
 }

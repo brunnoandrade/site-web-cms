@@ -231,6 +231,7 @@ export interface Page {
      */
     posterMobile?: (number | null) | Media;
     eyebrow?: string | null;
+    eyebrowStyle?: ('pill' | 'plain') | null;
     headerTone?: ('blue' | 'grey') | null;
     /**
      * Use uma foto larga (1920 × 864), com o assunto no centro e céu ou fundo liso atrás do texto.
@@ -329,7 +330,7 @@ export interface Page {
     title?: string | null;
     description?: string | null;
     /**
-     * Share image (WhatsApp, LinkedIn, Facebook, X) and Google. Ideal: 1200×630. Empty, the site uses the document’s featured or hero image, then the property default.
+     * Share image (WhatsApp, LinkedIn, Facebook, X) and Google. Ideal: 1200×630. Empty, the site uses the post’s featured image, then the property default. A page hero is not used.
      */
     image?: (number | null) | Media;
     /**
@@ -637,7 +638,7 @@ export interface Post {
     title?: string | null;
     description?: string | null;
     /**
-     * Share image (WhatsApp, LinkedIn, Facebook, X) and Google. Ideal: 1200×630. Empty, the site uses the document’s featured or hero image, then the property default.
+     * Share image (WhatsApp, LinkedIn, Facebook, X) and Google. Ideal: 1200×630. Empty, the site uses the post’s featured image, then the property default. A page hero is not used.
      */
     image?: (number | null) | Media;
     /**
@@ -805,6 +806,7 @@ export interface QuickLinksBlock {
               | 'bookmark-check'
               | 'headset'
               | 'hand'
+              | 'install-mobile'
             )
           | null;
         link?: {
@@ -1280,6 +1282,57 @@ export interface SpotlightBlock {
    * Keeps the Bradesco circle red under the blue glow. Uncheck when using another art.
    */
   keepCircle?: boolean | null;
+  /**
+   * When filled, they replace the text and the button.
+   */
+  features?:
+    | {
+        icon?:
+          | (
+              | 'credit-card'
+              | 'qr-code'
+              | 'wallet'
+              | 'piggy-bank'
+              | 'banknote'
+              | 'receipt'
+              | 'smartphone'
+              | 'shield-check'
+              | 'car'
+              | 'percent'
+              | 'gift'
+              | 'arrow-left-right'
+              | 'clock'
+              | 'landmark'
+              | 'wrench'
+              | 'dollar-sign'
+              | 'check'
+              | 'bar-chart'
+              | 'briefcase'
+              | 'users'
+              | 'id-card'
+              | 'heart'
+              | 'lock'
+              | 'laptop'
+              | 'accessibility'
+              | 'triangle-alert'
+              | 'diamond'
+              | 'tooth'
+              | 'bell'
+              | 'circle-check'
+              | 'calendar'
+              | 'user'
+              | 'file-text'
+              | 'log-out'
+              | 'bookmark-check'
+              | 'headset'
+              | 'hand'
+            )
+          | null;
+        title: string;
+        text?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   text?: string | null;
   enableLink?: boolean | null;
   buttonIcon?:
@@ -2130,7 +2183,7 @@ export interface FinalCtaBlock {
    * Optional white image with transparent background (PNG or WebP). Defaults to the Digio logo.
    */
   watermark?: (number | null) | Media;
-  link: {
+  link?: {
     type?: ('reference' | 'custom') | null;
     newTab?: boolean | null;
     reference?:
@@ -2143,7 +2196,7 @@ export interface FinalCtaBlock {
           value: number | Post;
         } | null);
     url?: string | null;
-    label: string;
+    label?: string | null;
   };
   /**
    * Identifier for in-page links. E.g. "solutions": a link to #solutions scrolls to this section. Lowercase letters, numbers and hyphens only.
@@ -3279,6 +3332,7 @@ export interface PagesSelect<T extends boolean = true> {
         poster?: T;
         posterMobile?: T;
         eyebrow?: T;
+        eyebrowStyle?: T;
         headerTone?: T;
         photoCover?: T;
         simulator?:
@@ -3547,6 +3601,14 @@ export interface SpotlightBlockSelect<T extends boolean = true> {
   image?: T;
   heading?: T;
   keepCircle?: T;
+  features?:
+    | T
+    | {
+        icon?: T;
+        title?: T;
+        text?: T;
+        id?: T;
+      };
   text?: T;
   enableLink?: T;
   buttonIcon?: T;

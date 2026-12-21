@@ -121,7 +121,7 @@ export const FaqTabsClient: React.FC<{
                       className={cn(
                         'flex w-full items-center justify-between gap-4 py-5 text-left text-sm font-semibold transition-colors duration-300 group-hover:text-[var(--faq-tabs-active,#1a51eb)] focus-visible:text-[var(--faq-tabs-active,#1a51eb)] lg:text-base',
                         expanded && !expandAll
-                          ? 'text-[var(--faq-tabs-active,#1a51eb)]'
+                          ? 'text-[var(--faq-tabs-open,var(--faq-tabs-active,#1a51eb))]'
                           : 'text-navy-900',
                       )}
                       data-track-action="duvida"

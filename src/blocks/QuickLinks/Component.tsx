@@ -95,7 +95,7 @@ export const QuickLinksBlock: React.FC<
                   {(items ?? []).map((item, i) => (
                     <li key={item.id ?? i}>
                       <CMSLink {...item.link} appearance="inline" className={pill} label={null}>
-                        <Icon className="size-3.5" name={item.icon ?? undefined} />
+                        <Icon className="size-3.5" solid name={item.icon ?? undefined} />
                         {item.label}
                       </CMSLink>
                     </li>

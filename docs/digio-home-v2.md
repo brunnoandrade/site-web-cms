@@ -29,7 +29,7 @@ Destinos no site atual (só a home passa para o CMS), pendências e o comando `n
 
 | # | Seção | Bloco | Situação |
 |---|---|---|---|
-| 1 | Cabeçalho | `header` + layout `digio` | Feito, **duas versões**, como no protótipo: o cabeçalho rola junto com a página (não é fixo) e **mantém a versão do topo**, sem trocar ao rolar. Página com hero (`data-header-hero`): pílula azul translúcida, texto e logo brancos, CTA branco. Demais páginas: pílula clara com borda, texto e logo azuis, CTA vermelho. Só CSS (variante `header-dark` no `globals.css`), sem piscar. Redimensionar a janela por 1024px não pode animar cores: as cores da pílula interna valem em todas as larguras (abaixo de 1024px coincidem com as da pílula externa), a transição só existe a partir de 1024px e o mega menu fecha ao encolher. Botão em destaque: 48px de altura e 16px de recuo lateral a partir de 1024px (198×48 com "Crédito do Trabalhador" em 1280px, como no `desktop.pdf`); no celular, 40px. Painel do celular segue a versão. **Mega menu** (desktop): cada item com seta abre, ao passar o mouse ou clicar/Enter, um painel sob a pílula: categorias à esquerda (título grande, botão da categoria ativa com borda azul-marinho, hover vermelho), itens da categoria no meio (ícone, título, descrição; hover azul) e card de destaque à direita. **Com o menu aberto o cabeçalho assume a versão clara mesmo sobre o hero** (pílula clara com borda, CTA vermelho, item aberto em azul): o atributo `data-menu-open` desliga a variante `header-dark`. Esc, clique fora ou tirar o mouse fecham. Campos no CMS: `navItems[].mega.categories` (nome + itens com ícone, descrição e link), botão vermelho opcional ao fim da lista (`footerLink`, ex.: "Ver tudo") e, no cabeçalho, o card `promo` (imagem, ícone, título, link). No celular, cada menu vira uma sanfona de categorias (sem desenho; ajustar quando houver). Links do seed apontam para `/` até as páginas existirem; a foto do card cobre o card inteiro, sem degradê nem zoom (`menu-promo-card.png`, 1012×1293, recorte do original 1127×1293 da foto do consignado). O layout Uber Conta segue usando `mega.groups`. |
+| 1 | Cabeçalho | `header` + layout `digio` | Feito, **duas versões**, como no protótipo: o cabeçalho rola junto com a página (não é fixo) e **mantém a versão do topo**, sem trocar ao rolar. Página com hero (`data-header-hero`): pílula azul translúcida, texto e logo brancos, CTA vermelho (branco até 18/12/2026). Demais páginas: pílula clara com borda, texto e logo azuis, CTA vermelho. Só CSS (variante `header-dark` no `globals.css`), sem piscar. Redimensionar a janela por 1024px não pode animar cores: as cores da pílula interna valem em todas as larguras (abaixo de 1024px coincidem com as da pílula externa), a transição só existe a partir de 1024px e o mega menu fecha ao encolher. Botão em destaque: 48px de altura e 16px de recuo lateral a partir de 1024px (198×48 com "Crédito do Trabalhador" em 1280px, como no `desktop.pdf`); no celular, 40px. Painel do celular segue a versão. **Mega menu** (desktop): cada item com seta abre, ao passar o mouse ou clicar/Enter, um painel sob a pílula: categorias à esquerda (título grande, botão da categoria ativa com borda azul-marinho, hover vermelho), itens da categoria no meio (ícone, título, descrição; hover azul) e card de destaque à direita. **Com o menu aberto o cabeçalho assume a versão clara mesmo sobre o hero** (pílula clara com borda, CTA vermelho, item aberto em azul): o atributo `data-menu-open` desliga a variante `header-dark`. Esc, clique fora ou tirar o mouse fecham. Campos no CMS: `navItems[].mega.categories` (nome + itens com ícone, descrição e link), botão vermelho opcional ao fim da lista (`footerLink`, ex.: "Ver tudo") e, no cabeçalho, o card `promo` (imagem, ícone, título, link). No celular, cada menu vira uma sanfona de categorias (sem desenho; ajustar quando houver). Links do seed apontam para `/` até as páginas existirem; a foto do card cobre o card inteiro, sem degradê nem zoom (`menu-promo-card.png`, 1012×1293, recorte do original 1127×1293 da foto do consignado). O layout Uber Conta segue usando `mega.groups`. |
 | 2 | Hero | hero `brand` (reescrito) | Feito: foto à direita (acima do texto no celular), título com parte em negrito, 2 CTAs, aviso legal. Campos novos: texto acima do título, imagem do celular e card do simulador. As imagens de todas as heros não podem ser arrastadas (`draggable={false}`, nas duas propriedades). |
 | 3 | Simulador | card do hero `brand` (grupo `simulator`) | Feito, **com cálculo**: o salário é digitado (máscara em centavos) e o valor atualiza a cada dígito; botão leva ao produto (ver Decisões). |
 | 4 | "Do que você precisa?" | bloco novo `quickLinks` | Feito: painel flutuante sobre o hero no desktop; seção com grade 2×2 no celular. Hover (Digio): atalho com borda e texto vermelhos; lupa com fundo branco e ícone vermelho. A lupa abre a caixa de busca da direita para a esquerda; X, Esc ou um clique fora da caixa fecham no sentido contrário (no clique fora o foco fica onde a pessoa clicou; selecionar o texto e soltar fora não fecha). **O título "Temos tudo pra você / Do que você precisa?" continua visível**: no desktop a caixa cobre só os atalhos; no celular (sem desenho) abre numa linha abaixo do título. Com **Buscar na Central de Ajuda** (padrão da home), a caixa sugere perguntas e abre a página escolhida (`docs/central-de-ajuda-digio.md`); sem a opção, Enter vai para o destino configurado no bloco, com `?q=`. |
@@ -151,6 +151,73 @@ Seções 7, 9, 10, 11 e 12 conferidas por diferença de pixels entre o PDF antig
 - Hover do card largo (a captura só mostra o do card alto): mantido azul com o botão "Conhecer".
 - Foto do card "Crédito do Trabalhador" no celular (o `mobile.pdf` ainda usa a do cartão com notas).
 
+## De-para: layout de 17/12/2026 (`desktop (1).pdf`, 1280 × 7646)
+
+Só o computador foi conferido; o `mobile.pdf` desta rodada não foi recebido. A altura caiu de 8469 para 7646 (a seção do app saiu). Os originais das fotos estão embutidos no PDF em JPEG (extraídos lendo os streams `DCTDecode`, sem ferramenta extra); o `scripts` não tem rotina para isso.
+
+| # | Seção | Antes | Agora | Como ficou |
+|---|---|---|---|---|
+| 1 | Cabeçalho | menu e CTA | igual | Nenhuma |
+| 2 | Hero | "Simule seu **crédito** pelo celular", simulador, 2 botões, aviso legal, foto da mulher de camisa vermelha | "Somos o Digio" / "Cuidar do seu dinheiro ficou **mais simples.**", "O Digio é um banco 100% digital. Resolva tudo pelo app, sem burocracia.", **1 botão** ("Conhecer os produtos"), **sem simulador e sem aviso**, foto nova (mulher de suéter com caneca vermelha) | Seed: texto acima do título, 1 link, `simulator.enabled: false` (os dados continuam salvos), aviso vazio, fotos `hero-home*.jpg` (nome novo: o seed reaproveita mídia de mesmo nome, então trocar o arquivo sem trocar o nome não atualiza o CMS) |
+| 3 | Do que você precisa? | "Temos tudo pra você"; Empréstimos, Cartão e Conta, Seguros e Assistências, Baixar o app | "**Produtos pra você**"; Empréstimos, **Cartão de Crédito**, **Consignados**, **Oportunidades** + lupa | Seed (conteúdo) |
+| 4 | Tudo o que você precisa | igual | igual | Nenhuma |
+| 5 | Simule o valor (`videoSteps`) | igual | igual | Nenhuma |
+| 6 | Carrossel | "Mais produtos pra você" (Consignado Público, Cartão, Conta, Descontinho, Plano, Empréstimo pessoal, FGTS) | "**Oportunidades** pra você": **MGM - Indique seus amigos** ("Indicar"), Descontinho, **Benefícios exclusivos**, Conta digital ("Abrir conta"), Cartão de crédito ("Solicitar cartão", o que aparece cortado à esquerda) | Seed (conteúdo). Foto nova do MGM (`home-mgm.jpg`); Benefícios usa a foto do casal no sofá já existente |
+| 7 | Seu banco na palma da mão (`appPromo`) | fotos, avatares, benefícios e botão | **removida** (a frase só volta na chamada final) | Seed: bloco fora da home. O bloco continua no código |
+| 8 | Banner Bradesco (`spotlight`) | "A solidez do Bradesco. **A praticidade do Digio.**", texto e botão "Baixar o app" | "**A praticidade do digio.** A solidez do Bradesco.", **sem botão**, com dois benefícios ao lado: "Seu dinheiro sob controle" e "Crédito acessível e descomplicado" | **Campo novo** `features` (ícone, título, texto) no bloco; quando preenchido, substitui o texto e o botão. Migração `digio_spotlight_features` |
+| 9 | Blog | igual | igual (ainda com "Description" no desenho) | Nenhuma |
+| 10 | FAQ | igual | igual | Nenhuma |
+| 11 | Chamada final | título, texto, botão "Baixar app" | título e texto; **o desenho não mostra botão** | **Não alterado**: o campo de link é obrigatório; confirmar com o design se o botão sai |
+| 12 | Rodapé | igual | igual | Nenhuma |
+
+Para aplicar em um CMS que já tem a home: `npm run digio:home` (sobrescreve o conteúdo; só local) ou editar no admin. Fora do local, rodar antes a migração `digio_spotlight_features`.
+
+### Espaçamento do hero sem simulador e sem aviso
+
+O hero reserva espaço embaixo para o card do simulador e o aviso legal. Sem os dois, o `BrandHero` marca a seção com `data-no-disclaimer` e o `digio.css` usa outras proporções (`--hero-top`/`--hero-bottom`) quando o hero é seguido pela barra de atalhos: texto 45px mais alto e barra 75px mais baixa, que é o desenho do PDF de 17/12/2026 a 1280px (botão a 169px da barra). Com card ou aviso, valem as proporções anteriores. Só vale de 1024px para cima; o celular não mudou.
+
+### Texto acima do título e simulador no admin
+
+- **Texto acima do título** (hero, aba Hero): campo "Estilo do texto acima do título", **Com fundo (pílula)** ou **Sem fundo (texto simples)**. Padrão: com fundo, então páginas já salvas não mudam. Home: sem fundo (como no PDF de 17/12/2026); Crédito do Trabalhador: com fundo. Migração `hero_eyebrow_style`.
+- **Simulador**: os campos só aparecem no admin com "Mostrar o simulador" marcado; desmarcado, ficam escondidos e os valores continuam salvos.
+
+### A confirmar com o design
+
+- Destinos de "MGM - Indique seus amigos", "Benefícios exclusivos" e "Oportunidades" (ficaram `/`, provisórios).
+- Ícones dos atalhos (Consignados e Oportunidades) e do card MGM.
+- Foto do hero: a nova tem proporção 3:2 (1536 × 1024) e a anterior era mais alta; conferir o enquadramento a 1280, 1440 e 1920px (`photoCover` continua desligado).
+- Cards do carrossel fora da tela (o desenho mostra só os dois das pontas).
+- Celular: aguardando o `mobile.pdf` desta rodada.
+
+## De-para: layout de 18/12/2026 (`desktop (2).pdf`, 1280 × 7646)
+
+Frente ao `desktop (1).pdf`, só mudou uma coisa (diferença de pixels): as **duas linhas divisórias** dos benefícios do banner Bradesco agora aparecem. A conferência abaixo compara o (2) com a home local a 1280px. A tabela registra o estado **antes** da correção.
+
+| # | Seção | PDF | Site local |
+|---|---|---|---|
+| 1 | Cabeçalho sobre o hero | CTA vermelho | CTA branco (`Header.client.tsx`, de propósito até aqui) |
+| 2 | Card "Crédito do Trabalhador" | título 40px, texto com entrelinha 24px | 32px e 20px |
+| 3 | Vídeo com passos, título | "Simule o valor / e as condições" | "Simule o valor e / as condições" |
+| 4 | Carrossel | setas abaixo dos cards | setas acima |
+| 5 | Banner Bradesco | divisórias nos benefícios | sem divisórias |
+| 6 | FAQ, pergunta aberta | azul-marinho; "Conhecer o Digio" em linha própria | azul; link na mesma linha |
+| 7 | Chamada final | sem botão; degradê mais suave e marca d'água discreta | botão "Baixar app" (link obrigatório no bloco); faixa azul mais clara e marca d'água forte |
+| 8 | Ícones (atalhos, passos, benefícios, carrossel) | preenchidos, alguns com outro desenho | de contorno |
+| 9 | Vídeo, Bradesco e FAQ | de borda a borda, sem cantos | cantos arredondados (margem de 8px nas duas primeiras: decisão de 26/11/2026) |
+| 10 | Rodapé | sem crédito | "Em parceria com a Orbital" |
+| 11 | Detalhes | textos do hero mais pesados; descrição do blog em 1 linha | peso menor, título 14px mais baixo; descrição em 3 linhas |
+
+Não conferidos: celular (sem `mobile.pdf`), mega menus, hover e links.
+
+### Aplicado em 18/12/2026
+
+- Itens 1 a 8 corrigidos, só em blocos e no layout da Digio. O CTA do cabeçalho é vermelho também sobre o hero.
+- **Ícones preenchidos**: `src/components/Icon/solid.tsx`, usados com `<Icon solid />` nos atalhos, passos do vídeo, benefícios e carrossel (só os ícones desenhados ali; os demais seguem de contorno). Ícone novo "Baixar no celular" na barra de atalhos (migração `digio_install_mobile_icon`).
+- **Chamada final**: o botão passou a ser opcional e saiu da home.
+- **Item 9 (cantos arredondados)**: não mexer, por decisão de 18/12/2026.
+- **Item 10**: o crédito "Em parceria com a Orbital" saiu dos rodapés das duas propriedades (seed e CMS local). O campo "Crédito" continua existindo.
+- **Outros ambientes**: rodar a migração e, no admin, limpar o campo "Crédito" de cada rodapé, ajustar a home (quebra do título do vídeo, botão da chamada final, ícones) e pôr o link "Conhecer o Digio" em parágrafo próprio na pergunta "O que é o Digio?".
+
 ## Mostrar ou esconder o simulador
 
 No admin: a página (Home) → aba **Hero** → grupo **Simulador** → caixa **Mostrar o simulador** → publicar. Desmarcada, o hero fica sem o card e os campos continuam salvos. O **aviso legal** do hero é um campo separado: o texto atual cita a simulação e precisa ser ajustado à mão quando o simulador estiver escondido.
@@ -174,7 +241,7 @@ Testado com o perfil **editor** da Digio: salvar home, cabeçalho e rodapé; cri
 ### O que foi corrigido
 
 - Os links "Saber mais" do aviso legal e o botão do simulador eram obrigatórios: não dava para criar uma página com o hero da Digio sem eles, nem remover o primeiro. `link()` ganhou a opção `required: false`.
-- O "Saber mais" era salvo e não aparecia no site. Agora aparece.
+- O "Saber mais" era salvo e não aparecia no site. Agora aparece, mas só junto do texto do aviso: sem texto, o "Saber mais" não é exibido (17/12/2026).
 - O layout Digio ignorava as logos do cabeçalho e do rodapé e a imagem no lugar do texto nos links do rodapé.
 - No celular, o botão do fim do mega menu (ex.: "Ver tudo") não aparecia.
 - Viraram campos: "Categorias" (mega menu), "Siga o Digio", texto da caixa de busca, ícone do botão do banner Bradesco, marca d'água da chamada final e textos do banner de cookies. Vazios, valem os textos anteriores.

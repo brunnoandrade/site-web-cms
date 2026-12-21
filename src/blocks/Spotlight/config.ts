@@ -44,6 +44,23 @@ export const Spotlight: Block = {
         ),
       },
     },
+    {
+      name: 'features',
+      label: t('Benefícios (ao lado do título)', 'Benefits (beside the heading)'),
+      type: 'array',
+      maxRows: 4,
+      admin: {
+        description: t(
+          'Com benefícios, eles aparecem no lugar do texto e do botão.',
+          'When filled, they replace the text and the button.',
+        ),
+      },
+      fields: [
+        iconField({ name: 'icon', label: t('Ícone', 'Icon'), defaultValue: 'bar-chart' } as never),
+        { name: 'title', label: t('Título', 'Title'), type: 'text', required: true },
+        { name: 'text', label: t('Texto', 'Text'), type: 'textarea' },
+      ],
+    },
     { name: 'text', label: t('Texto', 'Text'), type: 'textarea' },
     { name: 'enableLink', label: t('Com botão', 'With button'), type: 'checkbox' },
     iconField({

@@ -68,6 +68,8 @@ const PRODUCTS: Record<string, string> = {
   'Consignado INSS': URLS.consignado,
   'Consignado Público': URLS.consignado,
   'Cartão de crédito': URLS.card,
+  'Cartão de Crédito': URLS.card,
+  Consignados: URLS.consignado,
   'Conta digital': URLS.account,
   Descontinho: URLS.descontinho,
   'Plano odontológico': URLS.dental,

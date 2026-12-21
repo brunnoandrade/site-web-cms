@@ -1,6 +1,6 @@
 import type { Block } from 'payload'
 
-import { iconField } from '../../fields/icon'
+import { iconField, SHORTCUT_ICONS } from '../../fields/icon'
 import { link } from '../../fields/link'
 import { t } from '../../utilities/labels'
 
@@ -25,7 +25,9 @@ export const QuickLinks: Block = {
       maxRows: 6,
       fields: [
         { name: 'label', label: t('Texto', 'Label'), type: 'text', required: true },
-        iconField(),
+        iconField({
+          options: SHORTCUT_ICONS.map(({ value, label }) => ({ value, label })),
+        } as never),
         link({ appearances: false, disableLabel: true }),
       ],
     },

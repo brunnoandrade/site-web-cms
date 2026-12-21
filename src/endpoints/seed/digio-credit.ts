@@ -81,6 +81,7 @@ export async function seedDigioCredit(payload: Payload) {
     headerTone: 'grey' as const,
     photoCover: true,
     eyebrow: 'Consignado privado',
+    eyebrowStyle: 'pill' as const,
     richText: heroText(),
     links: [{ link: simulate('Simular crédito') }, { link: whatsapp }],
     media: await media(

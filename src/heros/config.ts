@@ -11,6 +11,10 @@ import { link } from '@/fields/link'
 import { linkGroup } from '@/fields/linkGroup'
 import { t } from '../utilities/labels'
 
+/** The simulator fields only show in the admin while "Mostrar o simulador" is checked. */
+const SIM_VISIBLE = (_: unknown, siblingData: { enabled?: boolean }) =>
+  Boolean(siblingData?.enabled)
+
 export const hero: Field = {
   name: 'hero',
   type: 'group',
@@ -173,7 +177,21 @@ export const hero: Field = {
       name: 'eyebrow',
       label: 'Texto acima do título',
       type: 'text',
-      admin: { condition: (_, { type } = {}) => type === 'brand' },
+      admin: { condition: (_, { type } = {}) => type === 'brand', width: '50%' },
+    },
+    {
+      name: 'eyebrowStyle',
+      label: 'Estilo do texto acima do título',
+      type: 'select',
+      defaultValue: 'pill',
+      options: [
+        { label: 'Com fundo (pílula)', value: 'pill' },
+        { label: 'Sem fundo (texto simples)', value: 'plain' },
+      ],
+      admin: {
+        condition: (_, { type } = {}) => type === 'brand',
+        width: '50%',
+      },
     },
     {
       name: 'headerTone',
@@ -209,25 +227,31 @@ export const hero: Field = {
       },
       fields: [
         { name: 'enabled', label: 'Mostrar o simulador', type: 'checkbox' },
-        { name: 'title', label: 'Título', type: 'text' },
-        { name: 'question', label: 'Pergunta', type: 'text' },
+        { name: 'title', label: 'Título', type: 'text', admin: { condition: SIM_VISIBLE } },
+        { name: 'question', label: 'Pergunta', type: 'text', admin: { condition: SIM_VISIBLE } },
         {
           name: 'example',
           label: 'Valor de exemplo',
           type: 'text',
-          admin: { description: 'Valor inicial do campo. Ex.: R$ 1.500,00' },
+          admin: {
+            condition: SIM_VISIBLE,
+            description: 'Valor inicial do campo. Ex.: R$ 1.500,00',
+          },
         },
         {
           name: 'resultLabel',
           label: 'Texto do resultado',
           type: 'text',
-          admin: { description: 'Ex.: Você recebe até' },
+          admin: { condition: SIM_VISIBLE, description: 'Ex.: Você recebe até' },
         },
         {
           name: 'resultValue',
           label: 'Valor do resultado',
           type: 'text',
-          admin: { description: 'Só aparece sem o cálculo. Ex.: R$ 14.850,00' },
+          admin: {
+            condition: SIM_VISIBLE,
+            description: 'Só aparece sem o cálculo. Ex.: R$ 14.850,00',
+          },
         },
         {
           name: 'marginPercent',
@@ -235,27 +259,35 @@ export const hero: Field = {
           type: 'number',
           min: 0,
           max: 100,
-          admin: { description: 'Ex.: 35' },
+          admin: { condition: SIM_VISIBLE, description: 'Ex.: 35' },
         },
         {
           name: 'monthlyRatePercent',
           label: 'Taxa de juros (% ao mês)',
           type: 'number',
           min: 0,
-          admin: { description: 'Ex.: 2,4. O cálculo não inclui IOF, tarifas nem seguro.' },
+          admin: {
+            condition: SIM_VISIBLE,
+            description: 'Ex.: 2,4. O cálculo não inclui IOF, tarifas nem seguro.',
+          },
         },
         {
           name: 'termMonths',
           label: 'Prazo (meses)',
           type: 'number',
           min: 1,
+          admin: { condition: SIM_VISIBLE },
           validate: (value: number | null | undefined) =>
             value == null || (Number.isInteger(value) && value > 0) || 'Use um número inteiro.',
         },
         link({
           appearances: false,
           required: false,
-          overrides: { name: 'button', label: 'Botão (ex.: "Simular")' },
+          overrides: {
+            name: 'button',
+            label: 'Botão (ex.: "Simular")',
+            admin: { condition: SIM_VISIBLE },
+          },
         }),
       ],
     },

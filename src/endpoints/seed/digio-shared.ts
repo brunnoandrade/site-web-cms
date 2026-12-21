@@ -33,11 +33,11 @@ export const paragraph = (text: string, link?: { label: string; url: string }) =
     indent: 0,
     version: 1,
     children: [
-      block('paragraph', { textFormat: 0 }, [
-        node(text),
-        ...(link
-          ? [
-              node(' '),
+      block('paragraph', { textFormat: 0 }, [node(text)]),
+      // The link goes on its own line.
+      ...(link
+        ? [
+            block('paragraph', { textFormat: 0 }, [
               {
                 type: 'link',
                 direction: 'ltr',
@@ -47,9 +47,9 @@ export const paragraph = (text: string, link?: { label: string; url: string }) =
                 fields: { linkType: 'custom', newTab: false, url: link.url },
                 children: [node(link.label)],
               },
-            ]
-          : []),
-      ]),
+            ]),
+          ]
+        : []),
     ],
   },
 })

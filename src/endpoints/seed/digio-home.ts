@@ -30,16 +30,16 @@ const heroText = () =>
       version: 1,
       children: [
         block('heading', { tag: 'h1' }, [
-          node('Simule seu '),
+          node('Cuidar do seu '),
           { type: 'linebreak', version: 1 } as never,
-          node('crédito ', true),
+          node('dinheiro ficou '),
           { type: 'linebreak', version: 1 } as never,
-          node('pelo celular'),
+          node('mais simples.', true),
         ]),
         block('paragraph', { textFormat: 0 }, [
-          node(
-            'O Digio é um banco 100% digital. Abra sua conta e resolva tudo pelo app, sem burocracia.',
-          ),
+          node('O Digio é um banco 100% digital.'),
+          { type: 'linebreak', version: 1 } as never,
+          node('Resolva tudo pelo app, sem burocracia.'),
         ]),
       ],
     },
@@ -49,8 +49,14 @@ export async function seedDigioHome(payload: Payload) {
   const tenant = await digioTenant(payload)
   const { media, ensure } = tenantContent(payload, tenant)
 
-  const faq = (question: string, answer: string, link?: { label: string; url: string }) =>
-    ensure('faqs', 'question', question, { question, answer: paragraph(answer, link) })
+  // Creates the question or, when it already exists, refreshes its answer (this seed is the initial
+  // load: it overwrites the home content).
+  const faq = async (question: string, answer: string, link?: { label: string; url: string }) => {
+    const data = { question, answer: paragraph(answer, link) }
+    const id = await ensure('faqs', 'question', question, data)
+    await payload.update({ collection: 'faqs', id, data: data as never })
+    return id
+  }
 
   const clientFaqs = [
     await faq(
@@ -62,11 +68,17 @@ export async function seedDigioHome(payload: Payload) {
       'O Digio é confiável?',
       'Sim. O Digio é uma instituição financeira do Grupo Bradesco.',
     ),
+    // Legal to confirm: the mechanics of the payroll discount.
     await faq(
       'Meu empregador fica sabendo do empréstimo?',
-      '[Texto a confirmar com o jurídico: regras do Crédito do Trabalhador.]',
+      'Você simula e contrata direto com o Digio, pelo celular, sem intermediação do seu empregador. Como as parcelas são descontadas direto da folha de pagamento, a empresa recebe a informação do desconto para repassar o valor ao banco.',
     ),
-    await faq('O cartão Digio Gold tem anuidade?', '[Texto a confirmar: condições da anuidade.]'),
+    // Source: Central de Ajuda ("O Cartão Digio tem anuidade?"). Legal to confirm for the Gold card.
+    await faq(
+      'O cartão Digio Gold tem anuidade?',
+      'O cartão Digio pode ter anuidade, de acordo com o seu perfil. Confira as condições na Central de Ajuda.',
+      { label: 'Ver condições', url: '/central-de-ajuda/' },
+    ),
     await faq('Como abrir a conta Digio?', 'Baixe o app do Digio e siga o passo a passo.'),
     await faq(
       'O Digio pede senha ou código por telefone?',
@@ -74,13 +86,19 @@ export async function seedDigioHome(payload: Payload) {
     ),
     await faq('Como falar com o Digio?', 'Pelo app, pela Central de Atendimento ou pelo SAC.'),
   ]
-  // Placeholder: the second tab is not in the design capture.
+  // Sources: Central de Ajuda (fatura, ajuste de limite, perda e roubo do cartão).
   const customerFaqs = [
-    await faq('Como acesso minha fatura?', '[Placeholder: resposta da aba "Já sou cliente".]'),
-    await faq('Como altero meu limite?', '[Placeholder: resposta da aba "Já sou cliente".]'),
+    await faq(
+      'Como acesso minha fatura?',
+      'Na página inicial do app, role a página até a área Fatura, abaixo de Meus cartões. Ali você vê os lançamentos e o vencimento, e pode pagar ou parcelar.',
+    ),
+    await faq(
+      'Como altero meu limite?',
+      'No app, abra o Menu e escolha Ajuste de limite. Lá você pede um novo limite máximo, enviando um comprovante de renda, e liga ou desliga o limite automático. A análise leva até 7 dias úteis e a resposta chega por e-mail.',
+    ),
     await faq(
       'Como peço a segunda via do cartão?',
-      '[Placeholder: resposta da aba "Já sou cliente".]',
+      'Se você perdeu o cartão ou ele foi roubado, abra o Menu do app e escolha Perda/Roubo. O cartão atual é cancelado na hora e um novo é enviado ao endereço cadastrado.',
     ),
   ]
 
@@ -89,21 +107,25 @@ export async function seedDigioHome(payload: Payload) {
 
   const hero = {
     type: 'brand' as const,
+    eyebrow: 'Somos o Digio',
+    eyebrowStyle: 'plain' as const,
+    headerTone: 'grey' as const,
     richText: heroText(),
-    links: [
-      { link: custom('Abrir conta', '/') },
-      { link: custom('Conhecer os produtos', '#produtos') },
-    ],
-    media: await media('hero-full.jpg', 'Mulher segurando um celular com a capinha do Digio'),
+    links: [{ link: custom('Conhecer os produtos', '#produtos') }],
+    media: await media(
+      'hero-home.jpg',
+      'Mulher sorrindo segurando um celular e uma caneca vermelha',
+    ),
     // Crop of the same photo with the woman centered, for screens below 1024px.
     mediaMobile: await media(
-      'hero-full-mobile.jpg',
-      'Mulher segurando um celular com a capinha do Digio',
+      'hero-home-mobile.jpg',
+      'Mulher sorrindo segurando um celular e uma caneca vermelha',
     ),
-    disclaimer:
-      'Sujeito à análise de crédito e elegibilidade. A parcela respeita o limite de [35%] do salário líquido. Simulação com [prazo] meses, taxa de [x]% ao mês e CET (Custo Efetivo Total) de [x]% ao mês. Atualizado em [data].',
+    // The 2026-12 design has no simulator and no legal notice in the hero; the simulator data stays
+    // here so it can be turned back on in the admin (hero > Simulador > Mostrar o simulador).
+    disclaimer: '',
     simulator: {
-      enabled: true,
+      enabled: false,
       title: 'Crédito do Trabalhador',
       question: 'Qual é o seu salário bruto?',
       example: 'R$ 1.500,00',
@@ -120,21 +142,17 @@ export async function seedDigioHome(payload: Payload) {
   const layout = [
     {
       blockType: 'quickLinks' as const,
-      eyebrow: 'Temos tudo pra você',
+      eyebrow: 'Produtos pra você',
       heading: 'Do que você precisa?',
       items: [
         { label: 'Empréstimos', icon: 'banknote' as const, link: custom('Empréstimos', '/') },
         {
-          label: 'Cartão e Conta',
+          label: 'Cartão de Crédito',
           icon: 'credit-card' as const,
-          link: custom('Cartão e Conta', '/'),
+          link: custom('Cartão de Crédito', '/'),
         },
-        {
-          label: 'Seguros e Assistências',
-          icon: 'wrench' as const,
-          link: custom('Seguros e Assistências', '/'),
-        },
-        { label: 'Baixar o app', icon: 'smartphone' as const, link: custom('Baixar o app', '/') },
+        { label: 'Consignados', icon: 'wrench' as const, link: custom('Consignados', '/') },
+        { label: 'Oportunidades', icon: 'install-mobile' as const, link: custom('Oportunidades', '/') },
       ],
       enableSearch: true,
       faqSearch: true,
@@ -186,7 +204,7 @@ export async function seedDigioHome(payload: Payload) {
     {
       blockType: 'videoSteps' as const,
       eyebrow: 'Empréstimos com o Digio',
-      heading: 'Simule o valor e\nas condições\nque **cabem no**\n**seu bolso**.',
+      heading: 'Simule o valor\ne as condições\nque **cabem no**\n**seu bolso**.',
       // The video is uploaded in the admin (not in the repository); this is its last frame.
       image: await media('video-steps-poster.jpg', 'Celular com o app do Digio'),
       steps: [
@@ -200,33 +218,16 @@ export async function seedDigioHome(payload: Payload) {
     },
     {
       blockType: 'carousel' as const,
-      heading: 'Mais produtos **pra você**',
+      heading: 'Oportunidades **pra você**',
       // Circular row: the last card is the one that peeks at the left of the first.
       items: [
         {
-          title: 'Consignado Público',
-          description: 'Empréstimo para servidores públicos.',
-          image: await media('home-consignado-publico.jpg', 'Casal usando um notebook no sofá'),
-          icon: 'banknote' as const,
+          title: 'MGM - Indique seus amigos',
+          image: await media('home-mgm.jpg', 'Homem sorrindo sentado em uma colina'),
+          icon: 'dollar-sign' as const,
           tone: 'onDark' as const,
-          buttonLabel: 'Simular',
-          link: custom('Consignado Público', '/'),
-        },
-        {
-          title: 'Cartão de crédito',
-          image: await media('home-cartao-credito.jpg', 'Cartões Digio'),
-          icon: 'credit-card' as const,
-          tone: 'onDark' as const,
-          buttonLabel: 'Solicitar cartão',
-          link: custom('Cartão de crédito', '/'),
-        },
-        {
-          title: 'Conta digital',
-          image: await media('home-conta-digital.jpg', 'Celular com o app do Digio'),
-          icon: 'smartphone' as const,
-          tone: 'onDark' as const,
-          buttonLabel: 'Abrir conta',
-          link: custom('Conta digital', '/'),
+          buttonLabel: 'Indicar',
+          link: custom('MGM - Indique seus amigos', '/'),
         },
         {
           title: 'Descontinho',
@@ -238,61 +239,47 @@ export async function seedDigioHome(payload: Payload) {
           link: custom('Descontinho', '/'),
         },
         {
-          title: 'Plano odontológico',
-          description: 'Cuide do sorriso com uma mensalidade que cabe no seu bolso.',
-          image: await media('solution-plano.jpg', 'Mulher sorrindo'),
-          icon: 'tooth' as const,
-          tone: 'onDark' as const,
-          buttonLabel: 'Conhecer',
-          link: custom('Plano odontológico', '/'),
-        },
-        {
-          title: 'Empréstimo pessoal',
-          description: 'Simule pelo computador e receba o dinheiro na conta, sem burocracia.',
+          title: 'Benefícios exclusivos',
           image: await media('solution-credito.jpg', 'Casal usando um notebook no sofá'),
-          icon: 'laptop' as const,
+          icon: 'banknote' as const,
           tone: 'onDark' as const,
           buttonLabel: 'Conhecer',
-          link: custom('Empréstimo pessoal', '/'),
+          link: custom('Benefícios exclusivos', '/'),
         },
         {
-          title: 'Antecipação do FGTS',
-          description: 'Antecipe o saque-aniversário do FGTS.',
-          image: await media('solution-fgts.jpg', 'Homem sorrindo'),
-          icon: 'dollar-sign' as const,
+          title: 'Conta digital',
+          image: await media('home-conta-digital.jpg', 'Celular com o app do Digio'),
+          icon: 'smartphone' as const,
           tone: 'onDark' as const,
-          buttonLabel: 'Conhecer',
-          link: custom('Antecipação do FGTS', '/'),
+          buttonLabel: 'Abrir conta',
+          link: custom('Conta digital', '/'),
+        },
+        {
+          title: 'Cartão de crédito',
+          image: await media('home-cartao-credito.jpg', 'Cartões Digio'),
+          icon: 'credit-card' as const,
+          tone: 'onDark' as const,
+          buttonLabel: 'Solicitar cartão',
+          link: custom('Cartão de crédito', '/'),
         },
       ],
     },
     {
-      blockType: 'appPromo' as const,
-      image: await media('app.png', 'Homem sorrindo usando o app do Digio no celular'),
-      avatars: await media('avatars.png', 'Clientes do Digio: mais de 3 mil'),
-      heading: 'Seu banco na\n**palma da mão**',
+      blockType: 'spotlight' as const,
+      image: await media('spotlight-bradesco.png', 'Digio e Bradesco'),
+      heading: '**A praticidade**\n**do digio.**\nA solidez do\nBradesco.',
       features: [
-        {
-          icon: 'smartphone' as const,
-          title: 'Tudo em um só lugar',
-          text: 'Faça pagamentos, transferências e acompanhe sua conta pelo celular.',
-        },
         {
           icon: 'bar-chart' as const,
           title: 'Seu dinheiro sob controle',
           text: 'Gerencie sua conta com autonomia e proteção.',
         },
+        {
+          icon: 'smartphone' as const,
+          title: 'Crédito acessível e descomplicado',
+          text: 'Com a agilidade de um banco digital e a segurança de quem entende do assunto.',
+        },
       ],
-      enableLink: true,
-      link: custom('Baixar o app', '/'),
-    },
-    {
-      blockType: 'spotlight' as const,
-      image: await media('spotlight-bradesco.png', 'Digio e Bradesco'),
-      heading: 'A solidez do\nBradesco.\n**A praticidade**\n**do Digio.**',
-      text: 'Crédito acessível e descomplicado, com a agilidade de um banco digital e a segurança de quem entende do assunto.',
-      enableLink: true,
-      link: custom('Baixar o app', '/'),
     },
     {
       blockType: 'archive' as const,
@@ -323,7 +310,6 @@ export async function seedDigioHome(payload: Payload) {
       blockType: 'finalCta' as const,
       heading: 'Seu banco na\n**palma da mão**',
       text: 'Abra sua conta pelo app. É rápido e fácil.',
-      link: custom('Baixar app', '/'),
     },
   ]
 
@@ -588,7 +574,6 @@ export async function seedDigioHome(payload: Payload) {
     ],
     legalText: '© 2026 Banco Digio S.A. - Instituição financeira. 27.098.060/0001-45.',
     address: 'Alameda Xingu, 512 Alphaville/SP - 7° andar',
-    credit: 'Em parceria com a **Orbital**',
   })
   const {
     docs: [existingFooter],

@@ -82,6 +82,15 @@
   --hero-card-bottom: 5rem;
 }
 
+/* Home hero without simulator card or legal notice (2026-12-17 design, 1280px): the room those
+   two take is gone, so the text starts higher and the panel sits lower (169px below the button).
+   With a card or notice the default proportions above apply. */
+[data-theme='digio']
+  [data-hero='brand'][data-no-disclaimer]:has(+ [data-quick-links], + div > [data-quick-links]) {
+  --hero-top: 15.45rem;
+  --hero-bottom: 15.65rem;
+}
+
 /* Header pill over a hero that asks for the grey tone (Crédito do Trabalhador). */
 [data-theme='digio']:has([data-header-tone='grey']) {
   --header-pill-bg: linear-gradient(rgb(17 17 24 / 0.16), rgb(17 17 24 / 0.16));

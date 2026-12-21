@@ -23,6 +23,7 @@ export const BrandHero: React.FC<Page['hero']> = ({
   disclaimer,
   disclaimerLink,
   eyebrow,
+  eyebrowStyle,
   simulator,
   headerTone,
   photoCover,
@@ -33,6 +34,7 @@ export const BrandHero: React.FC<Page['hero']> = ({
     <section
       data-header-hero
       data-header-tone={headerTone ?? undefined}
+      data-no-disclaimer={!disclaimer && !card ? '' : undefined}
       data-hero="brand"
       className={cn(
         'relative -mt-24 overflow-hidden pt-[20rem] text-white digio:max-lg:pt-[20.375rem] lg:pt-[var(--hero-top,17.5rem)]',
@@ -85,7 +87,14 @@ export const BrandHero: React.FC<Page['hero']> = ({
           )}
         >
           {eyebrow && (
-            <p className="mb-2 text-base font-medium digio:w-fit digio:rounded-full digio:bg-white/20 digio:px-3 digio:py-1 digio:font-semibold digio:max-lg:text-sm lg:mb-4">
+            <p
+              className={cn(
+                'mb-2 text-base font-medium digio:max-lg:text-sm lg:mb-4',
+                // Default (also for pages saved before the option): with the translucent background.
+                eyebrowStyle !== 'plain' &&
+                  'digio:w-fit digio:rounded-full digio:bg-white/20 digio:px-3 digio:py-1 digio:font-semibold',
+              )}
+            >
               {eyebrow}
             </p>
           )}
@@ -120,12 +129,12 @@ export const BrandHero: React.FC<Page['hero']> = ({
 
         {card && <SimulatorCard {...card} />}
 
-        {(disclaimer || disclaimerLink?.label) && (
+        {disclaimer && (
           <p className="mt-6 text-xs leading-relaxed text-white/60 max-lg:text-center lg:max-w-[28rem] digio:max-lg:text-[0.625rem] digio:max-lg:leading-4">
             {disclaimer}
             {disclaimerLink?.label && (
               <>
-                {disclaimer && ' '}
+                {' '}
                 <CMSLink
                   {...disclaimerLink}
                   appearance="inline"

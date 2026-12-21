@@ -64,7 +64,7 @@ export const CarouselBlock: React.FC<CarouselBlockProps> = ({
                   dark ? 'bg-white/20' : 'bg-white/60',
                 )}
               >
-                <Icon className="size-5" name={item.icon} />
+                <Icon className="size-5" solid name={item.icon} />
               </span>
             )}
             <div className="relative">

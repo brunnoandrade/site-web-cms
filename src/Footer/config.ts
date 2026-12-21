@@ -166,7 +166,7 @@ export const Footer: CollectionConfig = {
     },
     {
       name: 'credit',
-      label: 'Crédito (ex.: Em parceria com a **Orbital**)',
+      label: 'Crédito (ex.: parceria)',
       type: 'text',
       admin: { description: '**texto** fica em negrito.' },
     },

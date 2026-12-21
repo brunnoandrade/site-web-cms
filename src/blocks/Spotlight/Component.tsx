@@ -16,15 +16,17 @@ export const SpotlightBlock: React.FC<Props> = ({
   image,
   keepCircle,
   heading,
+  features,
   text,
   enableLink,
   buttonIcon,
   link,
 }) => (
   <div className="bg-lilac-50 lg:p-2">
-    {/* Desktop height: one screen at most, 16:9 at most, never above 54rem; width capped at 120rem
+    {/* Digio: never below 47rem, so on short laptop screens the heading starts below the logos art
+        instead of over it. Desktop height: one screen at most, 16:9 at most, never above 54rem; width capped at 120rem
         (as the tabs section), so zooming out or a very large screen does not stretch it. */}
-    <section className="relative isolate overflow-hidden rounded-[1.5rem] digio:rounded-[1.25rem] bg-[var(--spotlight-bg,var(--color-navy-900))] text-white lg:flex lg:mx-auto lg:h-[max(34rem,min(56.25vw,calc(100svh-6rem),54rem))] lg:max-w-[120rem] lg:rounded-[2.5rem] digio:lg:rounded-[2rem]">
+    <section className="relative isolate overflow-hidden rounded-[1.5rem] digio:rounded-[1.25rem] bg-[var(--spotlight-bg,var(--color-navy-900))] text-white lg:flex lg:mx-auto lg:h-[max(34rem,min(56.25vw,calc(100svh-6rem),54rem))] lg:max-w-[120rem] lg:rounded-[2.5rem] digio:lg:rounded-[2rem] digio:lg:h-[max(47rem,min(56.25vw,calc(100svh-6rem),54rem))]">
       {/* Blue glow over the art, so it lights the rings from the top (decorative). `screen` only
           adds light: the white logo and the white parts of the art stay white. */}
       <div
@@ -71,23 +73,44 @@ export const SpotlightBlock: React.FC<Props> = ({
               text={heading}
             />
           </h2>
-          <div className="lg:max-w-[28rem]">
-            {text && (
-              <p className="m-0 text-sm font-medium leading-6 digio:max-lg:leading-5 lg:text-[0.9375rem]">
-                {text}
-              </p>
-            )}
-            {enableLink && link && (
-              <CMSLink
-                {...link}
-                appearance="accent"
-                className="mt-6 w-fit transition-colors duration-200 hover:bg-navy-950 digio:hover:bg-navy-900 digio:[&_svg]:order-first digio:max-lg:w-full"
-                size="lg"
-              >
-                <Icon className="size-4" name={buttonIcon || 'smartphone'} />
-              </CMSLink>
-            )}
-          </div>
+          {features && features.length > 0 ? (
+            <ul className="m-0 flex w-full list-none flex-col p-0 text-left lg:max-w-[28.8125rem] lg:justify-self-end">
+              {features.map(({ id, icon, title, text: featureText }) => (
+                <li
+                  className="flex items-center gap-5 border-t border-white/40 py-4 last:pb-0"
+                  key={id ?? title}
+                >
+                  <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-white text-navy-900">
+                    <Icon className="size-5" solid name={icon || 'bar-chart'} />
+                  </span>
+                  <div>
+                    <p className="m-0 text-base font-semibold leading-6">{title}</p>
+                    {featureText && (
+                      <p className="m-0 text-sm leading-6 text-white/85">{featureText}</p>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="lg:max-w-[28rem]">
+              {text && (
+                <p className="m-0 text-sm font-medium leading-6 digio:max-lg:leading-5 lg:text-[0.9375rem]">
+                  {text}
+                </p>
+              )}
+              {enableLink && link && (
+                <CMSLink
+                  {...link}
+                  appearance="accent"
+                  className="mt-6 w-fit transition-colors duration-200 hover:bg-navy-950 digio:hover:bg-navy-900 digio:[&_svg]:order-first digio:max-lg:w-full"
+                  size="lg"
+                >
+                  <Icon className="size-4" name={buttonIcon || 'smartphone'} />
+                </CMSLink>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </section>

@@ -505,7 +505,6 @@ export async function seedUberConta({ payload, req, tenant, images, context }: A
         },
       ],
       legalText: '© 2026 Banco Digio S.A. - Instituição financeira. 27.098.060/0001-45.',
-      credit: 'Em parceria com a **Orbital**',
     }),
   })
 }

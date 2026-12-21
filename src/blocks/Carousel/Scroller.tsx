@@ -9,7 +9,7 @@ const arrow =
   'flex size-14 items-center justify-center rounded-full bg-lilac-100 text-navy-900 transition-colors duration-200 hover:bg-white hover:text-[var(--button-accent-bg,var(--color-navy-900))] focus-visible:bg-white focus-visible:text-[var(--button-accent-bg,var(--color-navy-900))]'
 
 /**
- * Edge-to-edge scroll-snap row with round arrows above it. It loops: the cards are repeated
+ * Edge-to-edge scroll-snap row with round arrows below it. It loops: the cards are repeated
  * before and after, so the row always fills the screen (even with few cards), the arrows never
  * run out and the card before the first one peeks at the left edge. The first card lines up with
  * the page container. Only the middle set is real (the copies are hidden from assistive
@@ -73,26 +73,6 @@ export const CarouselScroller: React.FC<{
       <noscript>
         <style>{'[data-carousel]{opacity:1!important}'}</style>
       </noscript>
-      {loops && (
-        <div className="mb-8 hidden justify-center gap-2 lg:flex">
-          <button
-            aria-label={labels?.prev || 'Anterior'}
-            className={arrow}
-            onClick={() => go(-1)}
-            type="button"
-          >
-            <ArrowLeft aria-hidden className="size-5" />
-          </button>
-          <button
-            aria-label={labels?.next || 'Próximo'}
-            className={arrow}
-            onClick={() => go(1)}
-            type="button"
-          >
-            <ArrowRight aria-hidden className="size-5" />
-          </button>
-        </div>
-      )}
       <ul
         aria-label={labels?.list || 'Soluções'}
         className={cn(
@@ -123,6 +103,26 @@ export const CarouselScroller: React.FC<{
           }),
         )}
       </ul>
+      {loops && (
+        <div className="mt-10 hidden justify-center gap-2 lg:flex">
+          <button
+            aria-label={labels?.prev || 'Anterior'}
+            className={arrow}
+            onClick={() => go(-1)}
+            type="button"
+          >
+            <ArrowLeft aria-hidden className="size-5" />
+          </button>
+          <button
+            aria-label={labels?.next || 'Próximo'}
+            className={arrow}
+            onClick={() => go(1)}
+            type="button"
+          >
+            <ArrowRight aria-hidden className="size-5" />
+          </button>
+        </div>
+      )}
     </div>
   )
 }

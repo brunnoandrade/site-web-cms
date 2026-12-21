@@ -46,6 +46,12 @@ export const ICONS = [
   { value: 'hand', label: t('Libras', 'Sign language') },
 ] as const
 
+/** Shortcut bar: the shared icons plus the ones only it needs. */
+export const SHORTCUT_ICONS = [
+  ...ICONS,
+  { value: 'install-mobile', label: t('Baixar no celular', 'Install on phone') },
+] as const
+
 /** Help center themes: the shared icons plus the ones only a theme needs. */
 export const HELP_ICONS = [
   ...ICONS,

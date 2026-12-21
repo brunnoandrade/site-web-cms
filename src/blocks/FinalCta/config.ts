@@ -38,6 +38,7 @@ export const FinalCta: Block = {
         ),
       },
     },
-    link({ appearances: false }),
+    // Optional: without it the section shows only title and text.
+    link({ appearances: false, required: false }),
   ],
 }

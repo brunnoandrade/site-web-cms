@@ -91,13 +91,16 @@ const themes: Record<ThemePreset, Record<string, string>> = {
     '--quick-links-hover': 'var(--ds-gray-200)',
     '--quick-links-glow-to': 'var(--ds-color2-400)',
     '--faq-tabs-active': 'var(--ds-color1-500)',
+    // The open question stays navy; blue is only for hover and focus.
+    '--faq-tabs-open': 'var(--color-navy-900)',
     '--video-steps-bg': '#001435',
     '--spotlight-bg': '#102258',
     '--spotlight-glow-core': 'rgba(180, 208, 255, 0.85)',
     '--spotlight-glow-from': 'rgba(20, 98, 240, 0.95)',
     '--spotlight-glow-to': 'rgba(14, 72, 200, 0.5)',
     '--final-cta-bg':
-      'linear-gradient(to bottom, var(--ds-gray-50) 0%, var(--ds-gray-50) 30%, var(--ds-color1-100) 47%, var(--ds-color1-200) 58%, var(--ds-color1-300) 66%, var(--ds-color1-400) 74%, var(--ds-color1-500) 85%, var(--footer-from) 100%)',
+      // Measured on the 2026-12-18 design.
+      'linear-gradient(to bottom, var(--ds-gray-50) 0%, var(--ds-gray-50) 40%, #e8edf6 47%, #d5e0f3 51%, #bbcfed 56.5%, #9bb9e7 62%, #75a0e0 67%, #5189db 72.5%, #3375d5 78%, #1b64d0 83%, #0d5bce 88.5%, #0454cc 94%, var(--footer-from) 100%)',
   },
   'uber-conta': {
     '--color-navy-950': '#000000',
