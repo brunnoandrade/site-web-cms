@@ -19,7 +19,7 @@ export const layoutVersions: CollectionConfig['versions'] = {
 /** The public reads only the published document; the property's team and the preview see drafts. */
 export const layoutReadAccess = {
   read: publishedOrTenantMember,
-  readVersions: tenantRolesForVersions(['admin', 'editor', 'seo']),
+  readVersions: tenantRolesForVersions(['admin', 'editor', 'seo', 'ga']),
 }
 
 export const layoutPreview = (part: LayoutPart): NonNullable<CollectionConfig['admin']> => ({

@@ -1,6 +1,12 @@
 import type { Access, CollectionConfig, Where } from 'payload'
 
-import { canAccessAdmin, getTenantIDsWithRoles, isRoot, rootOnly } from '../../access/roles'
+import {
+  canAccessAdmin,
+  getTenantIDsWithRoles,
+  isRoot,
+  rootOnly,
+  USER_MANAGER_ROLES,
+} from '../../access/roles'
 import { isLocalAuthEnabled, isSsoEnabled } from '../../auth/config'
 import { ssoStrategy } from '../../auth/strategy'
 import {
@@ -17,18 +23,18 @@ import {
 } from './hooks/validateTenantAssignments'
 
 /**
- * Root users manage every user. Tenant admins manage users of their tenants.
- * Everyone else only sees and edits their own account.
+ * Root users manage every user. Tenant admins and GA (Gestão de Acessos) manage users of their
+ * tenants. Everyone else only sees and edits their own account.
  */
-const selfOrTenantAdmin: Access = ({ req: { user } }) => {
+const selfOrTenantManager: Access = ({ req: { user } }) => {
   if (!user) return false
   if (isRoot(user)) return true
 
-  const adminTenantIDs = getTenantIDsWithRoles(user, ['admin'])
+  const managedTenantIDs = getTenantIDsWithRoles(user, USER_MANAGER_ROLES)
   const self: Where = { id: { equals: user.id } }
 
-  return adminTenantIDs.length > 0
-    ? { or: [self, { 'tenants.tenant': { in: adminTenantIDs } }] }
+  return managedTenantIDs.length > 0
+    ? { or: [self, { 'tenants.tenant': { in: managedTenantIDs } }] }
     : self
 }
 
@@ -42,9 +48,9 @@ export const Users: CollectionConfig = {
     admin: canAccessAdmin,
     create: rootOrTenantAdmin,
     delete: rootOnly,
-    read: selfOrTenantAdmin,
+    read: selfOrTenantManager,
     unlock: unlockAccess,
-    update: selfOrTenantAdmin,
+    update: selfOrTenantManager,
   },
   admin: {
     defaultColumns: ['name', 'email', 'roles'],

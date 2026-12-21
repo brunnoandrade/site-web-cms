@@ -24,6 +24,13 @@ describe('unlockAccess', () => {
     expect(await run(member(3, [], ['preview']))).toBe(false)
   })
 
+  it('lets GA (Gestão de Acessos) unlock the accounts of their tenants only', async () => {
+    const ga = member(1, [10], [], ['ga'])
+    const docs = [member(4, [10]), member(5, [10, 20])]
+
+    expect(await run(ga, docs)).toEqual({ id: { in: [4] } })
+  })
+
   it('limits a tenant admin to the accounts they manage', async () => {
     const docs = [member(4, [10]), member(5, [10, 20]), member(6, [10], ['root'])]
 

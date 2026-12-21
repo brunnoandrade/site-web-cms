@@ -45,4 +45,17 @@ describe('mapClaimsToAccess', () => {
       map({ groups: ['/tenants/digio/editor', '/tenants/digio/editor'] }).tenants.get('digio'),
     ).toEqual(['editor'])
   })
+
+  it('maps the ga group (Gestão de Acessos) on its own', () => {
+    expect(Object.fromEntries(map({ groups: ['/tenants/digio/ga'] }).tenants)).toEqual({
+      digio: ['ga'],
+    })
+  })
+
+  it('gives no access on a tenant where ga is combined with a content role', () => {
+    const access = map({
+      groups: ['/tenants/digio/ga', '/tenants/digio/editor', '/tenants/uber-conta/ga'],
+    })
+    expect(Object.fromEntries(access.tenants)).toEqual({ 'uber-conta': ['ga'] })
+  })
 })

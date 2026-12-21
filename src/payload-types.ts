@@ -728,7 +728,7 @@ export interface User {
   tenants?:
     | {
         tenant: number | Tenant;
-        roles: ('admin' | 'editor' | 'seo')[];
+        roles: ('admin' | 'editor' | 'seo' | 'ga')[];
         id?: string | null;
       }[]
     | null;

@@ -42,7 +42,7 @@ Coleções:
 - `search` (índice da busca do blog, criado pelo plugin de busca a cada post salvo; escondido do admin, só leitura; reindexar: botão do plugin, desligado com a tela escondida)
 - `tenants` (propriedades: nome, slug, URL pública, domínios) e `users`
   - papéis globais: `root` (todas as propriedades) e `preview` (conta de serviço, só leitura);
-  - papéis por propriedade: `admin`, `editor` e `seo`.
+  - papéis por propriedade: `admin`, `editor`, `seo` e `ga` (Gestão de Acessos: só gerencia usuários da propriedade, lê o conteúdo e nunca o edita; não combina com os demais na mesma propriedade).
 - `header` e `footer`: um documento por propriedade (coleções com `isGlobal` do plugin multi-tenant, porque globals do Payload não têm tenant)). No admin, Cabeçalho e Rodapé abrem a lista padrão do Payload (busca, colunas, filtros), já filtrada pela propriedade selecionada no seletor, em vez do salto automático do plugin para o documento (`src/components/admin/LayoutViewRedirect.tsx` desliga o salto só na lista).
 
 Toda coleção de conteúdo tem o campo `tenant`; slugs são únicos por tenant. No site, as rotas ficam em `app/(frontend)/[tenant]/...` e o `proxy.ts` reescreve o domínio da requisição para o tenant.

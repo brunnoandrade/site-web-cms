@@ -1,9 +1,14 @@
 import type { Access, CollectionBeforeValidateHook } from 'payload'
-import { Forbidden } from 'payload'
+import { APIError, Forbidden } from 'payload'
 
 import type { User } from '@/payload-types'
 
-import { getTenantIDsWithRoles, isRoot } from '../../../access/roles'
+import {
+  CONTENT_ROLES,
+  getTenantIDsWithRoles,
+  isRoot,
+  USER_MANAGER_ROLES,
+} from '../../../access/roles'
 
 type TenantRow = NonNullable<User['tenants']>[number]
 
@@ -14,9 +19,23 @@ const rowSignature = (row: TenantRow): string =>
   `${tenantKey(row)}:${[...(row.roles ?? [])].sort().join(',')}`
 
 /**
- * Prevents privilege escalation through the tenants array: a user who is not root
- * can only add, remove or change rows of tenants where they are an admin. This also stops
- * users from granting themselves roles when editing their own account.
+ * Segregation of duties: `ga` (Gestão de Acessos) grants and revokes access, so it can never be
+ * combined, on the same property, with a role that edits content or administers the property.
+ */
+const hasGaConflict = (row: TenantRow): boolean => {
+  const roles = row.roles ?? []
+  return (
+    roles.includes('ga') &&
+    roles.some((role) => (CONTENT_ROLES as readonly string[]).includes(role))
+  )
+}
+
+/**
+ * Prevents privilege escalation through the tenants array. A user who is not root can only add,
+ * remove or change rows of tenants they manage (admin or GA) on ANOTHER user's account. On their
+ * own account only an admin of that tenant can change the row, so nobody grants themselves a role
+ * (a GA never grants themselves access). Granting or removing `ga` is up to the tenant admin
+ * (or root): a GA does not create other GAs.
  */
 export const validateTenantAssignments: CollectionBeforeValidateHook<User> = ({
   data,
@@ -26,9 +45,24 @@ export const validateTenantAssignments: CollectionBeforeValidateHook<User> = ({
   const actor = req.user as User | null | undefined
 
   // Local API calls without a user (seed, scripts, SSO provisioning) are trusted.
-  if (!actor || isRoot(actor) || !data?.tenants) return data
+  if (!actor || !data?.tenants) return data
 
+  if ((data.tenants ?? []).some(hasGaConflict)) {
+    throw new APIError(
+      'O papel ga (Gestão de Acessos) não pode ser combinado com admin, editor ou seo na mesma propriedade.',
+      400,
+      undefined,
+      true,
+    )
+  }
+
+  if (isRoot(actor)) return data
+
+  const isSelf = originalDoc ? String(originalDoc.id) === String(actor.id) : false
   const adminTenants = new Set(getTenantIDsWithRoles(actor, ['admin']).map(String))
+  const managedTenants = isSelf
+    ? adminTenants
+    : new Set(getTenantIDsWithRoles(actor, USER_MANAGER_ROLES).map(String))
   const before = new Map((originalDoc?.tenants ?? []).map((row) => [tenantKey(row), row]))
   const after = new Map((data.tenants ?? []).map((row) => [tenantKey(row), row]))
 
@@ -41,8 +75,11 @@ export const validateTenantAssignments: CollectionBeforeValidateHook<User> = ({
     if (!after.has(key)) changedTenants.add(key)
   }
 
+  const hasGa = (row: TenantRow | undefined) => Boolean(row?.roles?.includes('ga'))
+
   for (const key of changedTenants) {
-    if (!adminTenants.has(key)) {
+    if (!managedTenants.has(key)) throw new Forbidden(req.t)
+    if (hasGa(before.get(key)) !== hasGa(after.get(key)) && !adminTenants.has(key)) {
       throw new Forbidden(req.t)
     }
   }
@@ -51,12 +88,12 @@ export const validateTenantAssignments: CollectionBeforeValidateHook<User> = ({
 }
 
 /**
- * A tenant admin may only manage another user's account when that user has no platform role
- * and belongs exclusively to tenants the admin manages. Otherwise an admin of tenant A could
+ * A tenant admin or GA may only manage another user's account when that user has no platform role
+ * and belongs exclusively to tenants they manage. Otherwise a manager of tenant A could
  * act on an account that also has access to tenant B.
  */
 const isManageableBy = (actor: User, target: Pick<User, 'roles' | 'tenants'>): boolean => {
-  const adminTenants = new Set(getTenantIDsWithRoles(actor, ['admin']).map(String))
+  const adminTenants = new Set(getTenantIDsWithRoles(actor, USER_MANAGER_ROLES).map(String))
   const targetTenants = (target.tenants ?? []).map(tenantKey)
 
   return (
@@ -81,8 +118,8 @@ export const guardOtherUserUpdates: CollectionBeforeValidateHook<User> = ({
 }
 
 /**
- * Who can clear the lock of too many failed logins: root users any account, tenant admins the
- * accounts they manage, nobody else (Payload's default allows any authenticated user).
+ * Who can clear the lock of too many failed logins: root users any account, tenant admins and GA
+ * the accounts they manage, nobody else (Payload's default allows any authenticated user).
  * Returns a filter, not a boolean per request, so it holds on every API.
  */
 export const unlockAccess: Access = async ({ req }) => {
@@ -90,7 +127,7 @@ export const unlockAccess: Access = async ({ req }) => {
   if (!actor) return false
   if (isRoot(actor)) return true
 
-  const adminTenants = getTenantIDsWithRoles(actor, ['admin'])
+  const adminTenants = getTenantIDsWithRoles(actor, USER_MANAGER_ROLES)
   if (adminTenants.length === 0) return false
 
   const { docs } = await req.payload.find({

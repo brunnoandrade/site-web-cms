@@ -11,6 +11,7 @@ import {
   isRoot,
   rootOnly,
   TENANT_ROLES,
+  USER_MANAGER_ROLES,
 } from '@/access/roles'
 import {
   GenerateDescription,
@@ -55,7 +56,7 @@ const generateURL: GenerateURL<Post | Page> = async ({ doc, collectionConfig, re
 type TenantScoped = keyof Config['collections']
 
 const canManageTenantRows = (user: Parameters<typeof isRoot>[0]) =>
-  isRoot(user) || getTenantIDsWithRoles(user, ['admin']).length > 0
+  isRoot(user) || getTenantIDsWithRoles(user, USER_MANAGER_ROLES).length > 0
 
 const tenantScopedCollections: TenantScoped[] = [
   'pages',
@@ -144,8 +145,8 @@ export const plugins: Plugin[] = [
     },
     tenantsArrayField: {
       includeDefaultField: true,
-      // Root users and tenant admins edit users' tenant rows; the validateTenantAssignments
-      // hook (collections/Users) then limits tenant admins to rows of tenants they administer.
+      // Root users, tenant admins and GA edit users' tenant rows; the validateTenantAssignments
+      // hook (collections/Users) then limits them to rows of tenants they manage.
       arrayFieldAccess: {
         create: ({ req: { user } }) => canManageTenantRows(user),
         update: ({ req: { user } }) => canManageTenantRows(user),

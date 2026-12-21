@@ -1,11 +1,13 @@
-import { TENANT_ROLES, type TenantRole } from '../access/roles'
+import { CONTENT_ROLES, TENANT_ROLES, type TenantRole } from '../access/roles'
 
 /**
  * Maps the identity provider's claims to CMS access. The IdP is the source of truth for SSO
  * users: roles and tenants are recalculated on every SSO login.
  *
  * - `roles` (realm roles) containing `rootRole` -> root (every tenant);
- * - `groups` like `/tenants/<tenant-slug>/<admin|editor|seo>` -> role on that tenant.
+ * - `groups` like `/tenants/<tenant-slug>/<admin|editor|seo|ga>` -> role on that tenant.
+ * - `ga` combined with admin, editor or seo on the same tenant is a segregation-of-duties conflict:
+ *   that tenant gets no access at all.
  */
 
 export type SsoClaims = {
@@ -44,6 +46,15 @@ export const mapClaimsToAccess = (
     const roles = tenants.get(slug) ?? []
     if (!roles.includes(role as TenantRole)) roles.push(role as TenantRole)
     tenants.set(slug, roles)
+  }
+
+  for (const [slug, roles] of tenants) {
+    if (
+      roles.includes('ga') &&
+      roles.some((role) => (CONTENT_ROLES as readonly string[]).includes(role))
+    ) {
+      tenants.delete(slug)
+    }
   }
 
   return {

@@ -35,7 +35,7 @@ export const Posts: CollectionConfig<'posts'> = {
     create: tenantRoles(['admin', 'editor']),
     delete: tenantRoles(['admin', 'editor']),
     read: publishedOrTenantMember,
-    readVersions: tenantRolesForVersions(['admin', 'editor', 'seo']),
+    readVersions: tenantRolesForVersions(['admin', 'editor', 'seo', 'ga']),
     // The SEO role edits the SEO tab of existing documents (see access/seoRole.ts).
     update: tenantRoles(['admin', 'editor', 'seo']),
   },

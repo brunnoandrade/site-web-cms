@@ -2,9 +2,18 @@ import type { Access, AccessArgs, Where } from 'payload'
 
 import type { User } from '@/payload-types'
 
-/** Roles a user can have inside a tenant (users.tenants[].roles). */
-export const TENANT_ROLES = ['admin', 'editor', 'seo'] as const
+/**
+ * Roles a user can have inside a tenant (users.tenants[].roles).
+ * `ga` (Gestão de Acessos) only manages users of the tenant: it reads content but never edits it.
+ */
+export const TENANT_ROLES = ['admin', 'editor', 'seo', 'ga'] as const
 export type TenantRole = (typeof TENANT_ROLES)[number]
+
+/** Roles that manage the users of a tenant (see collections/Users). */
+export const USER_MANAGER_ROLES = ['admin', 'ga'] as const satisfies readonly TenantRole[]
+
+/** Roles that edit content. `ga` must never be combined with any of them (segregation of duties). */
+export const CONTENT_ROLES = ['admin', 'editor', 'seo'] as const satisfies readonly TenantRole[]
 
 type MaybeUser = Partial<User> | null | undefined
 
