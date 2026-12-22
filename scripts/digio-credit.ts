@@ -5,11 +5,12 @@
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
+import { assertContentSyncAllowed } from '../src/utilities/contentSync'
+
 import { seedDigioCredit } from '../src/endpoints/seed/digio-credit'
 import { revalidateAllWeb } from '../src/utilities/revalidateWeb'
 
-if (process.env.NODE_ENV === 'production')
-  throw new Error('digio:credit must not run in production')
+assertContentSyncAllowed('digio:credit')
 
 const payload = await getPayload({ config })
 await seedDigioCredit(payload)

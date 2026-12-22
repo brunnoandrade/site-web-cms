@@ -8,6 +8,34 @@ Como o schema chega a cada ambiente e como evitar que um deploy pare na migraç�
 - **HML e PRD:** o schema vem só de `src/migrations`. A imagem roda com `NODE_ENV=production` e aplica as migrações pendentes ao subir (`prodMigrations` em `src/payload.config.ts`). Não é preciso rodar nada à mão. Com várias réplicas subindo ao mesmo tempo, prefira rodar `npm run payload migrate` uma vez antes, num job de deploy.
 - **Nova migração:** ao mudar coleções ou campos, `npm run payload migrate:create <nome>` e versionar o `.ts` e o `.json` gerados. Revise o SQL: renomear um valor de enum, por exemplo, sai como "apagar e recriar o tipo", que falha num banco com dados (a `20261207_210831_rename_super_admin_to_root` foi reescrita à mão com `RENAME VALUE`).
 
+## Atualizar HML (migração + conteúdo + assets) com um comando
+
+Rotina de quem desenvolve aqui e envia os arquivos para a máquina de HML. **Não zera o banco**: migrações só acrescentam, e os scripts de carga criam o que falta e atualizam o que mudou.
+
+Na máquina de HML, depois de copiar os arquivos (e `npm ci` se o `package-lock.json` mudou), com o `DATABASE_URL` de HML no `.env`:
+
+```bash
+npm run sync:env                      # migra + carga de conteúdo da Digio (profile, home, credit, help)
+npm run sync:env -- --only-migrate    # só o schema
+npm run sync:env -- home credit       # só estes conteúdos (também: help, links, profile, uber-pages, uber-help, uber-home)
+npm run sync:env -- --yes             # sem pergunta (pipeline)
+```
+
+O que ele faz, nesta ordem (`scripts/sync-env.sh`):
+
+1. Mostra o banco alvo e pede o nome do host para confirmar (trava contra rodar no banco errado).
+2. `db:check` (só leitura): para se houver o registro `dev` ou o banco estiver à frente do código.
+3. `NODE_ENV=production payload migrate`: aplica só as migrações pendentes, sem push.
+4. Roda os scripts de carga com `NODE_ENV=production ALLOW_CONTENT_SYNC=1` (`src/utilities/contentSync.ts`; sem essa variável, `digio:home` e `digio:credit` continuam recusando produção).
+
+**Assets:**
+
+- Imagens da mídia (`src/endpoints/seed/*-assets`, vão para o storage S3): ao rodar a carga, arquivo com o mesmo nome e tamanho diferente **substitui** o armazenado (antes ficava a imagem antiga). Se só o conteúdo do arquivo mudou mantendo o tamanho em bytes, renomeie o arquivo.
+- Arquivos de `public/` (ex.: `public/brand/...`) vão dentro da imagem: basta refazer o build/deploy.
+- Vídeos e imagens enviados pelo admin não são tocados.
+
+**Atenção:** as cargas **sobrescrevem** o conteúdo das páginas que gerenciam (home, crédito, central de ajuda). Edições feitas direto no admin de HML nessas páginas se perdem na próxima execução; rode só os conteúdos que você mudou (`-- home`).
+
 ## Registro `dev` no banco
 
 O push grava em `payload_migrations` uma linha `dev` (batch `-1`). Num banco com essa linha, o `migrate` pergunta "data loss will occur… proceed?". No container ninguém responde: **o app fica parado e não sobe**.
