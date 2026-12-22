@@ -5,16 +5,23 @@ import { hrefValidationMessage } from '@/routes'
 import deepMerge from '@/utilities/deepMerge'
 import { t } from '../utilities/labels'
 
-export type LinkAppearances = 'default' | 'outline'
+export type LinkAppearances = 'default' | 'outline' | 'link'
 
-export const appearanceOptions: Record<LinkAppearances, { label: string; value: string }> = {
+export const appearanceOptions: Record<
+  LinkAppearances,
+  { label: ReturnType<typeof t>; value: string }
+> = {
   default: {
-    label: 'Default',
+    label: t('Padrão', 'Default'),
     value: 'default',
   },
   outline: {
-    label: 'Outline',
+    label: t('Contorno', 'Outline'),
     value: 'outline',
+  },
+  link: {
+    label: t('Link (texto sublinhado)', 'Link (underlined text)'),
+    value: 'link',
   },
 }
 
@@ -33,6 +40,10 @@ type LinkType = (options?: {
   overrides?: Partial<GroupField>
   /** `false`: the whole link may be left empty (the site then renders nothing). */
   required?: boolean
+  /** Which type the editor starts with. Changing it changes the column default (needs a migration). */
+  defaultType?: 'reference' | 'custom'
+  /** Which appearance a new link starts with. Changing it changes the column default (needs a migration). */
+  defaultAppearance?: LinkAppearances
 }) => Field
 
 export const link: LinkType = ({
@@ -40,6 +51,8 @@ export const link: LinkType = ({
   disableLabel = false,
   overrides = {},
   required = true,
+  defaultType = 'reference',
+  defaultAppearance = 'default',
 } = {}) => {
   const linkResult: GroupField = {
     name: 'link',
@@ -56,11 +69,11 @@ export const link: LinkType = ({
             type: 'radio',
             enumName: linkTypeEnumName,
             label: t('Tipo de link', 'Link type'),
+            defaultValue: defaultType,
             admin: {
               layout: 'horizontal',
               width: '50%',
             },
-            defaultValue: 'reference',
             options: [
               {
                 label: t('Página ou post do site', 'Internal link'),
@@ -150,10 +163,11 @@ export const link: LinkType = ({
     linkResult.fields.push({
       name: 'appearance',
       type: 'select',
+      label: t('Aparência', 'Appearance'),
       admin: {
-        description: 'Choose how the link should be rendered.',
+        description: t('Escolha como o link é exibido.', 'Choose how the link should be rendered.'),
       },
-      defaultValue: 'default',
+      defaultValue: defaultAppearance,
       options: appearanceOptionsToUse,
     })
   }

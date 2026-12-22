@@ -6,7 +6,7 @@ import { redirect } from 'next/navigation'
 import React from 'react'
 
 import { getTenantIDsWithRoles, isRoot, TENANT_ROLES } from '@/access/roles'
-import { designSystemPreviewPath } from '@/utilities/designSystemPreviewPath'
+import { designSystemFramePath } from '@/lib/designSystem/frame'
 
 import { DesignSystemFrame } from './Frame'
 import { DesignSystemList } from './List'
@@ -35,14 +35,17 @@ export const DesignSystemView = async ({
     sort: 'name',
     overrideAccess: true,
     req,
-    select: { name: true, siteUrl: true, slug: true },
+    select: { name: true, siteUrl: true, slug: true, showDesignSystem: true },
   })
-  const visible = tenants.filter((tenant) => !allowed || allowed.includes(String(tenant.id)))
+  const visible = tenants.filter(
+    (tenant) =>
+      tenant.showDesignSystem !== false && (!allowed || allowed.includes(String(tenant.id))),
+  )
 
   // Looked up among the visible ones only: another property in the URL falls back to the list.
   const tenant = visible.find((item) => String(item.id) === searchParams?.propriedade)
 
-  const src = tenant ? await designSystemPreviewPath(tenant.id, req) : null
+  const src = tenant?.slug ? designSystemFramePath(tenant.slug) : null
 
   return (
     <DefaultTemplate
@@ -61,10 +64,7 @@ export const DesignSystemView = async ({
           src ? (
             <DesignSystemFrame key={tenant.id} name={tenant.name} src={src} tenantID={tenant.id} />
           ) : (
-            <p>
-              Não foi possível abrir o design system: a variável PREVIEW_SECRET não está
-              configurada.
-            </p>
+            <p>Não foi possível abrir o design system: a propriedade não tem slug.</p>
           )
         ) : visible.length > 0 ? (
           <DesignSystemList

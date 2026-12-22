@@ -26,7 +26,8 @@ export const HandTalk: React.FC<Props> = ({ token, avatar }) => {
   if (!token) return null
 
   const start = () => {
-    if (started || !window.HT) return
+    // Not inside an iframe (the admin's previews and catalog).
+    if (started || !window.HT || window.self !== window.top) return
     started = true
     new window.HT({ token, avatar: avatar ?? 'MAYA' })
   }

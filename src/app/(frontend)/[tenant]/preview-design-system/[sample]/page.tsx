@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import { draftMode } from 'next/headers'
 import { notFound } from 'next/navigation'
 import React from 'react'
 
@@ -8,9 +7,11 @@ import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { StayOnSample } from '@/components/DesignSystem/StayOnSample'
 import { RenderHero } from '@/heros/RenderHero'
 import { getLayout } from '@/layouts'
+import { canOpenDesignSystem } from '@/lib/designSystem/access'
 import { anyBlockContent, ownContent } from '@/lib/designSystem/examples'
 import { getHeroGlow } from '@/lib/heroGlow'
 import { requireTenant } from '@/lib/tenant'
+import { cn } from '@/utilities/ui'
 
 import { examplePages, publishedPages } from '../exampleSource'
 
@@ -21,13 +22,11 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
-/** One example of the catalog alone, with the whole screen. Exists only in draft mode. */
+/** One example of the catalog alone, with the whole screen. Only for the property's admin users. */
 export default async function Page({ params }: Args) {
-  const { isEnabled: draft } = await draftMode()
-  if (!draft) notFound()
-
   const { tenant: tenantSlug, sample } = await params
   const tenant = await requireTenant(tenantSlug)
+  if (!(await canOpenDesignSystem(tenant.id))) notFound()
 
   if (sample === 'header' || sample === 'header-hero' || sample === 'footer') {
     const { Header, Footer } = getLayout(tenant.layout)
@@ -62,9 +61,16 @@ export default async function Page({ params }: Args) {
   const offset =
     content.kind === 'hero' || content.block.blockType === 'quickLinks' ? 'pt-24' : undefined
 
+  // The simulator floats over the bottom of the hero it follows; alone, it gets a navy backdrop
+  // and sits in the middle, in the flow.
+  const standalone =
+    content.kind === 'block' && content.block.blockType === 'loanSimulator'
+      ? 'bg-navy-950 py-24 lg:[&_[data-loan-simulator]]:h-auto lg:[&_[data-track-action=banner]]:!static lg:[&_[data-track-action=banner]]:mx-auto'
+      : undefined
+
   return (
     <Sample>
-      <main className={offset} id="conteudo">
+      <main className={cn(offset, standalone)} id="conteudo">
         {content.kind === 'hero' ? (
           <RenderHero {...content.hero} />
         ) : (

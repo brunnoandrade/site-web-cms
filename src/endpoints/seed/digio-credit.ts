@@ -83,7 +83,10 @@ export async function seedDigioCredit(payload: Payload) {
     eyebrow: 'Consignado privado',
     eyebrowStyle: 'pill' as const,
     richText: heroText(),
-    links: [{ link: simulate('Simular crédito') }, { link: whatsapp }],
+    links: [
+      { link: simulate('Simular crédito') },
+      { link: { ...whatsapp, appearance: 'outline' } },
+    ],
     media: await media(
       'credit-hero-wide.jpg',
       'Homem de suéter vermelho com um notebook, diante de prédios',
@@ -93,8 +96,12 @@ export async function seedDigioCredit(payload: Payload) {
       'Homem de suéter vermelho com um notebook, diante de prédios',
     ),
     disclaimer: NOTE,
-    simulator: {
-      enabled: true,
+  }
+
+  const layout = [
+    {
+      // Right after the hero: floats over its bottom right on desktop.
+      blockType: 'loanSimulator' as const,
       title: 'Simulador do\nCrédito do Trabalhador',
       question: 'Informe seu salário bruto',
       example: 'R$ 1.500,00',
@@ -106,9 +113,6 @@ export async function seedDigioCredit(payload: Payload) {
       termMonths: 48,
       button: custom('Simular', TRACKED.workerCreditBanner),
     },
-  }
-
-  const layout = [
     {
       blockType: 'benefits' as const,
       layout: 'row' as const,

@@ -11,10 +11,6 @@ import { link } from '@/fields/link'
 import { linkGroup } from '@/fields/linkGroup'
 import { t } from '../utilities/labels'
 
-/** The simulator fields only show in the admin while "Mostrar o simulador" is checked. */
-const SIM_VISIBLE = (_: unknown, siblingData: { enabled?: boolean }) =>
-  Boolean(siblingData?.enabled)
-
 export const hero: Field = {
   name: 'hero',
   type: 'group',
@@ -63,6 +59,7 @@ export const hero: Field = {
       label: false,
     },
     linkGroup({
+      appearances: ['default', 'outline', 'link'],
       overrides: {
         maxRows: 2,
       },
@@ -215,83 +212,6 @@ export const hero: Field = {
       },
     },
     {
-      // Card over the hero (Crédito do Trabalhador). With margin, rate and term it estimates the
-      // amount in the browser (src/lib/loanSimulator.ts). Nothing is sent: proposals are F2.
-      name: 'simulator',
-      label: 'Simulador',
-      type: 'group',
-      admin: {
-        condition: (_, { type } = {}) => type === 'brand',
-        description:
-          'Desmarque "Mostrar o simulador" para escondê-lo da página; os campos continuam salvos. Com margem, taxa e prazo preenchidos, a pessoa digita o salário e o valor é estimado. Sem eles, o card só mostra o exemplo. O botão leva ao produto ou ao app.',
-      },
-      fields: [
-        { name: 'enabled', label: 'Mostrar o simulador', type: 'checkbox' },
-        { name: 'title', label: 'Título', type: 'text', admin: { condition: SIM_VISIBLE } },
-        { name: 'question', label: 'Pergunta', type: 'text', admin: { condition: SIM_VISIBLE } },
-        {
-          name: 'example',
-          label: 'Valor de exemplo',
-          type: 'text',
-          admin: {
-            condition: SIM_VISIBLE,
-            description: 'Valor inicial do campo. Ex.: R$ 1.500,00',
-          },
-        },
-        {
-          name: 'resultLabel',
-          label: 'Texto do resultado',
-          type: 'text',
-          admin: { condition: SIM_VISIBLE, description: 'Ex.: Você recebe até' },
-        },
-        {
-          name: 'resultValue',
-          label: 'Valor do resultado',
-          type: 'text',
-          admin: {
-            condition: SIM_VISIBLE,
-            description: 'Só aparece sem o cálculo. Ex.: R$ 14.850,00',
-          },
-        },
-        {
-          name: 'marginPercent',
-          label: 'Margem: parcela máxima (% do salário)',
-          type: 'number',
-          min: 0,
-          max: 100,
-          admin: { condition: SIM_VISIBLE, description: 'Ex.: 35' },
-        },
-        {
-          name: 'monthlyRatePercent',
-          label: 'Taxa de juros (% ao mês)',
-          type: 'number',
-          min: 0,
-          admin: {
-            condition: SIM_VISIBLE,
-            description: 'Ex.: 2,4. O cálculo não inclui IOF, tarifas nem seguro.',
-          },
-        },
-        {
-          name: 'termMonths',
-          label: 'Prazo (meses)',
-          type: 'number',
-          min: 1,
-          admin: { condition: SIM_VISIBLE },
-          validate: (value: number | null | undefined) =>
-            value == null || (Number.isInteger(value) && value > 0) || 'Use um número inteiro.',
-        },
-        link({
-          appearances: false,
-          required: false,
-          overrides: {
-            name: 'button',
-            label: 'Botão (ex.: "Simular")',
-            admin: { condition: SIM_VISIBLE },
-          },
-        }),
-      ],
-    },
-    {
       name: 'disclaimer',
       label: 'Aviso legal (texto pequeno abaixo das chamadas)',
       type: 'textarea',
@@ -300,8 +220,11 @@ export const hero: Field = {
       },
     },
     link({
-      appearances: false,
+      appearances: ['link', 'default', 'outline'],
+      defaultAppearance: 'link',
       required: false,
+      // Most links of the legal note point to a fixed address.
+      defaultType: 'custom',
       overrides: {
         name: 'disclaimerLink',
         label: 'Link no aviso legal (ex.: "Saber mais.")',

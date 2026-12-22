@@ -116,8 +116,8 @@ export const Tenants: CollectionConfig = {
               type: 'select',
               defaultValue: 'digio',
               options: [
-                { label: 'Digio (marinho e turquesa)', value: 'digio' },
-                { label: 'Uber Conta (preto e azul)', value: 'uber-conta' },
+                { label: 'Digio', value: 'digio' },
+                { label: 'Uber Conta', value: 'uber-conta' },
               ],
               admin: {
                 description:
@@ -140,15 +140,6 @@ export const Tenants: CollectionConfig = {
               },
             },
             {
-              name: 'designSystemLink',
-              type: 'ui',
-              admin: {
-                components: {
-                  Field: '@/components/admin/DesignSystem/TenantLink#DesignSystemTenantLink',
-                },
-              },
-            },
-            {
               name: 'themeColor',
               label: 'Cor do navegador',
               type: 'text',
@@ -156,6 +147,32 @@ export const Tenants: CollectionConfig = {
               admin: {
                 description:
                   'Cor da barra do navegador no celular e do manifest do site. Ex.: #000000. Vazio: a do navegador.',
+              },
+            },
+            {
+              name: 'showDesignSystem',
+              label: 'Mostrar o Design System no menu',
+              type: 'checkbox',
+              defaultValue: true,
+              access: {
+                // Only the property's admin (or root) changes it; the collection already limits
+                // who can edit the property, this keeps other roles from ever writing the field.
+                update: ({ req: { user } }) =>
+                  isRoot(user) || getTenantIDsWithRoles(user, ['admin']).length > 0,
+              },
+              admin: {
+                description:
+                  'Mostra o item "Design System" no menu do admin para os usuários desta propriedade. Desligado, a tela e o catálogo ficam fechados.',
+              },
+            },
+            {
+              name: 'designSystemLink',
+              type: 'ui',
+              admin: {
+                condition: (data) => data?.showDesignSystem !== false,
+                components: {
+                  Field: '@/components/admin/DesignSystem/TenantLink#DesignSystemTenantLink',
+                },
               },
             },
           ],

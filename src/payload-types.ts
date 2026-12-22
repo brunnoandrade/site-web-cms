@@ -197,7 +197,7 @@ export interface Page {
             /**
              * Choose how the link should be rendered.
              */
-            appearance?: ('default' | 'outline') | null;
+            appearance?: ('default' | 'outline' | 'link') | null;
           };
           id?: string | null;
         }[]
@@ -237,50 +237,6 @@ export interface Page {
      * Use uma foto larga (1920 × 864), com o assunto no centro e céu ou fundo liso atrás do texto.
      */
     photoCover?: boolean | null;
-    /**
-     * Desmarque "Mostrar o simulador" para escondê-lo da página; os campos continuam salvos. Com margem, taxa e prazo preenchidos, a pessoa digita o salário e o valor é estimado. Sem eles, o card só mostra o exemplo. O botão leva ao produto ou ao app.
-     */
-    simulator?: {
-      enabled?: boolean | null;
-      title?: string | null;
-      question?: string | null;
-      /**
-       * Valor inicial do campo. Ex.: R$ 1.500,00
-       */
-      example?: string | null;
-      /**
-       * Ex.: Você recebe até
-       */
-      resultLabel?: string | null;
-      /**
-       * Só aparece sem o cálculo. Ex.: R$ 14.850,00
-       */
-      resultValue?: string | null;
-      /**
-       * Ex.: 35
-       */
-      marginPercent?: number | null;
-      /**
-       * Ex.: 2,4. O cálculo não inclui IOF, tarifas nem seguro.
-       */
-      monthlyRatePercent?: number | null;
-      termMonths?: number | null;
-      button?: {
-        type?: ('reference' | 'custom') | null;
-        newTab?: boolean | null;
-        reference?:
-          | ({
-              relationTo: 'pages';
-              value: number | Page;
-            } | null)
-          | ({
-              relationTo: 'posts';
-              value: number | Post;
-            } | null);
-        url?: string | null;
-        label?: string | null;
-      };
-    };
     disclaimer?: string | null;
     disclaimerLink?: {
       type?: ('reference' | 'custom') | null;
@@ -296,10 +252,15 @@ export interface Page {
           } | null);
       url?: string | null;
       label?: string | null;
+      /**
+       * Choose how the link should be rendered.
+       */
+      appearance?: ('link' | 'default' | 'outline') | null;
     };
   };
   layout: (
     | QuickLinksBlock
+    | LoanSimulatorBlock
     | ShowcaseBlock
     | VideoStepsBlock
     | CarouselBlock
@@ -386,6 +347,10 @@ export interface Tenant {
    * Cor da barra do navegador no celular e do manifest do site. Ex.: #000000. Vazio: a do navegador.
    */
   themeColor?: string | null;
+  /**
+   * Mostra o item "Design System" no menu do admin para os usuários desta propriedade. Desligado, a tela e o catálogo ficam fechados.
+   */
+  showDesignSystem?: boolean | null;
   /**
    * Ligado: /pix/ (a forma canônica; /pix redireciona). Desligado: /pix (e /pix/ redireciona). Use a forma do site que está sendo substituído.
    */
@@ -853,6 +818,57 @@ export interface QuickLinksBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'quickLinks';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LoanSimulatorBlock".
+ */
+export interface LoanSimulatorBlock {
+  title?: string | null;
+  question?: string | null;
+  /**
+   * Initial value.
+   */
+  example?: string | null;
+  /**
+   * E.g. You receive up to
+   */
+  resultLabel?: string | null;
+  /**
+   * Only shown without the calculation.
+   */
+  resultValue?: string | null;
+  /**
+   * E.g. 35
+   */
+  marginPercent?: number | null;
+  /**
+   * E.g. 2.4. The estimate leaves out IOF, fees and insurance.
+   */
+  monthlyRatePercent?: number | null;
+  termMonths?: number | null;
+  button?: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: number | Post;
+        } | null);
+    url?: string | null;
+    label?: string | null;
+  };
+  /**
+   * Identifier for in-page links. E.g. "solutions": a link to #solutions scrolls to this section. Lowercase letters, numbers and hyphens only.
+   */
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'loanSimulator';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3335,28 +3351,6 @@ export interface PagesSelect<T extends boolean = true> {
         eyebrowStyle?: T;
         headerTone?: T;
         photoCover?: T;
-        simulator?:
-          | T
-          | {
-              enabled?: T;
-              title?: T;
-              question?: T;
-              example?: T;
-              resultLabel?: T;
-              resultValue?: T;
-              marginPercent?: T;
-              monthlyRatePercent?: T;
-              termMonths?: T;
-              button?:
-                | T
-                | {
-                    type?: T;
-                    newTab?: T;
-                    reference?: T;
-                    url?: T;
-                    label?: T;
-                  };
-            };
         disclaimer?: T;
         disclaimerLink?:
           | T
@@ -3366,12 +3360,14 @@ export interface PagesSelect<T extends boolean = true> {
               reference?: T;
               url?: T;
               label?: T;
+              appearance?: T;
             };
       };
   layout?:
     | T
     | {
         quickLinks?: T | QuickLinksBlockSelect<T>;
+        loanSimulator?: T | LoanSimulatorBlockSelect<T>;
         showcase?: T | ShowcaseBlockSelect<T>;
         videoSteps?: T | VideoStepsBlockSelect<T>;
         carousel?: T | CarouselBlockSelect<T>;
@@ -3447,6 +3443,32 @@ export interface QuickLinksBlockSelect<T extends boolean = true> {
         newTab?: T;
         reference?: T;
         url?: T;
+      };
+  anchor?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LoanSimulatorBlock_select".
+ */
+export interface LoanSimulatorBlockSelect<T extends boolean = true> {
+  title?: T;
+  question?: T;
+  example?: T;
+  resultLabel?: T;
+  resultValue?: T;
+  marginPercent?: T;
+  monthlyRatePercent?: T;
+  termMonths?: T;
+  button?:
+    | T
+    | {
+        type?: T;
+        newTab?: T;
+        reference?: T;
+        url?: T;
+        label?: T;
       };
   anchor?: T;
   id?: T;
@@ -4707,6 +4729,7 @@ export interface TenantsSelect<T extends boolean = true> {
   themePreset?: T;
   layout?: T;
   themeColor?: T;
+  showDesignSystem?: T;
   trailingSlash?: T;
   blogUrlStyle?: T;
   helpStyle?: T;

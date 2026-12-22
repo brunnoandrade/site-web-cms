@@ -4,6 +4,7 @@ import { anyBlockContent, exampleGroups, ownContent, usedIcons } from './example
 
 const page = {
   id: 1,
+  slug: 'home',
   hero: { type: 'brand' as const },
   layout: [
     { blockType: 'quickLinks', items: [{ icon: 'banknote' }] } as never,
@@ -15,6 +16,7 @@ const page = {
 
 const inner = {
   id: 2,
+  slug: 'sobre-nos',
   hero: { type: 'cover' as const, size: 'half' as const },
   layout: [
     { blockType: 'steps', theme: 'navy' } as never,
@@ -45,8 +47,8 @@ describe('design system examples', () => {
 
   it('has one variant for each look in use, across the pages', () => {
     expect(samplesOf('cards')).toEqual([
-      { id: 'own-1-1', label: 'Produto' },
-      { id: 'own-1-2', label: 'Atalhos' },
+      { id: 'own-home-cards-0', label: 'Produto' },
+      { id: 'own-home-cards-1', label: 'Atalhos' },
     ])
     expect(samplesOf('steps').map((sample) => sample.label)).toEqual([
       'Padrão · fundo escuro',
@@ -62,9 +64,28 @@ describe('design system examples', () => {
     const own = groups.flatMap((group) => group.samples).filter((s) => s.id.startsWith('own-'))
 
     expect(own.filter((sample) => !ownContent([page, inner], sample.id))).toEqual([])
-    expect(ownContent([page], 'own-1-9')).toBeNull()
-    expect(ownContent([page], 'own-2-0')).toBeNull()
+    expect(ownContent([page], 'own-home-cards-9')).toBeNull()
+    expect(ownContent([page], 'own-sobre-nos-steps-0')).toBeNull()
     expect(ownContent([page], 'cta')).toBeNull()
+  })
+
+  it('names samples by page slug and block type, never by database id', () => {
+    const ids = groups.flatMap((group) => group.samples.map((sample) => sample.id))
+    expect(ids).toEqual(expect.arrayContaining(['own-home-hero', 'own-home-quickLinks-0']))
+    expect(ids).toContain('own-sobre-nos-steps-1')
+    expect(ids.filter((id) => id.startsWith('own-')).some((id) => /own-\d/.test(id))).toBe(false)
+  })
+
+  it('keeps the address of a block when another one is added before it', () => {
+    const moved = { ...page, layout: [{ blockType: 'steps' } as never, ...page.layout] }
+    const before = ownContent([page], 'own-home-cards-1')
+    expect(ownContent([moved], 'own-home-cards-1')).toEqual(before)
+  })
+
+  it('reads the hero of a page whose slug has hyphens', () => {
+    const named = { ...inner, slug: 'central-de-ajuda' }
+    expect(ownContent([named], 'own-central-de-ajuda-hero')).toMatchObject({ kind: 'hero' })
+    expect(ownContent([named], 'own-central-de-ajuda-steps-0')).toMatchObject({ kind: 'block' })
   })
 
   it('gives the two looks of the header only to the Digio menu', () => {

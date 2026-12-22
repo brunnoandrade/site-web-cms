@@ -6,9 +6,10 @@ import React, { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 /**
- * "Design System" right after "Propriedades" in the admin navigation. Payload only lists
- * collections and globals in its groups, so the link is rendered after the last navigation links
- * and moved there; without that item (hidden from the user) it stays where it is.
+ * "Design System" as the last item of the "Plataforma" group of the admin navigation (after
+ * "Propriedades" and "Usuários"). Payload only lists collections and globals in its groups, so the
+ * link is rendered after the last navigation links and moved there; without the "Propriedades"
+ * item (hidden from the user) it stays where it is.
  */
 export const DesignSystemNavLink: React.FC = () => {
   const { config } = useConfig()
@@ -23,10 +24,11 @@ export const DesignSystemNavLink: React.FC = () => {
     let element: HTMLElement | null = null
     const frame = requestAnimationFrame(() => {
       const sibling = document.getElementById('nav-tenants')
-      if (sibling) {
+      if (sibling?.parentElement) {
         element = document.createElement('div')
         element.style.display = 'contents'
-        sibling.after(element)
+        // The end of the group, whatever comes after "Propriedades".
+        sibling.parentElement.append(element)
       }
       setHost(element)
     })

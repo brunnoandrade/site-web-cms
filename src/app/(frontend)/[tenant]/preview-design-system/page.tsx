@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
-import { draftMode } from 'next/headers'
 import { notFound } from 'next/navigation'
 import React from 'react'
 
 import { DesignSystem } from '@/components/DesignSystem'
+import { canOpenDesignSystem } from '@/lib/designSystem/access'
 import { exampleGroups, usedIcons } from '@/lib/designSystem/examples'
 import { findOne } from '@/lib/cms'
 import { thumbnailsOf } from '@/lib/designSystem/thumbnails'
@@ -18,12 +18,11 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
-/** Design system of the property, for the admin screen. Exists only in draft mode. */
+/** Design system of the property, for the admin screen. Only for the property's admin users. */
 export default async function Page({ params }: Args) {
-  const { isEnabled: draft } = await draftMode()
-  if (!draft) notFound()
-
   const tenant = await requireTenant((await params).tenant)
+  if (!(await canOpenDesignSystem(tenant.id))) notFound()
+
   const [pages, header, help] = await Promise.all([
     examplePages(tenant),
     findOne('header', { tenant: tenant.slug, depth: 0, draft: false }),

@@ -12,7 +12,10 @@ export const DesignSystemTenantLink: React.FC = () => {
   if (!id) return null
 
   return (
-    <p className="field-type">
+    <p
+      className="field-type"
+      style={{ margin: 'calc(var(--base) * -0.5) 0 calc(var(--base) * 1.5)' }}
+    >
       <Link href={`${config.routes.admin}/design-system?propriedade=${id}`} prefetch={false}>
         Ver documentação do tema
       </Link>{' '}

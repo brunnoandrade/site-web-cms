@@ -51,8 +51,8 @@ export default buildConfig({
       beforeLogin: ['@/components/LoginWelcome'],
       // "Entrar com SSO" below the local login form (see src/auth).
       afterLogin: ['@/components/SsoLogin'],
-      // Design system of the selected property, open to every admin user.
-      afterNavLinks: ['@/components/admin/DesignSystem/NavLink#DesignSystemNavLink'],
+      // Design system of the properties that enabled it (Aparência tab), open to their users.
+      afterNavLinks: ['@/components/admin/DesignSystem/NavLinkGate#DesignSystemNavLinkGate'],
       views: {
         designSystem: {
           Component: '@/components/admin/DesignSystem/View#DesignSystemView',

@@ -10,7 +10,7 @@ type BlockType = Block['blockType']
 type Hero = Page['hero']
 
 /** What an example needs from a published page. */
-export type ExamplePage = Pick<Page, 'id' | 'hero' | 'layout'>
+export type ExamplePage = Pick<Page, 'id' | 'slug' | 'hero' | 'layout'>
 
 export type Sample = {
   /** Last segment of the sample's address, or a path of the site (starting with "/"). */
@@ -25,6 +25,11 @@ export const blockInfo: Record<BlockType, { label: string; usage?: string }> = {
   quickLinks: {
     label: 'Barra de atalhos',
     usage: 'Painel sobre o hero no computador; grade 2×2 no celular. Pode ter busca.',
+  },
+  loanSimulator: {
+    label: 'Simulador de crédito',
+    usage:
+      'Cartão sobre o canto do hero no computador; faixa sob o hero no celular. Calcula o valor.',
   },
   showcase: {
     label: 'Cards de destaque',
@@ -104,8 +109,16 @@ type Args = {
   help?: HelpPaths | null
 }
 
-/** Addresses of samples made from a page: "own-<page>-<block position>" or "own-<page>-hero". */
+/**
+ * Addresses of samples made from a page: "own-<page slug>-<block type>-<n>" (the n-th block of that
+ * type on the page) or "own-<page slug>-hero". Nothing in them depends on the database (ids), so
+ * the pictures of the catalog (public/brand/design-system, committed) keep matching on any machine
+ * and environment, and they survive a block being moved on the page.
+ */
 const own = 'own-'
+
+/** The part of a sample address that names the page: its slug (the id of a page without one). */
+const pageKey = (page: Pick<ExamplePage, 'id' | 'slug'>) => page.slug || String(page.id)
 
 const sectionNames: Record<string, string> = {
   light: 'fundo branco',
@@ -130,14 +143,20 @@ const blockGroups = (pages: ExamplePage[]): SampleGroup[] => {
   const found = new Map<BlockType, Map<string, { id: string; style: string; theme: string }>>()
 
   for (const page of pages) {
-    page.layout.forEach((block, index) => {
+    const seen = new Map<BlockType, number>()
+    for (const block of page.layout) {
+      const nth = seen.get(block.blockType) ?? 0
+      seen.set(block.blockType, nth + 1)
+
       const looks = found.get(block.blockType) ?? new Map()
       found.set(block.blockType, looks)
       const look = lookOf(block)
       const key = `${look.style}|${look.theme}`
       // One variant for each different look, from the first page that uses it.
-      if (!looks.has(key)) looks.set(key, { id: `${own}${page.id}-${index}`, ...look })
-    })
+      if (!looks.has(key)) {
+        looks.set(key, { id: `${own}${pageKey(page)}-${block.blockType}-${nth}`, ...look })
+      }
+    }
   }
 
   return [...found].map(([type, looks]) => {
@@ -170,7 +189,7 @@ const heroGroup = (pages: ExamplePage[]): SampleGroup[] => {
   for (const page of pages) {
     if (!page.hero.type || page.hero.type === 'none') continue
     const look = heroLook(page.hero)
-    if (!looks.has(look)) looks.set(look, `${own}${page.id}-hero`)
+    if (!looks.has(look)) looks.set(look, `${own}${pageKey(page)}-hero`)
   }
   if (looks.size === 0) return []
 
@@ -233,11 +252,18 @@ export type OwnContent = { kind: 'hero'; hero: Hero } | { kind: 'block'; block: 
 
 /** Content of a sample made from a page; null for an unknown address. */
 export const ownContent = (pages: ExamplePage[], address: string): OwnContent | null => {
-  const match = /^own-(\d+)-(\d+|hero)$/.exec(address)
-  const page = match && pages.find((item) => String(item.id) === match[1])
+  const find = (key: string) => pages.find((item) => pageKey(item) === key)
+
+  const hero = /^own-(.+)-hero$/.exec(address)
+  if (hero) {
+    const page = find(hero[1])
+    return page ? { kind: 'hero', hero: page.hero } : null
+  }
+
+  const match = /^own-(.+)-([A-Za-z]+)-(\d+)$/.exec(address)
+  const page = match && find(match[1])
   if (!match || !page) return null
-  if (match[2] === 'hero') return { kind: 'hero', hero: page.hero }
-  const block = page.layout[Number(match[2])]
+  const block = page.layout.filter((item) => item.blockType === match[2])[Number(match[3])]
   return block ? { kind: 'block', block } : null
 }
 

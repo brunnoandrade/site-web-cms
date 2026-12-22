@@ -11,6 +11,7 @@ import type { ThemePreset } from '../lib/themes'
 export const themeBlocks: Record<ThemePreset, string[]> = {
   digio: [
     'quickLinks',
+    'loanSimulator',
     'showcase',
     'videoSteps',
     'carousel',

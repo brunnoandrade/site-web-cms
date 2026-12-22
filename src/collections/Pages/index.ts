@@ -22,6 +22,7 @@ import { Timeline } from '../../blocks/Timeline/config'
 import { Contacts } from '../../blocks/Contacts/config'
 import { Documents } from '../../blocks/Documents/config'
 import { Steps } from '../../blocks/Steps/config'
+import { LoanSimulator } from '../../blocks/LoanSimulator/config'
 import { QuickLinks } from '../../blocks/QuickLinks/config'
 import { Carousel } from '../../blocks/Carousel/config'
 import { AppPromo } from '../../blocks/AppPromo/config'
@@ -135,6 +136,7 @@ export const Pages: CollectionConfig<'pages'> = {
               // System catalog (first use on the published pages, the home first).
               blocks: [
                 QuickLinks,
+                LoanSimulator,
                 Showcase,
                 VideoSteps,
                 Carousel,
@@ -181,6 +183,8 @@ export const Pages: CollectionConfig<'pages'> = {
       name: 'publishedAt',
       type: 'date',
       admin: {
+        // Only posts use it (order, "published on", SEO); pages keep it as a record.
+        hidden: true,
         position: 'sidebar',
       },
     },

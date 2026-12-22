@@ -8,6 +8,13 @@ import { Media } from '@/components/Media'
 import { Picture } from '@/components/Picture'
 import RichText from '@/components/RichText'
 import { cn } from '@/utilities/ui'
+
+import {
+  disclaimerLinkAppearance,
+  disclaimerLinkClass,
+  heroLinkAppearance,
+  heroTextLinkClass,
+} from '../linkAppearance'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
 
 import { HeroVideo } from './HeroVideo'
@@ -108,8 +115,11 @@ export const FullscreenHero: React.FC<Page['hero']> = ({
           {cta && (
             <CMSLink
               {...cta}
-              appearance="inverse"
-              className="my-8 max-md:mb-4 max-md:mt-auto md:w-fit"
+              appearance={heroLinkAppearance(cta.appearance, 'inverse')}
+              className={cn(
+                'my-8 max-md:mb-4 max-md:mt-auto md:w-fit',
+                cta.appearance === 'link' && heroTextLinkClass,
+              )}
               size="lg"
             >
               <ArrowRightIcon
@@ -126,8 +136,11 @@ export const FullscreenHero: React.FC<Page['hero']> = ({
                   {' '}
                   <CMSLink
                     {...disclaimerLink}
-                    appearance="inline"
-                    className="font-medium underline hover:text-white"
+                    appearance={disclaimerLinkAppearance(disclaimerLink.appearance)}
+                    className={disclaimerLinkClass(
+                      disclaimerLink.appearance,
+                      'font-medium underline hover:text-white',
+                    )}
                   />
                 </>
               )}

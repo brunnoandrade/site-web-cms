@@ -172,7 +172,6 @@ export const withHomeLinks = <T extends Doc>(home: T): T => {
   const doc: Doc = structuredClone(home)
   const heroByLabel: Record<string, string> = { 'Abrir conta': URLS.account }
   for (const row of doc.hero?.links ?? []) fill(row.link, heroByLabel[text(row.link?.label)])
-  fill(doc.hero?.simulator?.button, TRACKED.workerCreditBanner)
 
   for (const block of doc.layout ?? []) {
     switch (block.blockType) {

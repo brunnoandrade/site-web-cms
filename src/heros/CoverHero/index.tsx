@@ -9,6 +9,13 @@ import { Picture } from '@/components/Picture'
 import RichText from '@/components/RichText'
 import { cn } from '@/utilities/ui'
 
+import {
+  disclaimerLinkAppearance,
+  disclaimerLinkClass,
+  heroLinkAppearance,
+  heroTextLinkClass,
+} from '../linkAppearance'
+
 /**
  * Uber Conta inner-page hero (current site: `.hero.cover`). One screen tall, the cover image (own
  * file for mobile, under 992px) behind a 570px column vertically centered: optional logo,
@@ -105,10 +112,11 @@ export const CoverHero: React.FC<Page['hero']> = ({
           {cta && (
             <CMSLink
               {...cta}
-              appearance={onLight ? 'default' : 'inverse'}
+              appearance={heroLinkAppearance(cta.appearance, onLight ? 'default' : 'inverse')}
               className={cn(
                 'my-8 max-md:mb-4 max-md:mt-auto md:w-fit',
-                onLight && 'max-md:!bg-white max-md:!text-black',
+                onLight && cta.appearance !== 'link' && 'max-md:!bg-white max-md:!text-black',
+                cta.appearance === 'link' && heroTextLinkClass,
               )}
               size="lg"
             >
@@ -128,8 +136,11 @@ export const CoverHero: React.FC<Page['hero']> = ({
                   {' '}
                   <CMSLink
                     {...disclaimerLink}
-                    appearance="inline"
-                    className="font-medium underline"
+                    appearance={disclaimerLinkAppearance(disclaimerLink.appearance)}
+                    className={disclaimerLinkClass(
+                      disclaimerLink.appearance,
+                      'font-medium underline',
+                    )}
                   />
                 </>
               )}

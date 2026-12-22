@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 
+import { designSystemFrameTarget } from './lib/designSystem/frame'
 import { frameAncestors } from './lib/frameAncestors'
 import {
   appRole,
@@ -66,7 +67,7 @@ function isApiAllowed(request: NextRequest, host: string, adminHost: string | un
 
 /**
  * Entry point of every page request:
- * 0. the CMS admin (/admin), the SSO routes (/auth) and Payload's REST API (/api, except the
+ * 0. the design system frame of the admin (/design-system-frame, admin host only), the CMS admin (/admin), the SSO routes (/auth) and Payload's REST API (/api, except the
  *    public routes) are not tenant pages. With ADMIN_HOST set they answer 404 on every other
  *    host (the revalidation webhook, on every host but the internal Service's); the admin gets
  *    its language and theme defaults. The `web` instance (APP_ROLE) never serves the CMS;
@@ -87,6 +88,21 @@ export async function proxy(request: NextRequest) {
   // Payload's REST API is part of the CMS, not of the public site (see isApiAllowed).
   if (request.nextUrl.pathname.startsWith('/api/')) {
     return isApiAllowed(request, host, adminHost) ? NextResponse.next() : notFound()
+  }
+
+  // The design system catalog of the admin screen: served by the admin host itself, so the iframe
+  // has the same origin as the admin. The page checks the admin session (canOpenDesignSystem).
+  const frameTarget = designSystemFrameTarget(request.nextUrl.pathname)
+  if (frameTarget) {
+    if (isWeb || !isAdminHostAllowed(host, adminHost)) return notFound()
+    const url = request.nextUrl.clone()
+    url.pathname = frameTarget
+    const response = NextResponse.rewrite(url)
+    response.headers.set(
+      'Content-Security-Policy',
+      "frame-ancestors 'self'; object-src 'none'; base-uri 'self'",
+    )
+    return response
   }
 
   if (isAdminPath(request.nextUrl.pathname)) {

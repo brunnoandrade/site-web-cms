@@ -21,6 +21,7 @@ import { ContactsBlock } from '@/blocks/Contacts/Component'
 import { DocumentsBlock } from '@/blocks/Documents/Component'
 import { StepsBlock } from '@/blocks/Steps/Component'
 import { QuickLinksBlock } from '@/blocks/QuickLinks/Component'
+import { LoanSimulatorBlock } from '@/blocks/LoanSimulator/Component'
 import { CarouselBlock } from '@/blocks/Carousel/Component'
 import { ShowcaseBlock } from '@/blocks/Showcase/Component'
 import { AppPromoBlock } from '@/blocks/AppPromo/Component'
@@ -43,6 +44,7 @@ const blockComponents = {
   documents: DocumentsBlock,
   testimonials: TestimonialsBlock,
   quickLinks: QuickLinksBlock,
+  loanSimulator: LoanSimulatorBlock,
   showcase: ShowcaseBlock,
   carousel: CarouselBlock,
   appPromo: AppPromoBlock,
@@ -61,6 +63,7 @@ const blockComponents = {
 /** Blocks that render their own full-width section (or none), so they get no default one. */
 const ownSection = new Set([
   'quickLinks',
+  'loanSimulator',
   'showcase',
   'carousel',
   'appPromo',

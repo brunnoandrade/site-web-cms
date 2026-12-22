@@ -121,22 +121,9 @@ export async function seedDigioHome(payload: Payload) {
       'hero-home-mobile.jpg',
       'Mulher sorrindo segurando um celular e uma caneca vermelha',
     ),
-    // The 2026-12 design has no simulator and no legal notice in the hero; the simulator data stays
-    // here so it can be turned back on in the admin (hero > Simulador > Mostrar o simulador).
+    // The 2026-12 design has no legal notice in the hero and no simulator (add the "Simulador de
+    // crédito" block after the hero to bring it back).
     disclaimer: '',
-    simulator: {
-      enabled: false,
-      title: 'Crédito do Trabalhador',
-      question: 'Qual é o seu salário bruto?',
-      example: 'R$ 1.500,00',
-      resultLabel: 'Você recebe até',
-      resultValue: 'R$ 14.850,00',
-      // Placeholders, to be confirmed with the product and legal teams.
-      marginPercent: 35,
-      monthlyRatePercent: 2.4,
-      termMonths: 48,
-      button: custom('Simular', '/'),
-    },
   }
 
   const layout = [
@@ -152,7 +139,11 @@ export async function seedDigioHome(payload: Payload) {
           link: custom('Cartão de Crédito', '/'),
         },
         { label: 'Consignados', icon: 'wrench' as const, link: custom('Consignados', '/') },
-        { label: 'Oportunidades', icon: 'install-mobile' as const, link: custom('Oportunidades', '/') },
+        {
+          label: 'Oportunidades',
+          icon: 'install-mobile' as const,
+          link: custom('Oportunidades', '/'),
+        },
       ],
       enableSearch: true,
       faqSearch: true,

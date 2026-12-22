@@ -33,6 +33,9 @@ import * as migration_20261217_203108_digio_spotlight_features from './20261217_
 import * as migration_20261218_123633_hero_eyebrow_style from './20261218_123633_hero_eyebrow_style';
 import * as migration_20261218_174207_digio_install_mobile_icon from './20261218_174207_digio_install_mobile_icon';
 import * as migration_20261221_120000_tenant_role_ga from './20261221_120000_tenant_role_ga';
+import * as migration_20261222_213741_loan_simulator_block from './20261222_213741_loan_simulator_block';
+import * as migration_20261222_221536_tenant_show_design_system from './20261222_221536_tenant_show_design_system';
+import * as migration_20261222_224259_hero_link_appearance_link from './20261222_224259_hero_link_appearance_link';
 
 export const migrations = [
   {
@@ -203,11 +206,26 @@ export const migrations = [
   {
     up: migration_20261218_174207_digio_install_mobile_icon.up,
     down: migration_20261218_174207_digio_install_mobile_icon.down,
-    name: '20261218_174207_digio_install_mobile_icon'
+    name: '20261218_174207_digio_install_mobile_icon',
   },
   {
     up: migration_20261221_120000_tenant_role_ga.up,
     down: migration_20261221_120000_tenant_role_ga.down,
     name: '20261221_120000_tenant_role_ga',
+  },
+  {
+    up: migration_20261222_213741_loan_simulator_block.up,
+    down: migration_20261222_213741_loan_simulator_block.down,
+    name: '20261222_213741_loan_simulator_block',
+  },
+  {
+    up: migration_20261222_221536_tenant_show_design_system.up,
+    down: migration_20261222_221536_tenant_show_design_system.down,
+    name: '20261222_221536_tenant_show_design_system',
+  },
+  {
+    up: migration_20261222_224259_hero_link_appearance_link.up,
+    down: migration_20261222_224259_hero_link_appearance_link.down,
+    name: '20261222_224259_hero_link_appearance_link'
   },
 ];
