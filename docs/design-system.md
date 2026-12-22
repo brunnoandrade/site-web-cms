@@ -37,7 +37,7 @@ Bloco ou tema novo precisa entrar na lista (`themeBlocks.test.ts` falha se um bl
 
 ## Catálogo no admin
 
-A tela **Design System** (`/admin/design-system`, no menu lateral logo abaixo de Propriedades) lista as propriedades do usuário em uma tabela com busca, no padrão das outras listagens; ao escolher uma (`?propriedade=<id>`; "Ver documentação do tema", na aba Aparência da propriedade, já abre a dela), mostra **o que ela usa hoje**, com o tema dela. Com uma propriedade aberta, o seletor de propriedade do menu acompanha: abrir a tela seleciona a propriedade nele e escolher outra troca o design system. Para voltar à lista, use "Design System" na trilha do topo ou no menu. É só leitura e aberta a todos os usuários da propriedade. Tudo o que demora mostra um indicador de carregamento: a abertura de uma propriedade, o catálogo, o exemplo ao vivo e as miniaturas.
+A tela **Design System** (`/admin/design-system`, no menu lateral, o último item do grupo Plataforma) lista as propriedades do usuário em uma tabela com busca, no padrão das outras listagens; ao escolher uma (`?propriedade=<id>`; "Ver documentação do tema", na aba Aparência da propriedade, já abre a dela), mostra **o que ela usa hoje**, com o tema dela. Com uma propriedade aberta, o seletor de propriedade do menu acompanha: abrir a tela seleciona a propriedade nele e escolher outra troca o design system. Para voltar à lista, use "Design System" na trilha do topo ou no menu. É só leitura e aberta a todos os usuários da propriedade. Tudo o que demora mostra um indicador de carregamento: a abertura de uma propriedade, o catálogo, o exemplo ao vivo e as miniaturas.
 
 | Grupo | O que mostra |
 |---|---|
@@ -45,9 +45,15 @@ A tela **Design System** (`/admin/design-system`, no menu lateral logo abaixo de
 | Fundamentos | Cores (com inspeção), tipografia, cantos e ícones |
 | Componentes base | Botões (estados e tamanhos) |
 
+### O iframe é do próprio host do admin
+
+O catálogo roda num iframe (isola o CSS do site do CSS do admin), mas **servido pelo host do admin**, na mesma origem: `/design-system-frame/<propriedade>[/<exemplo>]`. O `proxy.ts` reescreve esse caminho para `[tenant]/preview-design-system/`, responde 404 na instância `web` (`APP_ROLE`) e fora do `ADMIN_HOST`, e envia `frame-ancestors 'self'`. Assim não depende do domínio da propriedade, não precisa de link assinado nem de cookie de draft entre hosts, e funciona com o site público fora do ar.
+
+Quem abre: usuário logado no admin que tenha algum papel na propriedade (ou `root`), checado por `canOpenDesignSystem` com a sessão do admin; o draft mode continua valendo só para o script das miniaturas. Teste com `curl`: o cookie do admin só vale com `Sec-Fetch-Site: same-origin`, que o navegador envia e o `curl` não (`-H 'Sec-Fetch-Site: same-origin'`). O Hand Talk não carrega dentro de iframe.
+
 ### Miniaturas
 
-Os cartões usam **imagens** (WebP de 480px em `public/brand/design-system/<propriedade>/`), para a galeria abrir sem renderizar páginas; só o exemplo aberto é ao vivo. Elas não se atualizam sozinhas: quando mudar a home, o cabeçalho, o rodapé, a central de ajuda ou o visual de um bloco, com o app no ar rode `npm run design-system:thumbs` (ou `tenant=digio`) e versione os arquivos. O índice é `lib/designSystem/thumbnails.json`; amostra sem imagem aparece como "Sem miniatura". Todas as imagens mostram a versão de computador (1280px), inclusive a de faixas finas como a Barra de atalhos.
+Os cartões usam **imagens** (WebP de 480px em `public/brand/design-system/<propriedade>/`), para a galeria abrir sem renderizar páginas; só o exemplo aberto é ao vivo. Elas não se atualizam sozinhas: quando mudar a home, o cabeçalho, o rodapé, a central de ajuda ou o visual de um bloco, com o app no ar rode `npm run design-system:thumbs` (ou `tenant=digio`) e versione os arquivos. O índice é `lib/designSystem/thumbnails.json`; os nomes **não dependem do banco**: `own-<slug da página>-<tipo do bloco>-<n>` (o n-ésimo bloco daquele tipo na página, ex. `own-home-quickLinks-0`) e `own-<slug da página>-hero`, então as imagens versionadas casam em qualquer máquina e sobrevivem a mover um bloco na página. Só mudar o slug da página, ou o tipo ou a quantidade de blocos de um tipo, pede rodar o comando de novo; amostra sem imagem aparece como "Sem miniatura". Todas as imagens mostram a versão de computador (1280px), inclusive a de faixas finas como a Barra de atalhos.
 
 A gaveta **Adicionar Layout** das Páginas usa o mesmo comando: uma imagem 3:2 por bloco em `public/brand/design-system/blocks/`, tirada de uma página publicada que o usa (a Digio tem preferência), ligada ao bloco por `withThumbnail` (`lib/designSystem/blockThumbnails.ts`). Bloco oferecido a mais de um tema (hoje só Posts do blog, `archive`) tem uma imagem por tema (`blocks/` para o primeiro, `blocks-<tema>/` para os demais): como o Payload aceita um endereço fixo por bloco, o dele aponta para `/api/block-thumbnail/<bloco>`, que responde com a imagem da propriedade selecionada no admin (cookie `payload-tenant`), sem cache. A rota envia o arquivo em vez de redirecionar: com redirecionamento, o navegador reaproveita a imagem do outro tema enquanto o admin fica aberto. Para refazer só um bloco: `npm run design-system:thumbs block=archive`. Bloco novo precisa de um nome em `examples.ts` e de uma página publicada que o use; sem isso, fica o desenho padrão do Payload. Depois de gerar, reinicie o app se a gaveta ainda mostrar o anterior.
 
@@ -61,6 +67,7 @@ Na Digio, `inUse` (`lib/designSystem/components.ts`) lista à mão os botões em
 |---|---|
 | Tela do admin, com o iframe | `components/admin/DesignSystem` |
 | Catálogo, com o CSS e as fontes do site | `app/(frontend)/[tenant]/preview-design-system` e `components/DesignSystem` |
+| Endereço do iframe e regra de acesso | `lib/designSystem/frame.ts` (rota), `lib/designSystem/access.ts` (quem abre) e o ramo `design-system-frame` do `proxy.ts` |
 | Tokens e estilos | `lib/designSystem/catalog.ts` (cor nova em `globals.css` precisa entrar; `catalog.test.ts` falha se faltar) |
 | Botões e fundos atrás deles | `lib/designSystem/components.ts` (variante nova quebra a checagem de tipos) |
 
@@ -193,3 +200,13 @@ O site tem um único tema (claro). Não há seletor claro/escuro/automático: as
 ## Itens removidos (27/11/2026)
 
 Para manter só o que está em uso, saíram do código os blocos **Abas com imagem** (`tabs`), **Texto** (`content`) e **Chamada** (`cta`); os heros **High**, **Medium** e **Low Impact** (o padrão de página nova passou a ser "Sem hero"); os estilos **Simples** e **Destaque com imagem** de Cards (padrão agora: Produto), **Lista** de FAQ (só Cards) e **Grade** da lista de posts (padrão agora: Editorial); e a página de demonstração `componentes` e a landing de exemplo. A migração `remove_unused_blocks` converte o conteúdo que ainda usasse esses estilos (hero vira "Sem hero") e **apaga as tabelas dos blocos removidos**.
+
+## Simulador de crédito (bloco de conteúdo)
+
+É um **bloco do Layout**, como os outros (`loanSimulator`, `blocks/LoanSimulator`): o editor o adiciona na página, **logo depois do hero**, e preenche todos os campos no próprio bloco (título, pergunta, exemplo, resultado, margem, taxa, prazo e botão). Só o tema Digio o oferece (`themeBlocks.ts`).
+
+- **Posição:** no computador a seção tem altura zero na borda inferior do hero e o cartão flutua sobre o canto direito da foto (mesma ideia da Barra de atalhos), na mesma distância do `container` do hero; no celular vira uma faixa azul-marinho sob o hero, com uma linha fina acima. Por isso, no celular o aviso legal do hero fica **acima** do cartão.
+- **Cartão e conta:** `components/LoanSimulator` (só o cartão; quem usa define a posição por `className`) e `lib/loanSimulator.ts` (a conta).
+- **Banco:** `pages_blocks_loan_simulator` (e a tabela de versões). Os nomes dos campos são colunas: trocar um exige migração (`blocks/LoanSimulator/config.test.ts` avisa).
+- **Migração `20261222_213741_loan_simulator_block`:** o simulador era um grupo dentro do hero (`hero.simulator`). A migração criou o bloco, como primeiro item do layout, para cada página (e cada versão salva) que o tinha ligado, empurrou os demais blocos uma posição e também os caminhos das relações (`layout.<posição>...`), e apagou as colunas do hero. Páginas com o simulador desligado perderam só os valores antigos, que não apareciam. O `down` desfaz. O seed do Crédito do Trabalhador (`endpoints/seed/digio-credit.ts`) já cria o bloco.
+- **Exemplo do Design System e miniatura:** o bloco sozinho tem altura zero; a amostra (`preview-design-system/[sample]`) o põe sobre um fundo marinho, no meio.
