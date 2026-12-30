@@ -23,6 +23,7 @@ import {
 import { attachMediaToImages } from '../../wordpress/html'
 import { fetchPublicImage } from '../../wordpress/safeFetch'
 import { cleanHelpHtml, htmlText, lexicalPlainText } from './digio-help-html'
+import { skipAssets } from '../../utilities/contentSync'
 
 export type SourceQuestion = {
   title: string
@@ -122,6 +123,7 @@ export async function seedDigioHelp(payload: Payload, { dryRun = false } = {}) {
         depth: 0,
         limit: 1,
       })
+      if (!docs[0] && skipAssets()) throw new Error('sem asset no ambiente (--no-assets)')
       const id =
         docs[0]?.id ??
         (

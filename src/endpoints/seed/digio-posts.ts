@@ -194,7 +194,7 @@ export async function seedDigioBlog(payload: Payload) {
       heroImage: image,
       content: lexical([
         ...example.intro.map(paragraph),
-        upload(image),
+        ...(image ? [upload(image)] : []),
         ...example.sections.flatMap((section) => [
           heading(section.heading),
           ...section.paragraphs.map(paragraph),

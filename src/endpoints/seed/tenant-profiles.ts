@@ -8,6 +8,7 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Payload } from 'payload'
+import { skipAssets } from '../../utilities/contentSync'
 
 const assetsDir = fileURLToPath(new URL('./tenant-assets', import.meta.url))
 
@@ -101,6 +102,11 @@ async function mediaFor(payload: Payload, tenant: number, file: string, alt: str
     depth: 0,
   })
   if (docs[0]) return docs[0].id
+  // Undefined keeps whatever the property already has.
+  if (skipAssets()) {
+    payload.logger.warn(`Sem asset no ambiente (campo não alterado): ${file}`)
+    return undefined
+  }
   const data = await readFile(path.join(assetsDir, file))
   const media = await payload.create({
     collection: 'media',

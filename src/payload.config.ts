@@ -24,6 +24,7 @@ import { Header } from './Header/config'
 import { logger } from './lib/logger'
 import { migrations } from './migrations'
 import { plugins } from './plugins'
+import { optionalMediaPlugin } from './plugins/optionalMedia'
 import { seoRolePlugin } from './access/seoRole'
 import { versionAuthorPlugin } from './versionAuthor/plugin'
 import { defaultLexical } from '@/fields/defaultLexical'
@@ -171,6 +172,8 @@ export default buildConfig({
     versionAuthorPlugin,
     // The SEO role edits only the SEO tab; after the plugins above, which add fields.
     seoRolePlugin,
+    // Content load without assets: images stop being required, in that process only.
+    optionalMediaPlugin,
     // Media files live in S3-compatible storage (MinIO locally, CDN in higher environments).
     // Files are served straight from MEDIA_PUBLIC_URL instead of through this CMS, so the
     // website keeps showing images even when the CMS is down. Media is public by design.

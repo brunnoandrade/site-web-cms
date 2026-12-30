@@ -11,14 +11,17 @@
 #   npm run sync:env -- --only-migrate  # só o schema
 #   npm run sync:env -- home credit     # só estes conteúdos (home credit help links profile uber-pages uber-help uber-home)
 #   npm run sync:env -- --yes           # sem perguntar (pipeline)
+#   npm run sync:env -- --no-assets     # conteúdo sem enviar arquivos: reaproveita a mídia existente
+#                                       # e deixa sem imagem o que faltar (não vale para uber-*)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-ONLY_MIGRATE=0; YES=0; STEPS=()
+ONLY_MIGRATE=0; YES=0; NO_ASSETS=0; STEPS=()
 for arg in "$@"; do
   case "$arg" in
     --only-migrate) ONLY_MIGRATE=1 ;;
     --yes|-y) YES=1 ;;
+    --no-assets) NO_ASSETS=1 ;;
     *) STEPS+=("$arg") ;;
   esac
 done
@@ -37,7 +40,15 @@ script_of() {
     *) echo "Conteúdo desconhecido: $1" >&2; exit 2 ;;
   esac
 }
-if [ $ONLY_MIGRATE -eq 0 ]; then for s in "${STEPS[@]}"; do script_of "$s" >/dev/null; done; fi
+if [ $ONLY_MIGRATE -eq 0 ]; then
+  for s in "${STEPS[@]}"; do
+    script_of "$s" >/dev/null
+    # As cargas da Uber Conta enviam arquivos por conta própria: não há como pulá-los.
+    if [ $NO_ASSETS -eq 1 ] && [[ "$s" == uber-* ]]; then
+      echo "--no-assets não vale para $s" >&2; exit 2
+    fi
+  done
+fi
 
 # A DATABASE_URL exportada vale mais que a do .env.
 if [ -z "${DATABASE_URL:-}" ] && [ -f .env ]; then set -a; . ./.env; set +a; fi
@@ -45,6 +56,9 @@ if [ -z "${DATABASE_URL:-}" ] && [ -f .env ]; then set -a; . ./.env; set +a; fi
 TARGET=$(node -e 'const u=new URL(process.env.DATABASE_URL);console.log(u.hostname+":"+(u.port||5432)+u.pathname)')
 
 echo "Banco alvo: $TARGET"
+# Sempre definida aqui: só o --no-assets liga, qualquer que seja o .env ou o terminal.
+export SKIP_ASSETS=$NO_ASSETS
+if [ $NO_ASSETS -eq 1 ]; then echo "Sem envio de assets."; fi
 if [ $YES -eq 0 ]; then
   read -r -p "Aplicar migrações$([ $ONLY_MIGRATE -eq 0 ] && echo " e conteúdo (${STEPS[*]})") neste banco? Digite o nome do host para confirmar: " ans
   [ "$ans" = "${TARGET%%:*}" ] || { echo "Cancelado."; exit 1; }

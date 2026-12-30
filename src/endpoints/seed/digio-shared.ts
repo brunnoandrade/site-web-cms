@@ -3,6 +3,8 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import type { Payload } from 'payload'
 
+import { skipAssets } from '../../utilities/contentSync'
+
 const dir = path.resolve(process.cwd(), 'src/endpoints/seed/digio-assets')
 
 export const node = (text: string, bold = false) => ({
@@ -85,13 +87,17 @@ export const digioTenant = async (payload: Payload) => {
 
 export const tenantContent = (payload: Payload, tenant: { id: number }) => {
   /** Media of the tenant by file name (uploaded once; later runs reuse it, or replace it if the file changed). */
-  const media = async (file: string, alt: string) => {
+  const media = async (file: string, alt: string): Promise<number | undefined> => {
     const { docs } = await payload.find({
       collection: 'media',
       where: { and: [{ filename: { equals: file } }, { tenant: { equals: tenant.id } }] },
       limit: 1,
       depth: 0,
     })
+    if (skipAssets()) {
+      if (!docs[0]) payload.logger.warn(`Sem asset no ambiente (campo fica sem imagem): ${file}`)
+      return docs[0]?.id
+    }
     const data = await readFile(path.join(dir, file))
     const mimetype = file.endsWith('.webp')
       ? 'image/webp'
