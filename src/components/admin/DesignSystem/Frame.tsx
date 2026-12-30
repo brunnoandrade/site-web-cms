@@ -3,6 +3,7 @@
 import { Spinner, useConfig, useRouteTransition, useStepNav } from '@payloadcms/ui'
 import React, { useEffect, useRef, useState } from 'react'
 
+import { DesignSystemNotice } from './Notice'
 import { useFollowTenantSelector } from './useFollowTenantSelector'
 
 const widths = [
@@ -64,6 +65,7 @@ export const DesignSystemFrame: React.FC<{
           ))}
         </div>
       </div>
+      <DesignSystemNotice />
       <div className={`${baseClass}__stage`} ref={stage}>
         {/* Only in the browser: a frame sent by the server could load before `onLoad` is heard. */}
         {size.width > 0 && (

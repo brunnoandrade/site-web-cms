@@ -4,6 +4,7 @@ import React from 'react'
 
 import { AdminBar } from '@/components/AdminBar'
 import { AnchorScroll } from '@/components/AnchorScroll'
+import { DraftBanner } from '@/components/DraftBanner'
 import { HandTalk } from '@/components/HandTalk'
 import { JsonLd } from '@/components/JsonLd'
 import { Tracking } from '@/components/Tracking'
@@ -46,15 +47,13 @@ export default async function TenantLayout({ children, params }: Args) {
       />
       {children}
       {/* Last, so it sticks to the bottom of the screen: the site headers own the top. Preview
-          only: it asks the CMS for /api/users/me on load, so on the public site every visitor
-          made that request (a console error when the CMS host is not reachable from outside). */}
+          only: the admin bar asks the CMS for /api/users/me on load, so on the public site every
+          visitor made that request (a console error when the CMS host is not reachable). */}
       {isEnabled && (
-        <AdminBar
-          cmsURL={getCMSPublicURL()}
-          adminBarProps={{
-            preview: isEnabled,
-          }}
-        />
+        <div className="sticky bottom-0 z-[70]">
+          <DraftBanner />
+          <AdminBar cmsURL={getCMSPublicURL()} />
+        </div>
       )}
       {/* Event names of the current Digio site (its GTM container). */}
       {!isEnabled && tenant.slug === 'digio' && <ClickEvents />}

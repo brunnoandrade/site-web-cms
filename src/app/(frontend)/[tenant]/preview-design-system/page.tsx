@@ -11,6 +11,10 @@ import { requireTenant } from '@/lib/tenant'
 
 import { examplePages, helpExamples } from './exampleSource'
 
+// The access check reads the admin session (`headers()`), which the ISR of `[tenant]` does not
+// allow: without this, production answers 500 (DYNAMIC_SERVER_USAGE).
+export const dynamic = 'force-dynamic'
+
 type Args = { params: Promise<{ tenant: string }> }
 
 export const metadata: Metadata = {

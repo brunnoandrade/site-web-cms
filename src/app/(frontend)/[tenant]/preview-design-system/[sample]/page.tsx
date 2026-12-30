@@ -15,6 +15,10 @@ import { cn } from '@/utilities/ui'
 
 import { examplePages, publishedPages } from '../exampleSource'
 
+// The access check reads the admin session (`headers()`), which the ISR of `[tenant]` does not
+// allow: without this, production answers 500 (DYNAMIC_SERVER_USAGE).
+export const dynamic = 'force-dynamic'
+
 type Args = { params: Promise<{ tenant: string; sample: string }> }
 
 export const metadata: Metadata = {

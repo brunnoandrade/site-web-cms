@@ -5,6 +5,8 @@ import type { Column } from 'payload'
 import { Link, SearchFilter, SearchIcon, Table, useStepNav } from '@payloadcms/ui'
 import React, { useEffect, useState } from 'react'
 
+import { DesignSystemNotice } from './Notice'
+
 type Item = { href: string; id: number | string; name: string; siteUrl: string; slug: string }
 
 const normalize = (text: string) =>
@@ -46,6 +48,7 @@ export const DesignSystemList: React.FC<{ items: Item[] }> = ({ items }) => {
             </div>
           </div>
         </header>
+        <DesignSystemNotice />
         <div className="search-bar">
           <SearchIcon />
           <SearchFilter handleChange={setSearch} label="Buscar por Nome" />
