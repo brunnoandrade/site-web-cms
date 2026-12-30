@@ -11,6 +11,9 @@ npm run blog:migrate tenant=digio dry-run
 # Teste com os N posts mais antigos
 npm run blog:migrate tenant=digio limit=20
 
+# Teste com os N posts mais recentes
+npm run blog:migrate tenant=digio latest=10
+
 # Migração completa
 npm run blog:migrate tenant=digio
 
@@ -18,8 +21,9 @@ npm run blog:migrate tenant=digio
 npm run blog:migrate tenant=digio force
 ```
 
-Opções: `source=<url do blog>` (padrão `https://www.digio.com.br/blog`, ou a variável `WP_BLOG_URL`), `limit=N`, `dry-run` e `force`.
+Opções: `source=<url do blog>` (padrão `https://www.digio.com.br/blog`, ou a variável `WP_BLOG_URL`), `limit=N`, `latest=N`, `dry-run` e `force`.
 
+- **Bloqueio do site atual:** em 30/12/2026, uma simulação com `latest=10` rodou e, minutos depois, `www.digio.com.br/blog` passou a responder 403 "Access Denied" (página HTML) à mesma máquina, ainda bloqueada 5 minutos depois. Antes da carga completa, pedir à infra a liberação do IP que vai rodar a migração.
 - **Pode rodar quantas vezes quiser.** Categorias, autores e posts são reconhecidos pelo ID do WordPress, e imagens pela URL de origem. Um post que não mudou no WordPress desde a última execução é pulado: nada é baixado de novo e nenhuma versão nova é criada.
 - **Cache do site:** ao terminar, o script avisa o site para atualizar o cache.
 
@@ -70,7 +74,7 @@ Leitura das 6 páginas da API (sem rodar o script): 518 posts, IDs e slugs únic
 Resolver antes da carga completa:
 
 1. **Imagens com endereço de VPN:** o post `celular-com-nfc` tem 4 imagens em `vpn.digio.com.br/proxy/.../https/www.digio.com.br/...`, inacessíveis de fora; o post inteiro falharia. As originais em `www.digio.com.br` respondem (2 das 4 testadas): o conversor precisa reescrever o endereço, ou o post é corrigido no WordPress.
-2. **FAQPage:** 66 posts trazem JSON-LD `FAQPage` em `<script>` dentro do conteúdo, que a conversão descarta sem acusar na verificação de perda.
+2. **FAQPage (resolvido):** 66 posts trazem JSON-LD `FAQPage` em `<script>` dentro do conteúdo. As perguntas são lidas antes da conversão ([faq.ts](../src/wordpress/faq.ts)) e gravadas no campo "Perguntas frequentes (SEO)" do post, que gera o `FAQPage` da página; bloco JSON-LD ilegível aparece no relatório como perda. Posts migrados antes disso precisam de `force`.
 3. **Falha ao ler o SEO:** se a página do post responder erro (4xx, ou 5xx após 3 tentativas), o post é gravado sem SEO e sem destaque, sem aviso, e é pulado na execução seguinte (só `force` refaz).
 4. **Nova execução:** post modificado no WordPress (ou qualquer um, com `force`) sobrescreve ajustes feitos no CMS; post apagado no WordPress continua no CMS.
 

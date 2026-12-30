@@ -49,6 +49,8 @@ A tela **Design System** (`/admin/design-system`, no menu lateral, o último ite
 
 O catálogo roda num iframe (isola o CSS do site do CSS do admin), mas **servido pelo host do admin**, na mesma origem: `/design-system-frame/<propriedade>[/<exemplo>]`. O `proxy.ts` reescreve esse caminho para `[tenant]/preview-design-system/`, responde 404 na instância `web` (`APP_ROLE`) e fora do `ADMIN_HOST`, e envia `frame-ancestors 'self'`. Assim não depende do domínio da propriedade, não precisa de link assinado nem de cookie de draft entre hosts, e funciona com o site público fora do ar.
 
+As duas páginas do catálogo (`preview-design-system` e `[sample]`) precisam de `export const dynamic = 'force-dynamic'`: a regra de acesso lê a sessão do admin (`headers()`), e o ISR do `[tenant]` não permite isso. Sem a linha, o build de produção responde 500 com `DYNAMIC_SERVER_USAGE` (o `next dev` não reproduz).
+
 Quem abre: usuário logado no admin que tenha algum papel na propriedade (ou `root`), checado por `canOpenDesignSystem` com a sessão do admin; o draft mode continua valendo só para o script das miniaturas. Teste com `curl`: o cookie do admin só vale com `Sec-Fetch-Site: same-origin`, que o navegador envia e o `curl` não (`-H 'Sec-Fetch-Site: same-origin'`). O Hand Talk não carrega dentro de iframe.
 
 ### Miniaturas

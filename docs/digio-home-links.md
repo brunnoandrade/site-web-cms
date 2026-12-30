@@ -101,3 +101,29 @@ Seguro Prestamista (só existe a página de sorteios), Assistências, atalho "Se
 - **Link "Saber mais" do aviso legal** (CMS local): aponta para `/` (apontava para a página de teste `componentes`, removida em 27/11/2026).
 - **Divergências com o rodapé atual**: endereço (atual: Avenida Alphaville, 779, 9º andar; novo: Alameda Xingu, 512, 7º andar) e horário de Empréstimos (atual: 8h às 20h; novo: 8h às 22h).
 - A virada em ondas (`virada.md`) previa a home por último; este cenário a antecipa.
+
+## Itens sem página conhecida (30/12/2026)
+
+A confirmar com o negócio; até lá:
+
+| Item | Destino provisório |
+|---|---|
+| Teatro Bradesco, Cinemark, Tag Veloe (carrossel) | `/digiocartao` |
+| Seguro Prestamista, Assistências, Acessibilidade, Mapa do site (rodapé) | home do site atual |
+| "Ver condições", "Clique aqui" (RH), "Outras dúvidas" | `/central-de-ajuda/` |
+| Chat do SAC | app (`digio.onelink.me`) |
+
+`digio:links` não troca o que a página já tem de endereço digitado; na página de crédito, rodar `digio:credit` (sobrescreve a página) ou editar no admin.
+
+## Cards do blog (30/12/2026)
+
+Enquanto o blog estiver no site atual, o bloco "Posts do blog" (estilo Editorial) usa o campo "Endereço do blog atual": o card abre `<endereço>/<categoria>/<post>/`. Só funciona para post que existe no WordPress com a mesma categoria e slug. Na virada do blog, esvaziar o campo na home e na página de crédito.
+
+## Só a home e o Crédito do Trabalhador vêm do CMS (30/12/2026)
+
+Em produção, **todas as outras telas são as do site atual**, mesmo as que já existem no CMS. A CDN envia ao app novo só `/`, `/credito-do-trabalhador/` e os arquivos que elas usam (`/_next/`, `/api/`, `/brand/`, mídia). Nessas duas páginas:
+
+- link para outra tela é absoluto (`https://www.digio.com.br/...`);
+- cards do blog: campo "Endereço do blog atual" do bloco "Posts do blog";
+- sugestões da busca: campo "Endereço da central de ajuda atual" da barra de atalhos (`/central-de-ajuda/<tema>/<pergunta>`, sem barra final);
+- resposta do FAQ com pergunta equivalente na central: link para a página dela. Sem equivalente: "O que é o Digio?" (já leva a "Conheça o Digio"), "O Digio é confiável?", "Meu empregador fica sabendo do empréstimo?", "O Digio pede senha ou código por telefone?", "Como falar com o Digio?" e as perguntas do Crédito do Trabalhador.

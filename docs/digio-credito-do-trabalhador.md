@@ -55,7 +55,7 @@ Simulação: `credito-trabalhador.digio.com.br` com as UTMs do banner da home at
 - Fileira de vantagens: há mais cards além dos 4?
 - Telefones e horários dos canais; endereço do chat do SAC (hoje `/`).
 - Simulador: a captura mostra R$ 14.850,00; com margem, taxa e prazo provisórios o cálculo dá R$ 14.867,70.
-- "Como funciona a portabilidade" está sem ponto de interrogação, como no desenho.
+- "Como funciona a portabilidade?" ganhou o ponto de interrogação que falta no desenho (30/12/2026). O seed localiza a pergunta pelo texto: onde a antiga já existe, renomear no admin antes de rodar, ou apagá-la depois.
 
 ## Celular (referência `produto.pdf`, 375 × 9954)
 
@@ -80,3 +80,41 @@ Diferenças que ficaram, a confirmar com o design/conteúdo:
 - o bloco do blog no PDF mobile diz "Conteúdo · Acompanhe o Digio onde você estiver"; a página mantém "Segurança · O Digio nunca pede sua senha…";
 - os textos de Portabilidade no PDF mobile diferem dos do desktop (há um texto só, para os dois).
 
+
+## Layout de 29/12/2026 (`Desktopk - Credito do trabalhador.pdf`, 1280 × 9905)
+
+Substitui o `produto-1.pdf`. Não veio PDF de celular desta página: o celular segue o anterior, com o conteúdo novo.
+
+- **Hero:** foto nova (`credit-hero-women*.jpg`; o recorte de celular foi feito aqui) e um botão só.
+- **Simulador:** passou a ser de vidro escuro, mais largo, com o título em uma linha.
+- **Botões:** "Simular pelo WhatsApp" virou "Simular crédito" (texto com foto larga e foto com atendimento).
+- **Passos:** sem título de seção (o campo passou a ser opcional), cinco títulos novos e a tela do celular (`credit-phone.jpg`).
+- **Condições:** texto acima "Dúvidas do produto".
+- **Portabilidade:** sem botão. A "Seção adicional" saiu.
+- **Bloco novo "Aviso com link"** (`callout`): a faixa do RH, depois do blog.
+- **FAQ:** estilo novo "Fichário, largura toda" (campo "Estilo das abas"), com as abas "Para Clientes" e "Para RH", tudo fechado.
+- **Canais:** sem botão; o campo novo "Endereço" do canal em destaque faz o WhatsApp inteiro ser o link.
+- **Chamada final:** "Seu banco na palma da mão", sem botão.
+
+A confirmar: textos dos passos 2 a 5; perguntas e respostas da aba "Para RH" (criadas aqui, com resposta entre colchetes); destino do "Clique aqui" do RH (hoje a central de ajuda); os posts do blog do desenho (sobre Crédito do Trabalhador), que podem ser selecionados no bloco depois da migração do blog. O botão do hero mantém a seta, que o desenho não mostra.
+
+## Celular: PDF "produto" (29/12/2026)
+
+PDF de 375px recebido depois do desktop novo. **Só o que é de layout foi aplicado** (nada muda a partir de 1024px):
+
+- Simulador: faixa e card mais claros (`navy-900`), o hero termina na mesma cor e a nota legal do hero aparece **abaixo do card** (`heros/HeroNote.tsx`; o bloco `loanSimulator` recebe o `hero` da página).
+- Passos: botão alinhado à imagem (margem lateral e inferior) e imagem mais alta.
+- Cards de vantagem: degradê mais leve e foto um pouco mais alta.
+- Entrelinha de 20px nos textos de "O que é" e do banner com foto.
+- Título de segurança: **espaço antes da quebra de linha no título do bloco `archive` faz a quebra valer só no computador** (antes virava "sua / senha / ou código"). Sem o espaço, a quebra continua valendo no celular, como na home.
+
+**O conteúdo do PDF está atrás do desktop e não foi aplicado** (os campos são os mesmos nas duas larguras). A confirmar com o design:
+
+- botões "Simular pelo WhatsApp" em "O que é" e "Por que contratar";
+- título "Como funciona / Veja como pegar…" nos passos;
+- "Condições" no lugar de "Dúvidas do produto";
+- portabilidade: "Consignado em outro banco", outro texto e botão "Simular portabilidade";
+- título do simulador: "Simulador do Crédito do Trabalhador";
+- sem a faixa do RH e sem as abas do FAQ (respostas abertas);
+- chamada final "Veja quanto você pode receber", com botão;
+- rodapé com as redes também abaixo do logo (repetidas no fim).

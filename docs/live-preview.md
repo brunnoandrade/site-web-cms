@@ -9,6 +9,13 @@ Abre no admin pelo botão do olho (barra do documento). O iframe carrega o site 
 3. Os relacionamentos (mídia, categoria, autores, links internos) são populados por `POST /next/live-preview/` (`app/(frontend)/next/live-preview/route.ts`), mesma origem do site do tenant. Aceita só `pages`, `posts`, `header` e `footer`, só em draft mode, só leitura.
 4. A parte visual de cada tela não pode importar nada de servidor, porque roda também no navegador: `UberPost/View.tsx` (Uber Conta), `PostPage/DefaultPostView.tsx` (Digio) e os blocos. Dados de servidor (ex.: "Últimas postagens") entram por props.
 
+## Pré-visualização (nova aba) e modo rascunho
+
+A pré-visualização **não publica nada**. Ela liga o draft mode do Next, que é um cookie de sessão do navegador (`__prerender_bypass`): enquanto ele existir, **todas as páginas daquele site, naquele navegador**, mostram o rascunho, inclusive ao recarregar. O live preview grava o mesmo cookie.
+
+- Em draft mode, fora do iframe, o site mostra uma faixa amarela (`components/DraftBanner`) com "Sair e ver a versão publicada" (`/next/exit-preview`), que recarrega a mesma página.
+- Para conferir o que o visitante vê sem sair do preview, use uma janela anônima.
+
 ## Cabeçalho e rodapé
 
 Têm rascunho (com salvamento automático), versões, publicação agendada e preview, nas duas propriedades. O preview mostra **só a parte editada** (`/preview-layout/header/` ou `/footer/`, que só existe em draft mode). No cabeçalho da Digio, um seletor alterna entre a versão sobre o hero e a das páginas sem hero; os links não navegam. O público só lê o documento publicado; a equipe e o preview leem o rascunho.
@@ -21,7 +28,7 @@ Têm rascunho (com salvamento automático), versões, publicação agendada e pr
 
 ## Pontos que quebram o preview
 
-- A barra de administração (`AdminBar`) fica presa no **rodapé** da tela. No topo, os cabeçalhos dos sites (posicionados sobre a página) a cobriam e não dava para clicar nela.
+- A faixa de rascunho e a barra de administração (`AdminBar`) ficam presas no **rodapé** da tela. No topo, os cabeçalhos dos sites (posicionados sobre a página) a cobriam e não dava para clicar nela.
 - **CSP `frame-ancestors`**: o site do tenant (`uberconta.localhost`, `www.uberconta.com.br`) fica em outra origem que o admin, então `'self'` bloqueava o iframe (tela em branco, sem aba funcionando). o `src/proxy.ts` agora envia `'self'` + origem de `SERVER_URL` + `https://$ADMIN_HOST` (`src/lib/frameAncestors.ts`). São lidas **a cada requisição** (runtime), não no build: a mesma imagem serve todos os ambientes.
 - `SERVER_URL` precisa ser exatamente a origem do admin (a barra de admin e o live preview a recebem do servidor): o `postMessage` só é aceito dessa origem.
 - Cookie de draft em Safari/HTTP: em dev usa `Secure` em `*.localhost`; Safari pode recusar. Teste com Chrome.

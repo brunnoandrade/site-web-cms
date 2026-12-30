@@ -258,3 +258,35 @@ Migração `home_editable_fields` precisa rodar nos outros ambientes.
 - Logos em PNG ou WebP (SVG é recusado); arquivos de até 50 MB.
 - A página `/search/` (destino possível da barra de atalhos) só procura posts e ainda tem textos fixos em inglês.
 
+
+## De-para: layout de 29/12/2026 (`Desktop - Home.pdf` 1280 × 7655, `Mobile - Home.pdf` 375 × 6954)
+
+Comparado com o `desktop (2).pdf` e o `mobile.pdf` de 26/11. Aplicado no computador e no celular.
+
+| Seção | Mudança | Como ficou |
+|---|---|---|
+| Hero | "Somos o Digio" / "O banco digital do **Bradesco**" / "Cuidar do seu dinheiro ficou mais simples." / "Conheça nossos produtos" | Seed. No celular o texto acima do título não aparece (só o estilo "Sem fundo", só na Digio). Alturas em `digio.css` (`--hero-top`, `--hero-bottom`, `--hero-links-gap`) |
+| Do que você precisa? | "Oportunidades" virou "**Benefícios**" | Aponta para `#beneficios` (âncora do carrossel) |
+| Tudo o que você precisa | O PDF leva a fileira até a borda direita da tela, com o 3º card cortado. **Não aplicado** (decisão de 29/12/2026): os cards continuam alinhados ao container | `blocks/Showcase/Track.tsx` (sem mudança) |
+| Simule o valor | Botão "Simular Crédito" (sem WhatsApp). No celular: cartões, "A contratação é 100% digital e acontece em poucos passos." e "Conhecer" | Campos novos no bloco, em "Versão do celular": imagem, texto e texto do botão. O vídeo enviado pelo admin é **preservado** quando o seed roda de novo |
+| Carrossel | "**Benefícios** pra você": Teatro Bradesco, Cinemark, Tag Veloe, Consignado Público, Descontinho | Opção nova "Descrição sempre visível e título grande" |
+| Banner | Selo de proteção no lugar do logo do Bradesco; título "A praticidade do Digio."; ícones translúcidos; no celular um parágrafo no lugar da lista | `spotlight-shield.png`; o campo "Texto", preenchido junto com os benefícios, substitui a lista no celular |
+| Rodapé | Barra final com "Baixe o App" (Google Play e App Store) e "Siga o Digio:" (com "Blog"); redes saíram de baixo do logo; endereço novo | Campos novos no rodapé: texto e endereços das lojas; rede "blog" |
+| WhatsApp flutuante | Novo, em todas as páginas com o rodapé da Digio | Campo do rodapé "Botão flutuante do WhatsApp" (vazio = sem botão). Fica no canto da tela, e não alinhado ao conteúdo como no desenho, para não cobrir a lupa da barra de atalhos a 1280px |
+
+Migração: `digio_layout_2026_12_29` (só acrescenta). Para aplicar em um ambiente: `npm run sync:env -- home credit` (**sobrescreve** home, crédito, cabeçalho e rodapé).
+
+### A confirmar
+
+- **Número do WhatsApp flutuante**: usado o do Crédito do Trabalhador (`551130038734`).
+- **Lojas**: os dois botões usam o mesmo link `onelink.me`.
+- **Endereço** novo do rodapé (Av. Alphaville, 779), com o jurídico.
+- Carrossel: o 4º card aparece cortado no desenho ("MC… / Tud…") e o que espia à esquerda é uma foto sem texto. Ficaram Consignado Público e Descontinho.
+- Destinos de Teatro Bradesco, Cinemark e Tag Veloe (hoje `/`) e os textos das ofertas.
+- O celular usa rótulos diferentes nos atalhos ("Temos tudo pra você", "Cartão e Conta", "Consignado") e só mostra 2 cards em "Tudo o que você precisa": ficou o conteúdo do computador.
+- Os títulos dos posts do desenho são de exemplo; a seção mostra os posts mais recentes da propriedade.
+- As setas de "Tudo o que você precisa" aparecem as duas ativas no desenho; a anterior continua desativada no início (a fileira não dá a volta).
+
+## FAQ igual ao da página de produto (30/12/2026)
+
+Decisão: a home usa o mesmo FAQ do Crédito do Trabalhador (`faqTabs`, aparência `folder`: abas em formato de pasta, setas redondas, perguntas fechadas), com as próprias perguntas e abas. O desenho da home mostra abas em pílula; não seguir. Onde o seed não roda, trocar no admin: Home → bloco FAQ com abas → Aparência.
