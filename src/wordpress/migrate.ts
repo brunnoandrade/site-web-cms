@@ -45,6 +45,8 @@ export type MigrateOptions = {
   /** Tenant slug that receives the posts. */
   tenant: string
   limit?: number
+  /** With `limit`, takes the newest N posts instead of the oldest. */
+  newest?: boolean
   /** Reads and converts everything, writes nothing. */
   dryRun?: boolean
   /** Re-imports posts even when unchanged in WordPress. */
@@ -219,7 +221,7 @@ export async function migrateWordPress(
   const editorConfig = editorConfigFactory.fromField({ field: contentField })
 
   // ---- Posts ----------------------------------------------------------------------------------
-  const wpPosts = await fetchPosts(get, base, options.limit, log)
+  const wpPosts = await fetchPosts(get, base, options.limit, log, options.newest)
   log(`${wpPosts.length} posts no WordPress`)
 
   for (const [index, wpPost] of wpPosts.entries()) {
@@ -367,13 +369,15 @@ async function fetchPosts(
   base: string,
   limit: number | undefined,
   log: (message: string) => void,
+  newest = false,
 ): Promise<WpPost[]> {
   const posts: WpPost[] = []
   for (let page = 1; ; page++) {
     const perPage = Math.min(100, limit ? limit - posts.length : 100)
-    const url = `${base}/wp-json/wp/v2/posts?per_page=${perPage}&page=${page}&orderby=date&order=asc&_embed=author,wp:term`
+    const url = `${base}/wp-json/wp/v2/posts?per_page=${perPage}&page=${page}&orderby=date&order=${newest ? 'desc' : 'asc'}&_embed=author,wp:term`
     const res = await get(url)
-    const body = (await res.json()) as unknown
+    // A blocked request answers an HTML page: report the status, not a JSON parse error.
+    const body = (await res.json().catch(() => 'resposta não é JSON')) as unknown
     if (!res.ok || !Array.isArray(body)) {
       throw new Error(
         `WordPress respondeu ${res.status} em ${url}: ${JSON.stringify(body).slice(0, 200)}`,

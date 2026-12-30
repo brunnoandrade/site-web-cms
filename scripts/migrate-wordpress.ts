@@ -1,11 +1,12 @@
 /**
  * Blog migration from the current WordPress. Run from the repository root:
  *
- *   npm run blog:migrate tenant=digio [source=https://www.digio.com.br/blog] [limit=20] [dry-run] [force]
+ *   npm run blog:migrate tenant=digio [source=https://www.digio.com.br/blog] [limit=20 | latest=10] [dry-run] [force]
  *
  * - dry-run: reads and converts everything, writes nothing;
  * - force:   re-imports posts even when unchanged in WordPress;
- * - limit:   only the first N posts (oldest first), to test.
+ * - limit:   only the first N posts (oldest first), to test;
+ * - latest:  only the N newest posts, to test what the site shows.
  * Safe to run again: nothing is duplicated (see src/wordpress/migrate.ts).
  */
 import config from '@payload-config'
@@ -25,13 +26,14 @@ const flag = (name: string) => args.includes(name)
 const tenant = option('tenant')
 if (!tenant) {
   console.error(
-    'Uso: npm run blog:migrate tenant=<slug> [source=<url do blog>] [limit=N] [dry-run] [force]',
+    'Uso: npm run blog:migrate tenant=<slug> [source=<url do blog>] [limit=N | latest=N] [dry-run] [force]',
   )
   process.exit(1)
 }
 
 const source = option('source') ?? blogSource()
-const limit = option('limit') ? Number(option('limit')) : undefined
+const latest = option('latest') ? Number(option('latest')) : undefined
+const limit = latest ?? (option('limit') ? Number(option('limit')) : undefined)
 const dryRun = flag('dry-run')
 
 print(
@@ -44,6 +46,7 @@ const report = await migrateWordPress(payload, {
   source,
   tenant,
   limit,
+  newest: latest !== undefined,
   dryRun,
   force: flag('force'),
   log: (message) => print(`  ${message}`),
