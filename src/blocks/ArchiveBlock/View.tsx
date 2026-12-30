@@ -9,6 +9,8 @@ import { CMSLink } from '@/components/Link'
 import { Section } from '@/components/Section'
 import Link from 'next/link'
 import { paths, type UrlStyle } from '@/routes'
+import { onCurrentSite } from '@/utilities/currentSite'
+import { cn } from '@/utilities/ui'
 
 import { BlogCarousel } from './BlogCarousel'
 import type { FeedItem } from './feed'
@@ -23,6 +25,16 @@ export type ArchiveBlockViewProps = ArchiveBlockProps & {
   /** Text of the link of each carousel card (tenant "Textos do site"). */
   readMoreLabel?: string
 }
+
+/**
+ * A space before a line break of the heading means "break on desktop only": hiding the break on
+ * phones then keeps the words apart.
+ */
+const hasDesktopBreak = (content: ArchiveBlockProps['introContent']) =>
+  content?.root.children.some((block) => {
+    const nodes = (block.children ?? []) as { type: string; text?: string }[]
+    return nodes.some((node, i) => node.type === 'linebreak' && nodes[i - 1]?.text?.endsWith(' '))
+  }) ?? false
 
 /**
  * Uber Conta blog slide: photo on top (zooms on hover), grey area with a 2-line title and a blue
@@ -153,7 +165,7 @@ export const ArchiveBlockView: React.FC<ArchiveBlockViewProps> = (props) => {
     key: String(post.id),
     title: post.title,
     description: post.meta?.description,
-    href: urls.document('posts', post) ?? '#',
+    href: onCurrentSite(urls.document('posts', post) ?? '#', '/blog', props.postsBaseUrl),
     image: post.meta?.image ?? post.heroImage,
   }))
   return (
@@ -172,7 +184,10 @@ export const ArchiveBlockView: React.FC<ArchiveBlockViewProps> = (props) => {
             )}
             {introContent && (
               <RichText
-                className="[&_h2]:m-0 [&_h2]:text-[2rem] [&_h2]:font-normal [&_h2]:leading-[1.15] lg:[&_h2]:text-[3rem] digio:[&_h2]:ds-display-4 [&_strong]:font-bold"
+                className={cn(
+                  '[&_h2]:m-0 [&_h2]:text-[2rem] [&_h2]:font-normal [&_h2]:leading-[1.15] lg:[&_h2]:text-[3rem] digio:[&_h2]:ds-display-4 [&_strong]:font-bold',
+                  hasDesktopBreak(introContent) && 'max-md:[&_br]:hidden',
+                )}
                 data={introContent}
                 enableGutter={false}
               />

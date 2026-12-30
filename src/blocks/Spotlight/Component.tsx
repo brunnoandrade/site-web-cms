@@ -66,21 +66,30 @@ export const SpotlightBlock: React.FC<Props> = ({
       )}
       <div className="container flex flex-col justify-end gap-10 pb-10 pt-[max(21rem,52vw)] lg:min-h-0 lg:flex-1 lg:pb-12 lg:pt-14 digio:max-lg:pb-4 digio:max-lg:pt-[max(25rem,60vw)] digio:max-lg:text-center">
         <div className="grid items-end gap-8 digio:max-lg:gap-4 lg:grid-cols-[58%_1fr]">
-          <h2 className="m-0 text-[2.25rem] font-normal leading-[1.05] lg:text-[3.5rem] digio:ds-display-3 digio:max-lg:!text-[1.75rem] digio:max-lg:!leading-8 digio:max-lg:text-balance">
+          <h2 className="m-0 text-[2.25rem] font-normal leading-[1.05] lg:text-[3.5rem] digio:ds-display-3 digio:lg:!text-[3.5rem] digio:lg:!leading-[4.5rem] digio:max-lg:!text-[1.75rem] digio:max-lg:!leading-9 digio:max-lg:text-left">
             <Lines
-              breakClassName="digio:max-lg:hidden"
+              breakClassName={features?.length ? undefined : 'digio:max-lg:hidden'}
               highlightClassName="font-bold"
               text={heading}
             />
           </h2>
+          {/* Phones: with a text filled in, it replaces the list of benefits. */}
+          {features && features.length > 0 && text && (
+            <p className="m-0 mt-4 text-xs font-medium leading-4 lg:hidden">{text}</p>
+          )}
           {features && features.length > 0 ? (
-            <ul className="m-0 flex w-full list-none flex-col p-0 text-left lg:max-w-[28.8125rem] lg:justify-self-end">
+            <ul
+              className={cn(
+                'm-0 flex w-full list-none flex-col p-0 text-left lg:max-w-[28.8125rem] lg:justify-self-end',
+                text && 'max-lg:hidden',
+              )}
+            >
               {features.map(({ id, icon, title, text: featureText }) => (
                 <li
-                  className="flex items-center gap-5 border-t border-white/40 py-4 last:pb-0"
+                  className="flex items-center gap-5 py-4 last:pb-0 [&+li]:border-t [&+li]:border-white/20"
                   key={id ?? title}
                 >
-                  <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-white text-navy-900">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-white/20 text-white">
                     <Icon className="size-5" solid name={icon || 'bar-chart'} />
                   </span>
                   <div>

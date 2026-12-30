@@ -3,7 +3,7 @@ import type { Block } from 'payload'
 import { link } from '../../fields/link'
 import { t } from '../../utilities/labels'
 
-/** FAQ in a white rounded card with pill tabs (e.g. "Ainda não sou cliente" / "Já sou cliente"). */
+/** FAQ in a white rounded card with tabs (e.g. "Ainda não sou cliente" / "Já sou cliente"). */
 export const FaqTabs: Block = {
   slug: 'faqTabs',
   interfaceName: 'FaqTabsBlock',
@@ -34,6 +34,17 @@ export const FaqTabs: Block = {
           hasMany: true,
           required: true,
         },
+      ],
+    },
+    {
+      name: 'appearance',
+      label: t('Estilo das abas', 'Tab style'),
+      type: 'select',
+      defaultValue: 'pills',
+      required: true,
+      options: [
+        { label: t('Pílulas, coluna central', 'Pills, centered column'), value: 'pills' },
+        { label: t('Fichário, largura toda', 'Folder tabs, full width'), value: 'folder' },
       ],
     },
     {

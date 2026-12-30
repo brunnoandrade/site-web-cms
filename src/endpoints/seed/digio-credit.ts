@@ -49,7 +49,6 @@ export async function seedDigioCredit(payload: Payload) {
   const { media, ensure } = tenantContent(payload, tenant)
 
   const simulate = (label: string) => custom(label, TRACKED.workerCreditBanner)
-  const whatsapp = custom('Simular pelo WhatsApp', URLS.whatsappWorkerCredit)
 
   const faq = (question: string, answer: string) =>
     ensure('faqs', 'question', question, { question, answer: paragraph(answer) })
@@ -67,13 +66,22 @@ export async function seedDigioCredit(payload: Payload) {
       'Sim. A simulação mostra valor, parcela e prazo antes de você confirmar.',
     ),
     await faq(
-      'Como funciona a portabilidade',
+      'Como funciona a portabilidade?',
       'Você traz para o Digio um empréstimo de outro banco. Simule e confira as condições antes de decidir.',
     ),
     await faq(
       'Como funciona o refinanciamento?',
       'O contrato atual é trocado por um novo, com prazo e parcela definidos na simulação.',
     ),
+  ]
+
+  // The design only names the HR tab: questions and answers to be confirmed.
+  const hrFaqs = [
+    await faq(
+      'O que muda na rotina do RH com o Crédito do Trabalhador?',
+      '[Resposta a confirmar.]',
+    ),
+    await faq('Como a empresa faz o repasse das parcelas?', '[Resposta a confirmar.]'),
   ]
 
   const hero = {
@@ -83,17 +91,14 @@ export async function seedDigioCredit(payload: Payload) {
     eyebrow: 'Consignado privado',
     eyebrowStyle: 'pill' as const,
     richText: heroText(),
-    links: [
-      { link: simulate('Simular crédito') },
-      { link: { ...whatsapp, appearance: 'outline' } },
-    ],
+    links: [{ link: simulate('Simular crédito') }],
     media: await media(
-      'credit-hero-wide.jpg',
-      'Homem de suéter vermelho com um notebook, diante de prédios',
+      'credit-hero-women.jpg',
+      'Duas mulheres sorrindo enquanto olham um celular na mesa da cozinha',
     ),
     mediaMobile: await media(
-      'credit-hero-mobile.jpg',
-      'Homem de suéter vermelho com um notebook, diante de prédios',
+      'credit-hero-women-mobile.jpg',
+      'Duas mulheres sorrindo enquanto olham um celular na mesa da cozinha',
     ),
     disclaimer: NOTE,
   }
@@ -102,7 +107,7 @@ export async function seedDigioCredit(payload: Payload) {
     {
       // Right after the hero: floats over its bottom right on desktop.
       blockType: 'loanSimulator' as const,
-      title: 'Simulador do\nCrédito do Trabalhador',
+      title: 'Simule seu Crédito do Trabalhador',
       question: 'Informe seu salário bruto',
       example: 'R$ 1.500,00',
       resultLabel: 'Você recebe até',
@@ -171,28 +176,23 @@ export async function seedDigioCredit(payload: Payload) {
         'Ele também é chamado de consignado privado ou consignado CLT. As parcelas são descontadas direto do seu salário.',
       text: 'Antes, o crédito consignado do trabalhador dependia de convênio entre banco e empresa. Por isso, era preciso procurar o setor de RH. Agora, você autoriza o uso dos seus dados e escolhe a instituição que preferir. Tudo isso sem intermediação do empregador.',
       enableLink: true,
-      link: whatsapp,
+      link: simulate('Simular crédito'),
       image: await media('credit-intro.jpg', 'Casal usando um notebook em um sofá vermelho'),
     },
     {
       blockType: 'stepsPanel' as const,
-      eyebrow: 'Como funciona',
-      heading: 'Veja como pegar o **Crédito do Trabalhador** com a gente.',
-      intro: 'A simulação leva poucos minutos.',
-      // The design only shows the first step open: texts 2 to 5 and their pictures are missing.
+      // The design has no title over the panel, and only shows the first step open: texts 2 to 5
+      // and their pictures are missing.
       steps: [
         {
-          title: 'Simule',
+          title: 'Digite seus dados',
           text: 'Clique em “Simular crédito agora”, informe seu salário bruto e descubra quanto pode receber.',
-          image: await media('credit-simulate.jpg', 'Simulador do Crédito do Trabalhador'),
+          image: await media('credit-phone.jpg', 'Celular na tela de simulação do empréstimo'),
         },
-        {
-          title: 'Autorize a consulta',
-          text: '[Texto a confirmar: autorização de uso dos dados.]',
-        },
-        { title: 'Escolha e contrate', text: '[Texto a confirmar: escolha da oferta e contrato.]' },
-        { title: 'Receba na conta', text: '[Texto a confirmar: prazo para o dinheiro cair.]' },
-        { title: 'Acompanhe', text: '[Texto a confirmar: acompanhamento das parcelas.]' },
+        { title: 'Confirme seu telefone', text: '[Texto a confirmar.]' },
+        { title: 'Confira sua oferta', text: '[Texto a confirmar.]' },
+        { title: 'Finalize seu cadastro', text: '[Texto a confirmar.]' },
+        { title: 'Formalize sua proposta', text: '[Texto a confirmar.]' },
       ],
       enableLink: true,
       link: simulate('Simular crédito agora'),
@@ -216,12 +216,12 @@ export async function seedDigioCredit(payload: Payload) {
         },
       ],
       enableLink: true,
-      link: whatsapp,
+      link: simulate('Simular crédito'),
     },
     {
       blockType: 'benefits' as const,
       layout: 'grid' as const,
-      eyebrow: 'Condições',
+      eyebrow: 'Dúvidas do produto',
       heading: 'Condições do **Crédito do Trabalhador**',
       items: [
         {
@@ -263,10 +263,8 @@ export async function seedDigioCredit(payload: Payload) {
         {
           tabLabel: 'Portabilidade',
           heading: 'Já tem um Crédito do Trabalhador em **outro banco?**',
-          text: 'Transfira seu empréstimo para o Digio com a portabilidade. Simule, conheça as condições disponíveis e escolha a melhor para o seu momento financeiro.',
+          text: 'Transfira seu empréstimo para o Digio com a portabilidade. Conheça as condições disponíveis e escolha a melhor para o seu momento financeiro.',
           note: NOTE,
-          enableLink: true,
-          link: simulate('Simular portabilidade'),
           image: await media('credit-portability.jpg', 'Mulher subindo uma escada com um notebook'),
         },
         {
@@ -275,24 +273,7 @@ export async function seedDigioCredit(payload: Payload) {
           heading: 'Quer rever o seu **contrato atual?**',
           text: 'O contrato atual é trocado por um novo, com prazo e parcela definidos na simulação. [Texto a confirmar.]',
           note: NOTE,
-          enableLink: true,
-          link: simulate('Simular refinanciamento'),
           image: await media('credit-portability.jpg', 'Mulher subindo uma escada com um notebook'),
-        },
-      ],
-    },
-    {
-      blockType: 'mediaTabs' as const,
-      imageSide: 'right' as const,
-      // Placeholder section of the design ("Seção adicional" / "Título").
-      items: [
-        {
-          eyebrow: 'Seção adicional',
-          heading: 'Título',
-          text: 'Você pode pedir a portabilidade para o Digio. Assim, passamos a cuidar do seu contrato, e você confere as novas condições antes de decidir.',
-          enableLink: true,
-          link: simulate('Simular'),
-          image: await media('credit-card-man.jpg', 'Homem sorrindo com o cartão Digio na mão'),
         },
       ],
     },
@@ -301,32 +282,51 @@ export async function seedDigioCredit(payload: Payload) {
       variant: 'editorial' as const,
       eyebrow: 'Segurança',
       introContent: heading2([
-        ['O Digio nunca pede sua senha', false],
+        // The trailing space makes the line break a desktop-only one.
+        ['O Digio nunca pede sua senha ', false],
         ['\n', false],
         ['ou código por telefone.', false],
       ]),
       populateBy: 'collection' as const,
       relationTo: 'posts' as const,
+      // The blog is still on the current site.
+      postsBaseUrl: URLS.blog,
       limit: 3,
       enableMoreLink: true,
       moreLink: custom('Ir para o Blog', URLS.blog),
     },
     {
+      blockType: 'callout' as const,
+      icon: 'headset' as const,
+      eyebrow: 'Dúvidas frequentes',
+      heading: 'Trabalha no RH e tem dúvidas sobre o Crédito do Trabalhador?',
+      enableLink: true,
+      link: custom('Clique aqui', URLS.help),
+      text: 'e entenda tudo sobre o assunto!',
+    },
+    {
       blockType: 'faqTabs' as const,
+      appearance: 'folder' as const,
       heading: 'Perguntas Frequentes',
-      groups: [{ label: 'Crédito do Trabalhador', faqs }],
-      expandAll: true,
+      groups: [
+        { label: 'Para Clientes', faqs },
+        { label: 'Para RH', faqs: hrFaqs },
+      ],
       enableMoreLink: true,
-      moreLink: custom('Outras dúvidas', '/central-de-ajuda/'),
+      moreLink: custom('Outras dúvidas', URLS.help),
     },
     {
       blockType: 'support' as const,
       eyebrow: 'Canais de atendimento',
       heading: '**Fale** com a gente',
       text: 'Estamos disponíveis 24 horas por dia para te ajudar via chat no aplicativo ou por telefone.',
-      highlight: { title: 'WhatsApp', text: '[Horário a confirmar]' },
-      enableLink: true,
-      link: whatsapp,
+      // No button in the design: the WhatsApp channel itself opens the chat.
+      highlight: {
+        title: 'WhatsApp',
+        text: '[Horário a confirmar]',
+        url: URLS.whatsappWorkerCredit,
+      },
+      enableLink: false,
       // Phones and hours come from the design: to be confirmed.
       channels: [
         {
@@ -347,8 +347,8 @@ export async function seedDigioCredit(payload: Payload) {
             {
               value: 'Chat do SAC',
               enableLink: true,
-              // Placeholder: the chat address is still to be confirmed.
-              link: custom('Acessar', '/'),
+              // The chat is in the app, as the "Chat app" item of the footer.
+              link: custom('Acessar', URLS.app),
             },
           ],
         },
@@ -369,9 +369,8 @@ export async function seedDigioCredit(payload: Payload) {
     },
     {
       blockType: 'finalCta' as const,
-      heading: 'Veja quanto você pode\n**receber**',
-      text: 'Simule em poucos minutos e decida com o valor da parcela na tela.',
-      link: simulate('Simular crédito'),
+      heading: 'Seu banco na\n**palma da mão**',
+      text: 'Abra sua conta pelo app. É rápido e fácil.',
     },
   ]
 

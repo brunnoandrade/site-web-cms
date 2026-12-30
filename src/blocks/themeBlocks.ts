@@ -26,6 +26,7 @@ export const themeBlocks: Record<ThemePreset, string[]> = {
     'photoBanner',
     'mediaTabs',
     'support',
+    'callout',
   ],
   'uber-conta': [
     'cards',

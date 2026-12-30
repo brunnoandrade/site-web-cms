@@ -51,8 +51,8 @@ const TallCard: React.FC<{ item: Item }> = ({ item }) => {
             fill
             imgClassName={cn(
               'object-cover lg:object-top',
-              // Phones show the cards wide and short: photos are centred on the subject.
-              item.tone === 'dark' ? 'object-center' : 'object-[center_15%]',
+              // Phones show the cards wide and short: photos keep the top of the subject.
+              'object-[center_15%]',
             )}
             resource={image}
             size="(min-width: 1024px) 270px, (min-width: 768px) 50vw, 100vw"
@@ -60,7 +60,7 @@ const TallCard: React.FC<{ item: Item }> = ({ item }) => {
           {item.tone === 'dark' && (
             <div
               aria-hidden
-              className="absolute inset-0 bg-gradient-to-t from-[#071c4d]/70 via-[#071c4d]/25 via-55% to-transparent"
+              className="absolute inset-0 bg-gradient-to-t from-[#071c4d]/70 via-[#071c4d]/25 max-lg:from-[#071c4d]/55 max-lg:via-[#071c4d]/15 via-55% to-transparent"
             />
           )}
         </div>

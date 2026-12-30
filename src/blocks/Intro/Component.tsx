@@ -28,14 +28,14 @@ export const IntroBlock: React.FC<Props> = ({
               heading={heading}
             />
             {summary && (
-              <p className="m-0 mt-4 text-sm font-semibold leading-6 lg:mt-6 lg:text-base">
+              <p className="m-0 mt-4 text-sm font-semibold leading-5 lg:mt-6 lg:text-base lg:leading-6">
                 {summary}
               </p>
             )}
           </div>
           <div className="max-lg:order-last">
             <Paragraphs
-              className="m-0 mb-4 text-sm leading-6 text-navy-900/75 last:mb-0 lg:text-base"
+              className="m-0 mb-4 text-sm leading-5 text-navy-900/75 last:mb-0 lg:text-base lg:leading-6"
               text={text}
             />
             {enableLink && link && <CtaButton className="mt-6 max-md:w-full lg:mt-8" link={link} />}

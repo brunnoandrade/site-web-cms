@@ -24,7 +24,17 @@ const pill =
  */
 export const QuickLinksBlock: React.FC<
   QuickLinksBlockProps & { glow?: { from: string; to: string } }
-> = ({ glow, eyebrow, heading, items, enableSearch, faqSearch, searchLink, searchPlaceholder }) => {
+> = ({
+  glow,
+  eyebrow,
+  heading,
+  items,
+  enableSearch,
+  faqSearch,
+  helpBaseUrl,
+  searchLink,
+  searchPlaceholder,
+}) => {
   const reference = searchLink?.type === 'reference' ? searchLink.reference : undefined
   const searchHref =
     reference && typeof reference.value === 'object' && reference.value.slug
@@ -83,6 +93,7 @@ export const QuickLinksBlock: React.FC<
               <QuickSearchPhoneRow>
                 <QuickSearchForm
                   action={faqSearch ? null : searchAction}
+                  helpBaseUrl={helpBaseUrl}
                   layout="phone"
                   placeholder={searchPlaceholder}
                 />
@@ -110,6 +121,7 @@ export const QuickLinksBlock: React.FC<
               {showSearch && (
                 <QuickSearchForm
                   action={faqSearch ? null : searchAction}
+                  helpBaseUrl={helpBaseUrl}
                   layout="desktop"
                   placeholder={searchPlaceholder}
                 />

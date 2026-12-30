@@ -22,7 +22,15 @@ export const TRACKED = {
     'https://credito-trabalhador.digio.com.br/?utm_source=site&utm_medium=redirect&utm_campaign=20260915-ct-web-banner',
 }
 
+/** Page of a question of the current help center. */
+export const helpQuestion = (topic: string, question: string) => help(`${topic}/${question}`)
+
 export const URLS = {
+  // Destination of the items whose page on the current site is not known yet.
+  home: page(''),
+  help: help(),
+  // Base of the search suggestions: same topic and question slugs as the current site.
+  helpBase: page('central-de-ajuda'),
   card: page('digiocartao'),
   account: page('digioconta'),
   loans: page('emprestimo'),
@@ -75,6 +83,10 @@ const PRODUCTS: Record<string, string> = {
   'Plano odontológico': URLS.dental,
   'Empréstimo pessoal': URLS.loans,
   'Antecipação do FGTS': URLS.fgts,
+  // Card benefits of the carousel: no page of their own is known.
+  'Teatro Bradesco': URLS.card,
+  Cinemark: URLS.card,
+  'Tag Veloe': URLS.card,
 }
 
 /** Mega menu items, by "menu > item". */
@@ -107,6 +119,12 @@ const MENU: Record<string, string> = {
   'Institucional > Financeiro': URLS.financial,
   'Institucional > Regulatório': URLS.policies,
   'Institucional > Privacidade e LGPD': URLS.privacy,
+  'Pra você > Seguro Prestamista': URLS.home,
+  'Pra você > Assistências': URLS.home,
+  'Aprenda > Seguro Prestamista': URLS.home,
+  'Aprenda > Assistências': URLS.home,
+  'Institucional > Acessibilidade': URLS.home,
+  'Institucional > Mapa do Site': URLS.home,
 }
 
 /** Button at the end of a mega menu, by menu. */
@@ -129,6 +147,10 @@ const FOOTER: Record<string, string> = {
   Ajuda: help(),
   Regulatório: URLS.policies,
   'Privacidade e LGPD': URLS.privacy,
+  'Seguro Prestamista': URLS.home,
+  Assistências: URLS.home,
+  Acessibilidade: URLS.home,
+  'Mapa do site': URLS.home,
 }
 
 const SERVICES: Record<string, string> = {

@@ -47,16 +47,16 @@ export const LoanSimulator: React.FC<Props> = ({ className, ...card }) => {
           : 'text-[0.8125rem]'
 
   const field =
-    'mt-2 flex h-12 items-center gap-2 rounded-lg border border-black/10 bg-white px-4 text-sm font-semibold max-lg:h-14 max-lg:text-base digio:max-lg:h-11 digio:max-lg:rounded-[0.5rem]'
-  const question = 'mt-4 block text-xs font-medium digio:max-lg:text-[0.625rem]'
-  const prefix = <span className="font-normal text-black/40">R$</span>
+    'mt-2 flex h-12 items-center gap-2 rounded-lg border border-white/80 px-4 text-sm font-semibold max-lg:h-14 max-lg:text-base digio:max-lg:h-11 digio:max-lg:rounded-[0.5rem]'
+  const question = 'mt-4 block text-xs font-medium text-white/60 digio:max-lg:text-[0.625rem]'
+  const prefix = <span className="font-semibold">R$</span>
 
   return (
     <div
       data-track-action="banner"
       data-track-label={card.title || undefined}
       className={cn(
-        'rounded-3xl bg-lilac-50 p-5 text-navy-900 shadow-xl max-lg:p-6 digio:max-lg:rounded-2xl digio:max-lg:p-4',
+        'rounded-3xl border border-white/20 bg-navy-950/45 p-5 text-white shadow-xl backdrop-blur-xl max-lg:p-6 digio:max-lg:rounded-2xl digio:max-lg:p-4',
         className,
       )}
     >
@@ -75,7 +75,7 @@ export const LoanSimulator: React.FC<Props> = ({ className, ...card }) => {
             <input
               autoComplete="off"
               // 16px on phones: smaller text makes iOS zoom in on focus.
-              className="w-full min-w-0 bg-transparent outline-none max-lg:text-base"
+              className="w-full min-w-0 bg-transparent text-white/70 outline-none placeholder:text-white/50 focus:text-white max-lg:text-base"
               id={id}
               inputMode="numeric"
               onChange={(event) => setSalary(parseCurrencyInput(event.target.value))}
@@ -118,7 +118,7 @@ export const LoanSimulator: React.FC<Props> = ({ className, ...card }) => {
         {/* Takes the remaining width whatever the amount, so the button never moves. */}
         <div className="min-w-0 flex-1">
           {card.resultLabel && (
-            <p className="text-xs digio:max-lg:text-[0.625rem]">{card.resultLabel}</p>
+            <p className="text-xs text-white/60 digio:max-lg:text-[0.625rem]">{card.resultLabel}</p>
           )}
           {result && (
             <output

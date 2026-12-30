@@ -33,6 +33,14 @@ export const Support: Block = {
       fields: [
         { name: 'title', label: t('Nome', 'Name'), type: 'text' },
         { name: 'text', label: t('Horário ou detalhe', 'Hours or detail'), type: 'text' },
+        {
+          name: 'url',
+          label: t(
+            'Endereço (o canal inteiro vira link)',
+            'Address (the whole channel links to it)',
+          ),
+          type: 'text',
+        },
       ],
     },
     ...optionalLink(),

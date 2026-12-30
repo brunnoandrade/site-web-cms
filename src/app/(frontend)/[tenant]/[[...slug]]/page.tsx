@@ -95,6 +95,7 @@ export default async function Page({ params: paramsPromise }: Args) {
           tenant={tenant.slug}
           archive={ArchiveBlock}
           glow={await getHeroGlow(hero)}
+          hero={template !== 'noHero' ? hero : undefined}
         />
       </article>
       <JsonLd

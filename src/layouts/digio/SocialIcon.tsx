@@ -58,6 +58,9 @@ export const SocialIcon: React.FC<{ network: string; className?: string }> = ({
           <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.6 14.4a.6.6 0 0 1-.8.2c-2.2-1.4-5-1.6-8.3-.9a.6.6 0 1 1-.3-1.2c3.600-.8 6.700-.5 9.200 1a.6.6 0 0 1 .2.9zm1.2-2.700a.8.8 0 0 1-1 .3c-2.500-1.600-6.400-2-9.400-1.100a.8.8 0 0 1-.5-1.500c3.400-1 7.700-.5 10.600 1.300.4.200.500.700.3 1zm.1-2.800C14.800 9 9.700 8.800 6.800 9.700a1 1 0 1 1-.6-1.900c3.400-1 9-.8 12.500 1.300a1 1 0 0 1-.8 1.800z" />
         </svg>
       )
+    case 'blog':
+      // The blog has no glyph: its name, as in the design.
+      return <span className="text-xs font-bold leading-6">Blog</span>
     default:
       return null
   }

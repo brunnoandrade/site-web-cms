@@ -9,7 +9,14 @@
 import type { Payload, Where } from 'payload'
 
 import { seedDigioBlog } from './digio-posts'
-import { withFooterLinks, withHeaderLinks, withHomeLinks } from './digio-links'
+import {
+  helpQuestion,
+  TRACKED,
+  URLS,
+  withFooterLinks,
+  withHeaderLinks,
+  withHomeLinks,
+} from './digio-links'
 import {
   block,
   custom,
@@ -30,17 +37,12 @@ const heroText = () =>
       version: 1,
       children: [
         block('heading', { tag: 'h1' }, [
-          node('Cuidar do seu '),
+          node('O banco digital '),
           { type: 'linebreak', version: 1 } as never,
-          node('dinheiro ficou '),
-          { type: 'linebreak', version: 1 } as never,
-          node('mais simples.', true),
+          node('do '),
+          node('Bradesco', true),
         ]),
-        block('paragraph', { textFormat: 0 }, [
-          node('O Digio é um banco 100% digital.'),
-          { type: 'linebreak', version: 1 } as never,
-          node('Resolva tudo pelo app, sem burocracia.'),
-        ]),
+        block('paragraph', { textFormat: 0 }, [node('Cuidar do seu dinheiro ficou mais simples.')]),
       ],
     },
   }) as never
@@ -77,9 +79,12 @@ export async function seedDigioHome(payload: Payload) {
     await faq(
       'O cartão Digio Gold tem anuidade?',
       'O cartão Digio pode ter anuidade, de acordo com o seu perfil. Confira as condições na Central de Ajuda.',
-      { label: 'Ver condições', url: '/central-de-ajuda/' },
+      { label: 'Ver condições', url: helpQuestion('cartao-digio', 'o-cartao-digio-tem-anuidade') },
     ),
-    await faq('Como abrir a conta Digio?', 'Baixe o app do Digio e siga o passo a passo.'),
+    await faq('Como abrir a conta Digio?', 'Baixe o app do Digio e siga o passo a passo.', {
+      label: 'Ver na Central de Ajuda',
+      url: helpQuestion('conta-digio', 'como-abrir-uma-conta-digio'),
+    }),
     await faq(
       'O Digio pede senha ou código por telefone?',
       'Não. O Digio nunca pede sua senha ou código por telefone, mensagem ou e-mail.',
@@ -91,19 +96,38 @@ export async function seedDigioHome(payload: Payload) {
     await faq(
       'Como acesso minha fatura?',
       'Na página inicial do app, role a página até a área Fatura, abaixo de Meus cartões. Ali você vê os lançamentos e o vencimento, e pode pagar ou parcelar.',
+      {
+        label: 'Ver na Central de Ajuda',
+        url: helpQuestion('entenda-a-sua-fatura', 'ver-lancamentos-da-minha-fatura'),
+      },
     ),
     await faq(
       'Como altero meu limite?',
       'No app, abra o Menu e escolha Ajuste de limite. Lá você pede um novo limite máximo, enviando um comprovante de renda, e liga ou desliga o limite automático. A análise leva até 7 dias úteis e a resposta chega por e-mail.',
+      {
+        label: 'Ver na Central de Ajuda',
+        url: helpQuestion('limite-do-cartao', 'quero-aumentar-meu-limite'),
+      },
     ),
     await faq(
       'Como peço a segunda via do cartão?',
       'Se você perdeu o cartão ou ele foi roubado, abra o Menu do app e escolha Perda/Roubo. O cartão atual é cancelado na hora e um novo é enviado ao endereço cadastrado.',
+      {
+        label: 'Ver na Central de Ajuda',
+        url: helpQuestion('cartao-digio', 'perdi-ou-roubaram-meu-cartao-digio'),
+      },
     ),
   ]
 
   // Example blog posts (shaped like the migrated ones): the blog blocks of this page show them.
   await seedDigioBlog(payload)
+
+  const where: Where = { and: [{ slug: { equals: 'home' } }, { tenant: { equals: tenant.id } }] }
+  const {
+    docs: [home],
+  } = await payload.find({ collection: 'pages', where, limit: 1, depth: 0 })
+  // The video of the section is uploaded in the admin (not in the repository): keep it.
+  const video = home?.layout?.find((item) => item.blockType === 'videoSteps')?.video
 
   const hero = {
     type: 'brand' as const,
@@ -111,7 +135,7 @@ export async function seedDigioHome(payload: Payload) {
     eyebrowStyle: 'plain' as const,
     headerTone: 'grey' as const,
     richText: heroText(),
-    links: [{ link: custom('Conhecer os produtos', '#produtos') }],
+    links: [{ link: custom('Conheça nossos produtos', '#produtos') }],
     media: await media(
       'hero-home.jpg',
       'Mulher sorrindo segurando um celular e uma caneca vermelha',
@@ -140,13 +164,14 @@ export async function seedDigioHome(payload: Payload) {
         },
         { label: 'Consignados', icon: 'wrench' as const, link: custom('Consignados', '/') },
         {
-          label: 'Oportunidades',
+          label: 'Benefícios',
           icon: 'install-mobile' as const,
-          link: custom('Oportunidades', '/'),
+          link: custom('Benefícios', '#beneficios'),
         },
       ],
       enableSearch: true,
       faqSearch: true,
+      helpBaseUrl: URLS.helpBase,
     },
     {
       blockType: 'showcase' as const,
@@ -198,67 +223,79 @@ export async function seedDigioHome(payload: Payload) {
       heading: 'Simule o valor\ne as condições\nque **cabem no**\n**seu bolso**.',
       // The video is uploaded in the admin (not in the repository); this is its last frame.
       image: await media('video-steps-poster.jpg', 'Celular com o app do Digio'),
+      ...(video ? { video } : {}),
+      mobileImage: await media('home-video-mobile.jpg', 'Cartões Digio'),
+      mobileText: 'A contratação é 100% digital e acontece em poucos passos.',
+      mobileLabel: 'Conhecer',
       steps: [
         { icon: 'smartphone' as const, text: '1. Simule e confirme seus dados\npelo celular' },
         { icon: 'bell' as const, text: '2. Acompanhe a análise\npor notificação.' },
         { icon: 'circle-check' as const, text: '3. Receba na conta, se aprovado.' },
       ],
       enableLink: true,
-      // Placeholder: the WhatsApp number is still to be confirmed.
-      link: custom('Simular pelo WhatsApp', 'https://wa.me/'),
+      link: custom('Simular Crédito', TRACKED.workerCreditBanner),
     },
     {
       blockType: 'carousel' as const,
-      heading: 'Oportunidades **pra você**',
+      anchor: 'beneficios',
+      heading: 'Benefícios **pra você**',
+      showDescription: true,
       // Circular row: the last card is the one that peeks at the left of the first.
       items: [
         {
-          title: 'MGM - Indique seus amigos',
-          image: await media('home-mgm.jpg', 'Homem sorrindo sentado em uma colina'),
+          title: 'Teatro Bradesco',
+          description: 'Com 50% Off',
+          image: await media('home-teatro.jpg', 'Poltronas vermelhas de um teatro'),
+          icon: 'credit-card' as const,
+          tone: 'onDark' as const,
+          buttonLabel: 'Solicitar cartão',
+          link: custom('Teatro Bradesco', '/'),
+        },
+        {
+          title: 'Cinemark',
+          description: 'Metade do preço',
+          image: await media('home-cinemark.jpg', 'Casal comendo pipoca no cinema'),
           icon: 'dollar-sign' as const,
           tone: 'onDark' as const,
           buttonLabel: 'Indicar',
-          link: custom('MGM - Indique seus amigos', '/'),
+          link: custom('Cinemark', '/'),
+        },
+        {
+          title: 'Tag Veloe',
+          description: 'Oferta exclusiva para clientes',
+          image: await media('home-veloe.jpg', 'Homem usando o celular dentro do carro'),
+          tone: 'onDark' as const,
+          buttonLabel: 'Conhecer',
+          link: custom('Tag Veloe', '/'),
+        },
+        {
+          title: 'Consignado Público',
+          description: 'Empréstimo para servidores públicos.',
+          image: await media('solution-credito.jpg', 'Casal usando um notebook no sofá'),
+          icon: 'banknote' as const,
+          tone: 'onDark' as const,
+          buttonLabel: 'Simular',
+          link: custom('Consignado Público', '/'),
         },
         {
           title: 'Descontinho',
-          description: 'Pagou com o Digio? Ganhou. Até 90%** de desconto em nossos parceiros.',
+          description: 'Até 90%** de desconto em nossos parceiros.',
           image: await media('solution-descontinho.jpg', 'Logos de lojas parceiras'),
           icon: 'percent' as const,
           tone: 'onLight' as const,
           buttonLabel: 'Conhecer',
           link: custom('Descontinho', '/'),
         },
-        {
-          title: 'Benefícios exclusivos',
-          image: await media('solution-credito.jpg', 'Casal usando um notebook no sofá'),
-          icon: 'banknote' as const,
-          tone: 'onDark' as const,
-          buttonLabel: 'Conhecer',
-          link: custom('Benefícios exclusivos', '/'),
-        },
-        {
-          title: 'Conta digital',
-          image: await media('home-conta-digital.jpg', 'Celular com o app do Digio'),
-          icon: 'smartphone' as const,
-          tone: 'onDark' as const,
-          buttonLabel: 'Abrir conta',
-          link: custom('Conta digital', '/'),
-        },
-        {
-          title: 'Cartão de crédito',
-          image: await media('home-cartao-credito.jpg', 'Cartões Digio'),
-          icon: 'credit-card' as const,
-          tone: 'onDark' as const,
-          buttonLabel: 'Solicitar cartão',
-          link: custom('Cartão de crédito', '/'),
-        },
       ],
     },
     {
       blockType: 'spotlight' as const,
-      image: await media('spotlight-bradesco.png', 'Digio e Bradesco'),
-      heading: '**A praticidade**\n**do digio.**\nA solidez do\nBradesco.',
+      image: await media('spotlight-shield.png', 'Digio com um selo de proteção'),
+      // The art has no red circle to protect from the blue glow.
+      keepCircle: false,
+      heading: '**A praticidade do**\n**Digio.**\nA solidez do Bradesco.',
+      // Phones show this text instead of the list of benefits.
+      text: 'Crédito acessível e descomplicado, com a agilidade de um banco digital e a segurança de quem entende do assunto.',
       features: [
         {
           icon: 'bar-chart' as const,
@@ -283,12 +320,16 @@ export async function seedDigioHome(payload: Payload) {
       ]),
       populateBy: 'collection' as const,
       relationTo: 'posts' as const,
+      // The blog is still on the current site.
+      postsBaseUrl: URLS.blog,
       limit: 3,
       enableMoreLink: true,
       moreLink: custom('Ir para o Blog', '/blog/'),
     },
     {
       blockType: 'faqTabs' as const,
+      // Same look as the product page (decision of 30/12/2026); the home design draws pills.
+      appearance: 'folder' as const,
       heading: 'Perguntas Frequentes',
       groups: [
         { label: 'Ainda não sou cliente', faqs: clientFaqs },
@@ -304,10 +345,6 @@ export async function seedDigioHome(payload: Payload) {
     },
   ]
 
-  const where: Where = { and: [{ slug: { equals: 'home' } }, { tenant: { equals: tenant.id } }] }
-  const {
-    docs: [home],
-  } = await payload.find({ collection: 'pages', where, limit: 1, depth: 0 })
   const data = withHomeLinks({
     title: 'Home',
     slug: 'home',
@@ -471,9 +508,16 @@ export async function seedDigioHome(payload: Payload) {
   const footer = withFooterLinks({
     _status: 'published' as const,
     tenant: tenant.id,
-    socials: ['instagram', 'tiktok', 'x', 'facebook', 'linkedin', 'youtube', 'spotify'].map(
-      (network) => ({ network, url: `https://www.${network}.com/` }),
-    ),
+    socials: ['instagram', 'tiktok', 'x', 'facebook', 'linkedin', 'youtube', 'spotify']
+      .map((network) => ({ network, url: `https://www.${network}.com/` }))
+      .concat({ network: 'blog', url: URLS.blog }),
+    socialsTitle: 'Siga o Digio:',
+    appTitle: 'Baixe o App',
+    // One address for both stores: it sends each phone to its own.
+    googlePlayUrl: URLS.app,
+    appStoreUrl: URLS.app,
+    // Number of the Crédito do Trabalhador: to be confirmed.
+    whatsappUrl: URLS.whatsappWorkerCredit,
     columns: [
       col('Empréstimos', [
         'Crédito do Trabalhador',
@@ -564,7 +608,7 @@ export async function seedDigioHome(payload: Payload) {
       },
     ],
     legalText: '© 2026 Banco Digio S.A. - Instituição financeira. 27.098.060/0001-45.',
-    address: 'Alameda Xingu, 512 Alphaville/SP - 7° andar',
+    address: 'Av. Alphaville, 779, 9° andar - Empresarial 18 do Forte, Barueri',
   })
   const {
     docs: [existingFooter],

@@ -35,7 +35,7 @@ export const StepsPanelList: React.FC<{ steps: Steps; button: React.ReactNode }>
   }
 
   return (
-    <div className="mt-8 grid gap-4 rounded-[1.5rem] bg-white p-2 lg:mt-10 lg:grid-cols-2 lg:gap-6 lg:rounded-[2rem] lg:p-5">
+    <div className="grid gap-4 rounded-[1.5rem] bg-white p-2 lg:grid-cols-2 lg:gap-6 lg:rounded-[2rem] lg:p-5">
       {/* Phones and tablets: numbers in a bar, then the open step. */}
       <div className="lg:hidden">
         <div
@@ -139,9 +139,9 @@ export const StepsPanelList: React.FC<{ steps: Steps; button: React.ReactNode }>
             )
           })}
         </ol>
-        {button && <div className="mt-auto max-lg:order-last max-lg:w-full">{button}</div>}
+        {button && <div className="mt-auto max-lg:order-last max-lg:w-full max-lg:px-2 max-lg:pb-2">{button}</div>}
       </div>
-      <div className="relative aspect-square overflow-hidden rounded-2xl bg-lilac-50 max-lg:mx-2 md:max-lg:mx-auto md:max-lg:w-[30rem] lg:aspect-[532/571]">
+      <div className="relative aspect-[311/359] overflow-hidden rounded-2xl bg-lilac-50 max-lg:mx-2 md:max-lg:mx-auto md:max-lg:aspect-square md:max-lg:w-[30rem] lg:aspect-[532/571]">
         {image && (
           <Media
             fill

@@ -4,6 +4,7 @@ import { ArrowRight } from 'lucide-react'
 import React, { useCallback, useEffect, useId, useState } from 'react'
 
 import { MIN_QUERY_LENGTH, splitMatch, type FaqSuggestion } from '@/lib/faqSearch'
+import { onCurrentSite } from '@/utilities/currentSite'
 import { cn } from '@/utilities/ui'
 
 const texts = {
@@ -21,7 +22,7 @@ type Result = { term: string; items: FaqSuggestion[]; failed?: boolean }
  * highlights the first question, arrows move the highlight, Enter or a click open the question's
  * page and Esc closes. Returns the props of the input and of the list.
  */
-export const useFaqSearch = () => {
+export const useFaqSearch = (helpBaseUrl?: string | null) => {
   const listId = useId()
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
@@ -32,7 +33,16 @@ export const useFaqSearch = () => {
   const long = term.length >= MIN_QUERY_LENGTH
   // Results of an earlier text are never shown for the current one.
   const current = long && result?.term === term ? result : null
-  const items = current?.items ?? []
+  // While the help center is on the current site, the questions open there (no trailing slash,
+  // as its pages are written).
+  const items = (current?.items ?? []).map((item) =>
+    helpBaseUrl
+      ? {
+          ...item,
+          href: onCurrentSite(item.href.replace(/\/$/, ''), '/central-de-ajuda', helpBaseUrl),
+        }
+      : item,
+  )
 
   useEffect(() => {
     if (!long) return

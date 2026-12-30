@@ -272,6 +272,7 @@ export interface Page {
     | PhotoBannerBlock
     | MediaTabsBlock
     | SupportBlock
+    | CalloutBlock
     | CardsBlock
     | TestimonialsBlock
     | ArchiveBlock
@@ -796,6 +797,10 @@ export interface QuickLinksBlock {
    * Suggests questions while typing; choosing one opens its answer page.
    */
   faqSearch?: boolean | null;
+  /**
+   * Only while the help center is on the current site. Empty: opens on the new site.
+   */
+  helpBaseUrl?: string | null;
   searchPlaceholder?: string | null;
   searchLink?: {
     type?: ('reference' | 'custom') | null;
@@ -988,6 +993,18 @@ export interface VideoStepsBlock {
    * Optional, 16:9. Plays once, muted, when the section comes into view (from 1024px) and holds the last frame.
    */
   video?: (number | null) | Media;
+  /**
+   * Below 1024px, instead of the desktop image.
+   */
+  mobileImage?: (number | null) | Media;
+  /**
+   * When filled, it replaces the steps below 1024px.
+   */
+  mobileText?: string | null;
+  /**
+   * Empty: same as on desktop.
+   */
+  mobileLabel?: string | null;
   steps?:
     | {
         icon?:
@@ -1071,6 +1088,7 @@ export interface CarouselBlock {
    * **text** is shown in bold.
    */
   heading?: string | null;
+  showDescription?: boolean | null;
   ariaLabel?: string | null;
   prevLabel?: string | null;
   nextLabel?: string | null;
@@ -1551,9 +1569,9 @@ export interface IntroBlock {
 export interface StepsPanelBlock {
   eyebrow?: string | null;
   /**
-   * **text** is shown in bold.
+   * Optional. **text** is shown in bold.
    */
-  heading: string;
+  heading?: string | null;
   intro?: string | null;
   steps?:
     | {
@@ -1744,6 +1762,7 @@ export interface SupportBlock {
   highlight?: {
     title?: string | null;
     text?: string | null;
+    url?: string | null;
   };
   enableLink?: boolean | null;
   /**
@@ -1861,6 +1880,82 @@ export interface SupportBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'support';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CalloutBlock".
+ */
+export interface CalloutBlock {
+  icon?:
+    | (
+        | 'credit-card'
+        | 'qr-code'
+        | 'wallet'
+        | 'piggy-bank'
+        | 'banknote'
+        | 'receipt'
+        | 'smartphone'
+        | 'shield-check'
+        | 'car'
+        | 'percent'
+        | 'gift'
+        | 'arrow-left-right'
+        | 'clock'
+        | 'landmark'
+        | 'wrench'
+        | 'dollar-sign'
+        | 'check'
+        | 'bar-chart'
+        | 'briefcase'
+        | 'users'
+        | 'id-card'
+        | 'heart'
+        | 'lock'
+        | 'laptop'
+        | 'accessibility'
+        | 'triangle-alert'
+        | 'diamond'
+        | 'tooth'
+        | 'bell'
+        | 'circle-check'
+        | 'calendar'
+        | 'user'
+        | 'file-text'
+        | 'log-out'
+        | 'bookmark-check'
+        | 'headset'
+        | 'hand'
+      )
+    | null;
+  eyebrow?: string | null;
+  heading: string;
+  enableLink?: boolean | null;
+  /**
+   * A WhatsApp link (wa.me or whatsapp.com) gets the WhatsApp icon.
+   */
+  link?: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: number | Post;
+        } | null);
+    url?: string | null;
+    label: string;
+  };
+  text?: string | null;
+  /**
+   * Identifier for in-page links. E.g. "solutions": a link to #solutions scrolls to this section. Lowercase letters, numbers and hyphens only.
+   */
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'callout';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2061,6 +2156,10 @@ export interface ArchiveBlock {
    * Aparece em cada cartão de post. Vazio: "Leia no Blog" (no estilo Editorial, "Saiba mais").
    */
   readMoreLabel?: string | null;
+  /**
+   * Só enquanto o blog estiver no site atual. Ex.: https://www.digio.com.br/blog. Cada card abre <endereço>/<categoria>/<post>/. Vazio: abre no novo site.
+   */
+  postsBaseUrl?: string | null;
   enableMoreLink?: boolean | null;
   moreLink?: {
     type?: ('reference' | 'custom') | null;
@@ -2098,6 +2197,7 @@ export interface FaqTabsBlock {
         id?: string | null;
       }[]
     | null;
+  appearance: 'pills' | 'folder';
   expandAll?: boolean | null;
   enableMoreLink?: boolean | null;
   moreLink?: {
@@ -3007,11 +3107,18 @@ export interface Footer {
   socialsTitle?: string | null;
   socials?:
     | {
-        network: 'instagram' | 'tiktok' | 'x' | 'facebook' | 'linkedin' | 'youtube' | 'spotify';
+        network: 'instagram' | 'tiktok' | 'x' | 'facebook' | 'linkedin' | 'youtube' | 'spotify' | 'blog';
         url: string;
         id?: string | null;
       }[]
     | null;
+  appTitle?: string | null;
+  googlePlayUrl?: string | null;
+  appStoreUrl?: string | null;
+  /**
+   * Endereço wa.me. Vazio, o botão não aparece.
+   */
+  whatsappUrl?: string | null;
   serviceGroups?:
     | {
         title: string;
@@ -3379,6 +3486,7 @@ export interface PagesSelect<T extends boolean = true> {
         photoBanner?: T | PhotoBannerBlockSelect<T>;
         mediaTabs?: T | MediaTabsBlockSelect<T>;
         support?: T | SupportBlockSelect<T>;
+        callout?: T | CalloutBlockSelect<T>;
         cards?: T | CardsBlockSelect<T>;
         testimonials?: T | TestimonialsBlockSelect<T>;
         archive?: T | ArchiveBlockSelect<T>;
@@ -3435,6 +3543,7 @@ export interface QuickLinksBlockSelect<T extends boolean = true> {
       };
   enableSearch?: T;
   faqSearch?: T;
+  helpBaseUrl?: T;
   searchPlaceholder?: T;
   searchLink?:
     | T
@@ -3524,6 +3633,9 @@ export interface VideoStepsBlockSelect<T extends boolean = true> {
   heading?: T;
   image?: T;
   video?: T;
+  mobileImage?: T;
+  mobileText?: T;
+  mobileLabel?: T;
   steps?:
     | T
     | {
@@ -3551,6 +3663,7 @@ export interface VideoStepsBlockSelect<T extends boolean = true> {
  */
 export interface CarouselBlockSelect<T extends boolean = true> {
   heading?: T;
+  showDescription?: T;
   ariaLabel?: T;
   prevLabel?: T;
   nextLabel?: T;
@@ -3809,6 +3922,7 @@ export interface SupportBlockSelect<T extends boolean = true> {
     | {
         title?: T;
         text?: T;
+        url?: T;
       };
   enableLink?: T;
   link?:
@@ -3855,6 +3969,29 @@ export interface SupportBlockSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  anchor?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CalloutBlock_select".
+ */
+export interface CalloutBlockSelect<T extends boolean = true> {
+  icon?: T;
+  eyebrow?: T;
+  heading?: T;
+  enableLink?: T;
+  link?:
+    | T
+    | {
+        type?: T;
+        newTab?: T;
+        reference?: T;
+        url?: T;
+        label?: T;
+      };
+  text?: T;
   anchor?: T;
   id?: T;
   blockName?: T;
@@ -3946,6 +4083,7 @@ export interface ArchiveBlockSelect<T extends boolean = true> {
   limit?: T;
   selectedDocs?: T;
   readMoreLabel?: T;
+  postsBaseUrl?: T;
   enableMoreLink?: T;
   moreLink?:
     | T
@@ -3973,6 +4111,7 @@ export interface FaqTabsBlockSelect<T extends boolean = true> {
         faqs?: T;
         id?: T;
       };
+  appearance?: T;
   expandAll?: T;
   enableMoreLink?: T;
   moreLink?:
@@ -4668,6 +4807,10 @@ export interface FooterSelect<T extends boolean = true> {
         url?: T;
         id?: T;
       };
+  appTitle?: T;
+  googlePlayUrl?: T;
+  appStoreUrl?: T;
+  whatsappUrl?: T;
   serviceGroups?:
     | T
     | {

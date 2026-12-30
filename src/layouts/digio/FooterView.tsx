@@ -73,14 +73,37 @@ const Channels: React.FC<{ group: Group }> = ({ group }) => {
 }
 
 /**
- * Digio footer: blue gradient that continues the closing call to action, logo with social
- * icons, link columns, service channels (accordion on phones) and the legal line.
+ * Digio footer: blue gradient that continues the closing call to action, logo, link columns,
+ * service channels (accordion on phones), legal line, store buttons with the social icons and the
+ * floating WhatsApp button.
  */
 export const FooterView: React.FC<{ data: Partial<FooterType> }> = ({ data: footerData }) => {
   const columns = footerData.columns ?? []
   const navItems = footerData.navItems ?? []
   const socials = footerData.socials ?? []
   const groups = footerData.serviceGroups ?? []
+  const stores = [
+    {
+      lead: 'Disponível no',
+      name: 'Google Play',
+      url: footerData.googlePlayUrl,
+      icon: (
+        <svg aria-hidden className="size-5 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M4 2.5 21 12 4 21.500z" />
+        </svg>
+      ),
+    },
+    {
+      lead: 'Baixar na',
+      name: 'App Store',
+      url: footerData.appStoreUrl,
+      icon: (
+        <svg aria-hidden className="size-5 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M16.4 12.7c0-2.400 2-3.600 2.100-3.700-1.100-1.700-2.900-1.900-3.500-1.900-1.500-.2-2.900.9-3.700.9-.8 0-1.900-.9-3.200-.8-1.600 0-3.100 1-4 2.400-1.700 3-.4 7.300 1.200 9.700.8 1.200 1.800 2.500 3.100 2.400 1.200 0 1.700-.8 3.200-.8s1.900.8 3.200.8 2.200-1.200 3-2.400c.9-1.300 1.300-2.700 1.300-2.700 0-.1-2.700-1.100-2.700-3.900zM14 5.600c.7-.8 1.100-2 1-3.100-1 0-2.200.7-2.900 1.500-.6.700-1.200 1.900-1 3 1.100.1 2.200-.6 2.900-1.400z" />
+        </svg>
+      ),
+    },
+  ].filter((store) => store.url)
 
   // Columns marked "stack" go under the previous one on desktop (a `contents` wrapper keeps them
   // as plain grid cells on phones).
@@ -116,28 +139,6 @@ export const FooterView: React.FC<{ data: Partial<FooterType> }> = ({ data: foot
               <BrandLogo className="h-12 max-lg:h-8" image={footerData.logo} variant="white" />
             )}
           </Link>
-          {socials.length > 0 && (
-            <>
-              <p className="m-0 mt-8 text-xs text-white/70 lg:mt-6 max-lg:text-[0.625rem]">
-                {footerData.socialsTitle || 'Siga o Digio'}
-              </p>
-              <ul className="m-0 mt-3 flex list-none flex-wrap gap-2 p-0 lg:mt-4">
-                {socials.map((social, i) => (
-                  <li key={social.id ?? i}>
-                    <a
-                      aria-label={social.network}
-                      className="block transition-colors hover:text-[var(--nav-hover,#40ede2)]"
-                      href={social.url}
-                      rel="noopener noreferrer"
-                      target="_blank"
-                    >
-                      <SocialIcon className="size-6" network={social.network} />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
         </div>
 
         <div className="grid grid-cols-2 gap-x-6 gap-y-8 lg:col-span-3 lg:grid-cols-3 lg:gap-x-4">
@@ -235,6 +236,74 @@ export const FooterView: React.FC<{ data: Partial<FooterType> }> = ({ data: foot
           )}
         </div>
       </div>
+
+      {(stores.length > 0 || socials.length > 0) && (
+        <div className="container pb-8">
+          <div className="flex flex-col gap-6 border-t border-white/40 pt-7 lg:flex-row lg:items-center lg:justify-between">
+            {stores.length > 0 && (
+              <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-4">
+                <p className="m-0 text-sm font-semibold">{footerData.appTitle || 'Baixe o App'}</p>
+                <ul className="m-0 flex list-none gap-2 p-0">
+                  {stores.map((store) => (
+                    <li key={store.name}>
+                      <a
+                        className="flex h-11 w-[8.75rem] items-center gap-2 rounded border border-white px-2 transition-colors hover:bg-white/10"
+                        data-track-label={store.name}
+                        href={store.url ?? undefined}
+                        rel="noopener noreferrer"
+                        target="_blank"
+                      >
+                        {store.icon}
+                        <span className="leading-4">
+                          <span className="block text-xs">{store.lead}</span>
+                          <span className="block text-sm font-semibold">{store.name}</span>
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {socials.length > 0 && (
+              <div className="lg:ml-auto">
+                <p className="m-0 text-xl font-semibold text-turquoise-400">
+                  {footerData.socialsTitle || 'Siga o Digio:'}
+                </p>
+                <ul className="m-0 mt-2 flex list-none flex-wrap items-center gap-5 p-0">
+                  {socials.map((social, i) => (
+                    <li key={social.id ?? i}>
+                      <a
+                        aria-label={social.network}
+                        className="block transition-colors hover:text-[var(--nav-hover,#40ede2)]"
+                        href={social.url}
+                        rel="noopener noreferrer"
+                        target="_blank"
+                      >
+                        <SocialIcon className="size-6" network={social.network} />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {footerData.whatsappUrl && (
+        // Below the consent banner (z-50). In the screen corner, outside the page content: further in,
+        // it would cover the search button of the shortcut bar.
+        <a
+          aria-label="Falar pelo WhatsApp"
+          className="fixed bottom-5 right-5 z-40 grid size-12 place-items-center rounded-full bg-[#0dc153] text-white shadow-lg transition-transform hover:scale-105 motion-reduce:transition-none lg:bottom-4 lg:right-4 lg:size-14"
+          data-track-label="WhatsApp flutuante"
+          href={footerData.whatsappUrl}
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          <SocialIcon className="size-6 lg:size-7" network="whatsapp" />
+        </a>
+      )}
     </footer>
   )
 }

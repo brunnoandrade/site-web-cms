@@ -17,10 +17,12 @@ export const StepsPanel: Block = {
       name: 'heading',
       label: t('Título', 'Heading'),
       type: 'textarea',
-      required: true,
       admin: {
         rows: 2,
-        description: t('**texto** fica em negrito.', '**text** is shown in bold.'),
+        description: t(
+          'Opcional. **texto** fica em negrito.',
+          'Optional. **text** is shown in bold.',
+        ),
       },
     },
     { name: 'intro', label: t('Texto de apoio', 'Intro text'), type: 'text' },

@@ -49,7 +49,11 @@ export const PhotoBannerBlock: React.FC<Props> = ({
           <h2 className="m-0 mt-4 text-[1.75rem] font-medium leading-[1.2] tracking-[-0.03em] lg:text-[3rem] lg:leading-[3.5rem]">
             <Lines breakClassName="max-lg:hidden" highlightClassName="font-bold" text={heading} />
           </h2>
-          {text && <p className="m-0 mt-4 text-sm font-semibold leading-6 lg:text-base">{text}</p>}
+          {text && (
+            <p className="m-0 mt-4 text-sm font-semibold leading-5 lg:text-base lg:leading-6">
+              {text}
+            </p>
+          )}
         </div>
         <div className="lg:ml-auto lg:w-[28.75rem]">
           {items && items.length > 0 && (
@@ -65,7 +69,7 @@ export const PhotoBannerBlock: React.FC<Props> = ({
                     </span>
                   )}
                   <div>
-                    <h3 className="m-0 text-sm font-semibold leading-6 lg:text-base">
+                    <h3 className="m-0 text-sm font-semibold leading-5 lg:text-base lg:leading-6">
                       {item.title}
                     </h3>
                     {item.text && (

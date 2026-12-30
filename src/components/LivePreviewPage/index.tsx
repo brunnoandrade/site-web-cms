@@ -54,7 +54,12 @@ export const LivePreviewPage: React.FC<Props> = ({
       <main className={bare ? undefined : 'pt-24'} id="conteudo" tabIndex={-1}>
         <article className={heroOffset}>
           {data.template !== 'noHero' && <RenderHero {...data.hero} />}
-          <RenderBlocks blocks={data.layout} tenant={tenant} archive={Archive} />
+          <RenderBlocks
+            blocks={data.layout}
+            tenant={tenant}
+            archive={Archive}
+            hero={data.template !== 'noHero' ? data.hero : undefined}
+          />
         </article>
       </main>
       {!bare && footer}

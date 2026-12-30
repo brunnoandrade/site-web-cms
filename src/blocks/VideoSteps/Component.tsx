@@ -2,12 +2,14 @@ import React from 'react'
 
 import type { Media as MediaType, VideoStepsBlock as Props } from '@/payload-types'
 
+import { ArrowRightIcon } from '@/components/ArrowRightIcon'
 import { Icon } from '@/components/Icon'
 import { Lines } from '@/components/Lines'
 import { CMSLink } from '@/components/Link'
 import { Media } from '@/components/Media'
 import { SocialIcon } from '@/layouts/digio/SocialIcon'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
+import { cn } from '@/utilities/ui'
 
 import { VideoStepsMedia } from './Media'
 
@@ -22,8 +24,14 @@ export const VideoStepsBlock: React.FC<Props> = ({
   steps,
   enableLink,
   link,
+  mobileImage,
+  mobileText,
+  mobileLabel,
 }) => {
   const whatsapp = /wa\.me|whatsapp\.com/.test(link?.url ?? '')
+  const phoneImage = typeof mobileImage === 'object' ? mobileImage : null
+  const phoneText = mobileText || null
+  const button = enableLink && link ? link : null
 
   return (
     <div className="bg-lilac-50 px-0 py-2 lg:px-2">
@@ -40,8 +48,16 @@ export const VideoStepsBlock: React.FC<Props> = ({
           </h2>
         </div>
 
+        {phoneImage && (
+          <div className="relative mt-4 aspect-square w-full lg:hidden">
+            <Media alt="" fill imgClassName="object-cover" resource={phoneImage} size="100vw" />
+          </div>
+        )}
         <VideoStepsMedia
-          className="relative mt-4 aspect-[4/3] w-full lg:absolute lg:inset-0 lg:mt-0 lg:aspect-auto"
+          className={cn(
+            'relative mt-4 aspect-[4/3] w-full lg:absolute lg:inset-0 lg:mt-0 lg:aspect-auto',
+            phoneImage && 'max-lg:hidden',
+          )}
           poster={
             typeof image === 'object' && (
               <Media
@@ -57,10 +73,16 @@ export const VideoStepsBlock: React.FC<Props> = ({
           video={urlOf(video as MediaType | number | null | undefined)}
         />
 
+        {phoneText && (
+          <p className="m-0 mt-4 px-6 text-center text-sm font-semibold leading-5 lg:hidden">
+            {phoneText}
+          </p>
+        )}
+
         <div className="container pb-6 lg:absolute lg:inset-x-0 lg:bottom-0 lg:z-10 lg:flex lg:justify-end lg:pb-[4.25rem]">
           <div className="lg:w-[22.8125rem]">
             {steps && steps.length > 0 && (
-              <ol className="m-0 list-none p-0">
+              <ol className={cn('m-0 list-none p-0', phoneText && 'max-lg:hidden')}>
                 {steps.map((step, i) => (
                   <li
                     className="flex items-center gap-5 border-b border-white/20 py-4 last:border-b-0"
@@ -76,14 +98,28 @@ export const VideoStepsBlock: React.FC<Props> = ({
                 ))}
               </ol>
             )}
-            {enableLink && link && (
+            {button && (
               <CMSLink
-                {...link}
+                {...button}
                 appearance="accent"
-                className="mt-6 w-full lg:w-fit digio:hover:bg-navy-800 digio:[&_svg]:order-first"
+                className={cn(
+                  'mt-6 w-full lg:w-fit digio:hover:bg-navy-800 digio:[&_svg]:order-first',
+                  mobileLabel && 'max-lg:hidden',
+                )}
                 size="lg"
               >
                 {whatsapp && <SocialIcon className="size-5" network="whatsapp" />}
+              </CMSLink>
+            )}
+            {button && mobileLabel && (
+              <CMSLink
+                {...button}
+                appearance="accent"
+                className="mt-4 w-full lg:hidden"
+                label={mobileLabel}
+                size="lg"
+              >
+                <ArrowRightIcon className="size-[15px]" />
               </CMSLink>
             )}
           </div>

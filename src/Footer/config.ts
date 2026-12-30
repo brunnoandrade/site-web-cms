@@ -104,7 +104,7 @@ export const Footer: CollectionConfig = {
       name: 'socials',
       label: 'Redes sociais (layout Digio)',
       type: 'array',
-      maxRows: 8,
+      maxRows: 9,
       admin: { initCollapsed: true },
       fields: [
         {
@@ -112,12 +112,33 @@ export const Footer: CollectionConfig = {
           label: 'Rede',
           type: 'select',
           required: true,
-          options: ['instagram', 'tiktok', 'x', 'facebook', 'linkedin', 'youtube', 'spotify'].map(
-            (value) => ({ label: value, value }),
-          ),
+          options: [
+            'instagram',
+            'tiktok',
+            'x',
+            'facebook',
+            'linkedin',
+            'youtube',
+            'spotify',
+            'blog',
+          ].map((value) => ({ label: value, value })),
         },
         { name: 'url', label: 'Endereço', type: 'text', required: true },
       ],
+    },
+    {
+      name: 'appTitle',
+      label: 'Texto antes dos botões das lojas (layout Digio)',
+      type: 'text',
+      admin: { placeholder: 'Baixe o App' },
+    },
+    { name: 'googlePlayUrl', label: 'Endereço na Google Play (layout Digio)', type: 'text' },
+    { name: 'appStoreUrl', label: 'Endereço na App Store (layout Digio)', type: 'text' },
+    {
+      name: 'whatsappUrl',
+      label: 'Botão flutuante do WhatsApp (layout Digio)',
+      type: 'text',
+      admin: { description: 'Endereço wa.me. Vazio, o botão não aparece.' },
     },
     {
       // Digio: "Central de Atendimento", "SAC", "Ouvidoria"... A group with several items spans

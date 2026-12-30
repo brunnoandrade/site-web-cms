@@ -45,6 +45,23 @@ export const QuickLinks: Block = {
       },
     },
     {
+      name: 'helpBaseUrl',
+      label: t('Endereço da central de ajuda atual', 'Current help center address'),
+      type: 'text',
+      admin: {
+        description: t(
+          'Só enquanto a central estiver no site atual. Ex.: https://www.digio.com.br/central-de-ajuda. A pergunta escolhida abre <endereço>/<tema>/<pergunta>. Vazio: abre no novo site.',
+          'Only while the help center is on the current site. Empty: opens on the new site.',
+        ),
+        condition: (_: unknown, siblingData: Sibling) =>
+          Boolean(siblingData?.enableSearch && siblingData.faqSearch),
+      },
+      validate: (value: unknown) =>
+        !value ||
+        /^https:\/\/[^\s?#]+$/.test(String(value)) ||
+        'Use um endereço https, sem parâmetros.',
+    },
+    {
       name: 'searchPlaceholder',
       label: t('Texto de apoio da caixa de busca', 'Search box placeholder'),
       type: 'text',

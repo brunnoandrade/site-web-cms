@@ -85,10 +85,11 @@ export const QuickSearchForm: React.FC<{
   action: string | null
   layout: Layout
   placeholder?: string | null
-}> = ({ action, layout, placeholder }) => {
+  helpBaseUrl?: string | null
+}> = ({ action, layout, placeholder, helpBaseUrl }) => {
   const { id, open, setOpen, returnFocusRef } = useSearch()
   const ref = useRef<HTMLDivElement>(null)
-  const faq = useFaqSearch()
+  const faq = useFaqSearch(helpBaseUrl)
   const resetFaq = faq.reset
   const suggests = action === null
   const input = useRef<HTMLInputElement>(null)

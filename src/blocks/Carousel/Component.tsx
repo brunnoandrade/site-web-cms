@@ -18,6 +18,7 @@ export const CarouselBlock: React.FC<CarouselBlockProps> = ({
   ariaLabel,
   prevLabel,
   nextLabel,
+  showDescription,
 }) => (
   <section className="section-spacing overflow-hidden bg-lilac-50 text-navy-900 digio:max-lg:py-10">
     {heading && (
@@ -68,18 +69,32 @@ export const CarouselBlock: React.FC<CarouselBlockProps> = ({
               </span>
             )}
             <div className="relative">
-              <h3 className="text-2xl font-normal leading-tight digio:ds-heading-4">
+              <h3
+                className={cn(
+                  'text-2xl font-normal leading-tight digio:ds-heading-4',
+                  showDescription && 'lg:!text-[2rem] lg:!font-medium lg:!leading-10',
+                )}
+              >
                 {item.title}
               </h3>
               {item.description && (
-                <div className="grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-500 ease-out group-hover/card:grid-rows-[1fr] group-hover/card:opacity-100 group-focus-within/card:grid-rows-[1fr] group-focus-within/card:opacity-100 motion-reduce:transition-none [@media(hover:none)]:grid-rows-[1fr] [@media(hover:none)]:opacity-100">
+                <div
+                  className={cn(
+                    'grid',
+                    showDescription
+                      ? 'grid-rows-[1fr]'
+                      : 'grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-500 ease-out group-hover/card:grid-rows-[1fr] group-hover/card:opacity-100 group-focus-within/card:grid-rows-[1fr] group-focus-within/card:opacity-100 motion-reduce:transition-none [@media(hover:none)]:grid-rows-[1fr] [@media(hover:none)]:opacity-100',
+                  )}
+                >
                   <p
                     className={cn(
                       'm-0 overflow-hidden text-sm leading-snug',
                       dark ? 'text-white/90' : 'text-ink-700',
                     )}
                   >
-                    <span className="block pt-2">{item.description}</span>
+                    <span className={cn('block', showDescription ? 'lg:text-xl' : 'pt-2')}>
+                      {item.description}
+                    </span>
                   </p>
                 </div>
               )}

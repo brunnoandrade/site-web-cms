@@ -140,6 +140,20 @@ export const Archive: Block = {
           'Aparece em cada cartão de post. Vazio: "Leia no Blog" (no estilo Editorial, "Saiba mais").',
       },
     },
+    {
+      name: 'postsBaseUrl',
+      type: 'text',
+      label: 'Endereço do blog atual',
+      admin: {
+        condition: (_, siblingData) => siblingData.variant === 'editorial',
+        description:
+          'Só enquanto o blog estiver no site atual. Ex.: https://www.digio.com.br/blog. Cada card abre <endereço>/<categoria>/<post>/. Vazio: abre no novo site.',
+      },
+      validate: (value: unknown) =>
+        !value ||
+        /^https:\/\/[^\s?#]+$/.test(String(value)) ||
+        'Use um endereço https, sem parâmetros.',
+    },
     { name: 'enableMoreLink', type: 'checkbox', label: 'Botão "Ir para o blog"' },
     link({
       appearances: false,

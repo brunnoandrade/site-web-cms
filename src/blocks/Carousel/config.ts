@@ -20,6 +20,11 @@ export const Carousel: Block = {
       admin: { description: t('**texto** fica em negrito.', '**text** is shown in bold.') },
     },
     {
+      name: 'showDescription',
+      label: t('Descrição sempre visível e título grande', 'Always show description, large title'),
+      type: 'checkbox',
+    },
+    {
       type: 'collapsible',
       label: t('Acessibilidade (leitores de tela)', 'Accessibility (screen readers)'),
       admin: { initCollapsed: true },

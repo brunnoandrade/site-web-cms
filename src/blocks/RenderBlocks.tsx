@@ -10,6 +10,7 @@ import { StepsPanelBlock } from '@/blocks/StepsPanel/Component'
 import { PhotoBannerBlock } from '@/blocks/PhotoBanner/Component'
 import { MediaTabsBlock } from '@/blocks/MediaTabs/Component'
 import { SupportBlock } from '@/blocks/Support/Component'
+import { CalloutBlock } from '@/blocks/Callout/Component'
 import { CardsBlock } from '@/blocks/Cards/Component'
 import { FaqBlock } from '@/blocks/Faq/Component'
 import { MediaBlock } from '@/blocks/MediaBlock/Component'
@@ -58,6 +59,7 @@ const blockComponents = {
   photoBanner: PhotoBannerBlock,
   mediaTabs: MediaTabsBlock,
   support: SupportBlock,
+  callout: CalloutBlock,
 }
 
 /** Blocks that render their own full-width section (or none), so they get no default one. */
@@ -77,6 +79,7 @@ const ownSection = new Set([
   'photoBanner',
   'mediaTabs',
   'support',
+  'callout',
   'partner',
   'story',
   'timeline',
@@ -100,8 +103,10 @@ export const RenderBlocks: React.FC<{
   archive: React.ComponentType<any>
   /** Colours taken from the hero image, for the shadow under the quick-links panel. */
   glow?: { from: string; to: string }
+  /** Page hero: the loan simulator repeats its legal note below the card on phones. */
+  hero?: Page['hero']
 }> = (props) => {
-  const { blocks, tenant, archive, glow } = props
+  const { blocks, tenant, archive, glow, hero } = props
   const components = { ...blockComponents, archive }
 
   const hasBlocks = blocks && Array.isArray(blocks) && blocks.length > 0
@@ -117,7 +122,13 @@ export const RenderBlocks: React.FC<{
 
             if (Block) {
               const rendered = (
-                <Block {...block} disableInnerContainer tenant={tenant} glow={glow} />
+                <Block
+                  {...block}
+                  disableInnerContainer
+                  tenant={tenant}
+                  glow={glow}
+                  {...(blockType === 'loanSimulator' && { hero })}
+                />
               )
               const anchor = 'anchor' in block && block.anchor ? block.anchor : undefined
               // Blocks with a "theme" field render their own full-width Section; the others get

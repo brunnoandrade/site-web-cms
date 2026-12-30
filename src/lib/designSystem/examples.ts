@@ -49,7 +49,7 @@ export const blockInfo: Record<BlockType, { label: string; usage?: string }> = {
     usage: 'Faixa com brilho, imagem central, título, texto e botão.',
   },
   archive: { label: 'Posts do blog', usage: 'Os posts do blog da propriedade.' },
-  faqTabs: { label: 'Perguntas em abas', usage: 'Abas em pílula e acordeão.' },
+  faqTabs: { label: 'Perguntas em abas', usage: 'Abas em pílula ou fichário e acordeão.' },
   finalCta: {
     label: 'Chamada final',
     usage: 'Título, texto e botão sobre degradê, ligada ao rodapé.',
@@ -66,6 +66,7 @@ export const blockInfo: Record<BlockType, { label: string; usage?: string }> = {
   },
   mediaTabs: { label: 'Imagem e texto (abas)', usage: 'Imagem ao lado do texto, com ou sem abas.' },
   support: { label: 'Canais de atendimento', usage: 'Chamada e um cartão por canal.' },
+  callout: { label: 'Aviso com link', usage: 'Faixa com ícone, pergunta e link.' },
   cards: { label: 'Cards' },
   faq: { label: 'Perguntas frequentes' },
   testimonials: { label: 'Depoimentos' },

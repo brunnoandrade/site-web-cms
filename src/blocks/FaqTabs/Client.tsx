@@ -1,6 +1,6 @@
 'use client'
 
-import { Plus } from 'lucide-react'
+import { ChevronDown, Plus } from 'lucide-react'
 import React, { useId, useState } from 'react'
 
 import type { Faq, FaqTabsBlock } from '@/payload-types'
@@ -13,8 +13,9 @@ import { cn } from '@/utilities/ui'
 type Tab = { id: string; label: string; faqs: Faq[] }
 
 /**
- * White rounded card: title, pill tabs and an accordion (one open at a time, the first starts
- * open; with `expandAll`, all start open and close one by one). Tabs follow the WAI-ARIA pattern (arrows, Home, End); the accordion uses buttons with
+ * White rounded card: title, tabs and an accordion (one open at a time, the first starts open;
+ * with `expandAll`, all start open and close one by one). `folder`: full width, folder-like tabs,
+ * round chevrons and every question closed at first. Tabs follow the WAI-ARIA pattern (arrows, Home, End); the accordion uses buttons with
  * aria-expanded.
  */
 export const FaqTabsClient: React.FC<{
@@ -22,19 +23,22 @@ export const FaqTabsClient: React.FC<{
   tabs: Tab[]
   moreLink?: FaqTabsBlock['moreLink']
   expandAll?: boolean
-}> = ({ heading, tabs, moreLink, expandAll }) => {
+  folder?: boolean
+}> = ({ heading, tabs, moreLink, expandAll, folder }) => {
   const [active, setActive] = useState(0)
   // Questions the visitor toggled in the current tab, away from their initial state.
   const [toggled, setToggled] = useState<number[]>([])
+  // Open before the visitor touches it: the first one, or none in the folder style.
+  const initial = folder ? -1 : 0
   const isOpen = (i: number) =>
-    expandAll ? !toggled.includes(i) : (toggled.length ? toggled[0] : 0) === i
+    expandAll ? !toggled.includes(i) : (toggled.length ? toggled[0] : initial) === i
   const toggle = (i: number) =>
     setToggled((current) => {
       if (expandAll) {
         return current.includes(i) ? current.filter((item) => item !== i) : [...current, i]
       }
       // -1: the open one was closed.
-      return [(current.length ? current[0] : 0) === i ? -1 : i]
+      return [(current.length ? current[0] : initial) === i ? -1 : i]
     })
   const id = useId()
   const buttons = React.useRef<(HTMLButtonElement | null)[]>([])
@@ -57,7 +61,9 @@ export const FaqTabsClient: React.FC<{
   return (
     <div className="bg-lilac-50">
       <section className="rounded-[1.5rem] digio:rounded-[1.25rem] bg-white px-4 pb-8 pt-10 lg:rounded-[2.5rem] digio:lg:rounded-[2rem] lg:px-0 lg:pb-14 lg:pt-16">
-        <div className="mx-auto max-w-[46.625rem]">
+        <div
+          className={cn('mx-auto', folder ? 'max-w-[76rem] lg:px-8 xl:px-0' : 'max-w-[46.625rem]')}
+        >
           <h2 className="m-0 text-[1.75rem] font-normal leading-tight text-navy-900 max-lg:text-left lg:text-center lg:text-[3rem] digio:ds-display-4">
             {heading}
           </h2>
@@ -65,7 +71,12 @@ export const FaqTabsClient: React.FC<{
           {tabs.length > 1 && (
             <div
               aria-label={heading}
-              className="mt-6 flex w-fit rounded-full bg-lilac-100 p-1 lg:mx-auto lg:mt-8"
+              className={cn(
+                'mt-6 flex lg:mt-8',
+                folder
+                  ? 'gap-2 border-b border-navy-900/15 lg:mt-10'
+                  : 'w-fit rounded-full bg-lilac-100 p-1 lg:mx-auto',
+              )}
               onKeyDown={onKeyDown}
               role="tablist"
             >
@@ -74,10 +85,20 @@ export const FaqTabsClient: React.FC<{
                   aria-controls={`${id}-panel`}
                   aria-selected={i === active}
                   className={cn(
-                    'h-10 rounded-full px-4 text-xs font-semibold transition-colors lg:px-4 lg:text-sm digio:max-lg:text-[0.625rem]',
-                    i === active
-                      ? 'bg-[var(--button-accent-bg,#cc0b2f)] text-white'
-                      : 'text-navy-900',
+                    'text-xs font-semibold transition-colors lg:text-sm digio:max-lg:text-[0.625rem]',
+                    folder
+                      ? cn(
+                          '-mb-px h-12 rounded-t-xl border border-b-0 px-6',
+                          i === active
+                            ? 'border-navy-900/15 bg-white text-navy-900'
+                            : 'border-transparent text-navy-900/65',
+                        )
+                      : cn(
+                          'h-10 rounded-full px-4',
+                          i === active
+                            ? 'bg-[var(--button-accent-bg,#cc0b2f)] text-white'
+                            : 'text-navy-900',
+                        ),
                   )}
                   id={`${id}-tab-${i}`}
                   key={tab.id}
@@ -100,7 +121,7 @@ export const FaqTabsClient: React.FC<{
 
           <div
             aria-labelledby={`${id}-tab-${active}`}
-            className="mt-8 border-t border-navy-900/10 lg:mt-10 digio:border-t-0"
+            className={cn(!folder && 'mt-8 border-t border-navy-900/10 lg:mt-10 digio:border-t-0')}
             id={`${id}-panel`}
             role="tabpanel"
           >
@@ -111,6 +132,7 @@ export const FaqTabsClient: React.FC<{
                 <div
                   className={cn(
                     'group border-b border-navy-900/10 transition-[margin] duration-300 ease-out motion-reduce:transition-none lg:hover:ml-4 lg:has-[:focus-visible]:ml-4',
+                    folder && 'border-navy-900/15 px-4',
                   )}
                   key={faq.id}
                 >
@@ -119,7 +141,8 @@ export const FaqTabsClient: React.FC<{
                       aria-controls={`${id}-answer-${i}`}
                       aria-expanded={expanded}
                       className={cn(
-                        'flex w-full items-center justify-between gap-4 py-5 text-left text-sm font-semibold transition-colors duration-300 group-hover:text-[var(--faq-tabs-active,#1a51eb)] focus-visible:text-[var(--faq-tabs-active,#1a51eb)] lg:text-base',
+                        folder ? 'py-4' : 'py-5',
+                        'flex w-full items-center justify-between gap-4 text-left text-sm font-semibold transition-colors duration-300 group-hover:text-[var(--faq-tabs-active,#1a51eb)] focus-visible:text-[var(--faq-tabs-active,#1a51eb)] lg:text-base',
                         expanded && !expandAll
                           ? 'text-[var(--faq-tabs-open,var(--faq-tabs-active,#1a51eb))]'
                           : 'text-navy-900',
@@ -129,13 +152,27 @@ export const FaqTabsClient: React.FC<{
                       type="button"
                     >
                       {faq.question}
-                      <Plus
-                        aria-hidden
-                        className={cn(
-                          'size-4 shrink-0 transition-transform duration-300',
-                          expanded && 'rotate-45',
-                        )}
-                      />
+                      {folder ? (
+                        <span
+                          aria-hidden
+                          className="grid size-6 shrink-0 place-items-center rounded-full bg-navy-900 text-white"
+                        >
+                          <ChevronDown
+                            className={cn(
+                              'size-4 transition-transform duration-300',
+                              expanded && 'rotate-180',
+                            )}
+                          />
+                        </span>
+                      ) : (
+                        <Plus
+                          aria-hidden
+                          className={cn(
+                            'size-4 shrink-0 transition-transform duration-300',
+                            expanded && 'rotate-45',
+                          )}
+                        />
+                      )}
                     </button>
                   </h3>
                   <div hidden={!expanded} id={`${id}-answer-${i}`}>

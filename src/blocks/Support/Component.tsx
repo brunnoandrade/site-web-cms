@@ -68,12 +68,23 @@ export const SupportBlock: React.FC<Props> = ({
                   <p className="m-0 text-xs leading-5 lg:text-sm lg:leading-6">{highlight.text}</p>
                 )}
               </div>
-              {enableLink && link && (
-                <CMSLink
-                  {...link}
-                  appearance="inline"
-                  className="absolute inset-0 rounded-[1.25rem] text-[0px] lg:hidden"
+              {highlight.url ? (
+                <a
+                  aria-label={highlight.title}
+                  className="absolute inset-0 rounded-[1.25rem]"
+                  href={highlight.url}
+                  rel="noopener noreferrer"
+                  target="_blank"
                 />
+              ) : (
+                enableLink &&
+                link && (
+                  <CMSLink
+                    {...link}
+                    appearance="inline"
+                    className="absolute inset-0 rounded-[1.25rem] text-[0px] lg:hidden"
+                  />
+                )
               )}
             </div>
           )}

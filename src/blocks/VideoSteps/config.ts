@@ -54,6 +54,45 @@ export const VideoSteps: Block = {
       },
     },
     {
+      type: 'collapsible',
+      label: t('Versão do celular (opcional)', 'Phone version (optional)'),
+      admin: { initCollapsed: true },
+      fields: [
+        {
+          name: 'mobileImage',
+          label: t('Imagem no celular', 'Phone image'),
+          type: 'upload',
+          relationTo: 'media',
+          admin: {
+            description: t(
+              'Abaixo de 1024px, no lugar da imagem do computador.',
+              'Below 1024px, instead of the desktop image.',
+            ),
+          },
+        },
+        {
+          name: 'mobileText',
+          label: t('Texto no celular', 'Phone text'),
+          type: 'textarea',
+          admin: {
+            rows: 2,
+            description: t(
+              'Se preenchido, aparece no lugar dos passos abaixo de 1024px.',
+              'When filled, it replaces the steps below 1024px.',
+            ),
+          },
+        },
+        {
+          name: 'mobileLabel',
+          label: t('Texto do botão no celular', 'Phone button text'),
+          type: 'text',
+          admin: {
+            description: t('Vazio: o mesmo do computador.', 'Empty: same as on desktop.'),
+          },
+        },
+      ],
+    },
+    {
       name: 'steps',
       label: t('Passos', 'Steps'),
       type: 'array',

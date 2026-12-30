@@ -20,10 +20,12 @@ export const StepsPanelBlock: React.FC<Props> = ({
   return (
     <section className="bg-lilac-50 py-12 text-navy-900 lg:py-20">
       <div className="container">
-        <div className="max-w-[19rem] lg:mx-auto lg:max-w-[40rem] lg:text-center">
-          <SectionIntro eyebrow={eyebrow} heading={heading} size="md" />
-          {intro && <p className="m-0 mt-6 text-sm text-navy-900/75 lg:text-base">{intro}</p>}
-        </div>
+        {(eyebrow || heading || intro) && (
+          <div className="mb-8 max-w-[19rem] lg:mx-auto lg:mb-10 lg:max-w-[40rem] lg:text-center">
+            {heading && <SectionIntro eyebrow={eyebrow} heading={heading} size="md" />}
+            {intro && <p className="m-0 mt-6 text-sm text-navy-900/75 lg:text-base">{intro}</p>}
+          </div>
+        )}
         <StepsPanelList
           button={enableLink && link ? <CtaButton className="max-lg:w-full" link={link} /> : null}
           steps={steps}

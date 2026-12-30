@@ -6,14 +6,10 @@ import { ArrowRightIcon } from '@/components/ArrowRightIcon'
 import { CMSLink } from '@/components/Link'
 import { Picture } from '@/components/Picture'
 import RichText from '@/components/RichText'
+import { HeroNote } from '../HeroNote'
 import { cn } from '@/utilities/ui'
 
-import {
-  disclaimerLinkAppearance,
-  disclaimerLinkClass,
-  heroLinkAppearance,
-  heroTextLinkClass,
-} from '../linkAppearance'
+import { heroLinkAppearance, heroTextLinkClass } from '../linkAppearance'
 
 /**
  * Digio hero: blue gradient band that runs under the fixed header. Photo as the background of the whole band, woman on the right (on top of
@@ -41,13 +37,15 @@ export const BrandHero: React.FC<Page['hero']> = ({
       data-hero="brand"
       className={cn(
         'relative -mt-24 overflow-hidden pt-[20rem] text-white digio:max-lg:pt-[20.375rem] lg:pt-[var(--hero-top,17.5rem)]',
-        photoCover && 'digio:max-lg:pt-[18.9375rem]',
+        // Phones: the band ends in the colour of the simulator strip below.
+        photoCover &&
+          'digio:max-lg:pt-[18.9375rem] digio:max-lg:[--hero-end:var(--color-navy-900)]',
       )}
       data-photo-cover={photoCover ? '' : undefined}
       data-section-theme="navy"
       style={{
         background:
-          'radial-gradient(70% 70% at 72% 28%, color-mix(in srgb, var(--color-brand-blue) 80%, white 0%) 0%, transparent 70%), linear-gradient(180deg, var(--color-navy-700) 0%, var(--color-navy-800) 55%, var(--color-navy-950) 100%)',
+          'radial-gradient(70% 70% at 72% 28%, color-mix(in srgb, var(--color-brand-blue) 80%, white 0%) 0%, transparent 70%), linear-gradient(180deg, var(--color-navy-700) 0%, var(--color-navy-800) 55%, var(--hero-end, var(--color-navy-950)) 100%)',
       }}
     >
       {media && (
@@ -93,6 +91,8 @@ export const BrandHero: React.FC<Page['hero']> = ({
             <p
               className={cn(
                 'mb-2 text-base font-medium digio:max-lg:text-sm lg:mb-4',
+                // Digio design: the plain text above the title is only drawn on desktop.
+                eyebrowStyle === 'plain' && 'digio:max-lg:hidden',
                 // Default (also for pages saved before the option): with the translucent background.
                 eyebrowStyle !== 'plain' &&
                   'digio:w-fit digio:rounded-full digio:bg-white/20 digio:px-3 digio:py-1 digio:font-semibold',
@@ -110,7 +110,7 @@ export const BrandHero: React.FC<Page['hero']> = ({
           )}
 
           {Array.isArray(links) && links.length > 0 && (
-            <ul className="mt-6 flex flex-wrap items-center gap-3 digio:max-lg:gap-2 lg:mt-8">
+            <ul className="mt-6 flex flex-wrap items-center gap-3 digio:max-lg:gap-2 lg:mt-[var(--hero-links-gap,2rem)]">
               {links.map(({ link }, i) => {
                 // Padrão: red button; Contorno: outline button; Link: underlined text (the same for every position).
                 const appearance = heroLinkAppearance(link.appearance, 'accent')
@@ -138,24 +138,12 @@ export const BrandHero: React.FC<Page['hero']> = ({
           )}
         </div>
 
-        {disclaimer && (
-          <p className="mt-6 text-xs leading-relaxed text-white/60 max-lg:text-center lg:max-w-[28rem] digio:max-lg:text-[0.625rem] digio:max-lg:leading-4">
-            {disclaimer}
-            {disclaimerLink?.label && (
-              <>
-                {' '}
-                <CMSLink
-                  {...disclaimerLink}
-                  appearance={disclaimerLinkAppearance(disclaimerLink.appearance)}
-                  className={disclaimerLinkClass(
-                    disclaimerLink.appearance,
-                    'font-semibold underline',
-                  )}
-                />
-              </>
-            )}
-          </p>
-        )}
+        <HeroNote
+          // Phones: hidden when the block below the hero shows it (loan simulator).
+          className="mt-6 lg:max-w-[28rem] [body:has([data-hero-note-below])_&]:max-lg:hidden"
+          disclaimer={disclaimer}
+          disclaimerLink={disclaimerLink}
+        />
       </div>
     </section>
   )

@@ -11,6 +11,7 @@ import { StepsPanel } from '../../blocks/StepsPanel/config'
 import { PhotoBanner } from '../../blocks/PhotoBanner/config'
 import { MediaTabs } from '../../blocks/MediaTabs/config'
 import { Support } from '../../blocks/Support/config'
+import { Callout } from '../../blocks/Callout/config'
 import { Archive } from '../../blocks/ArchiveBlock/config'
 import { MediaBlock } from '../../blocks/MediaBlock/config'
 import { Cards } from '../../blocks/Cards/config'
@@ -148,6 +149,7 @@ export const Pages: CollectionConfig<'pages'> = {
                 PhotoBanner,
                 MediaTabs,
                 Support,
+                Callout,
                 Cards,
                 Testimonials,
                 Archive,
