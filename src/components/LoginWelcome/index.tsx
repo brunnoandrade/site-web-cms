@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import React from 'react'
 
 import { isLocalAuthEnabled, isSsoEnabled } from '@/auth/config'
@@ -20,7 +21,14 @@ export const LoginWelcome: React.FC = () => {
   return (
     <>
       <aside className="login-welcome__panel">
-        <img alt="Digio" className="login-welcome__logo" src="/brand/logo-digio-branco.svg" />
+        <Image
+          alt="Digio"
+          className="login-welcome__logo"
+          height={52}
+          src="/brand/logo-digio-branco.svg"
+          unoptimized
+          width={118}
+        />
         <div className="login-welcome__panel-body">
           <h2 className="login-welcome__headline">Plataforma CMS</h2>
           <p className="login-welcome__lead">Edite, revise e publique o conteúdo em um só lugar.</p>
