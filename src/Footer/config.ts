@@ -136,9 +136,28 @@ export const Footer: CollectionConfig = {
     { name: 'appStoreUrl', label: 'Endereço na App Store (layout Digio)', type: 'text' },
     {
       name: 'whatsappUrl',
-      label: 'Botão flutuante do WhatsApp (layout Digio)',
+      label: 'WhatsApp flutuante: link no computador (layout Digio)',
       type: 'text',
-      admin: { description: 'Endereço wa.me. Vazio, o botão não aparece.' },
+      admin: {
+        description:
+          'Vale para o site todo; cada página pode trocar. Vazio (aqui e na página), o botão não aparece.',
+      },
+    },
+    {
+      name: 'whatsappMobileUrl',
+      label: 'WhatsApp flutuante: link no celular (layout Digio)',
+      type: 'text',
+      admin: { description: 'Abaixo de 1024px. Vazio: o mesmo do computador.' },
+    },
+    {
+      name: 'whatsappQr',
+      label: 'WhatsApp flutuante: imagem do QR code (layout Digio)',
+      type: 'upload',
+      relationTo: 'media',
+      admin: {
+        description:
+          'Aparece só no computador, no cartão do botão. Deve levar ao mesmo destino do link do computador.',
+      },
     },
     {
       // Digio: "Central de Atendimento", "SAC", "Ouvidoria"... A group with several items spans

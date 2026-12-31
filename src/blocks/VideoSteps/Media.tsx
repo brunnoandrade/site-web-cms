@@ -5,15 +5,16 @@ import React, { useEffect, useRef, useState } from 'react'
 import { cn } from '@/utilities/ui'
 
 /**
- * Video of the section over its last frame: from 1024px, without "reduce motion", it plays once
- * when the section comes into view and holds the end; out of view it goes back to the start. The
- * file is only requested the first time it is seen. Otherwise the image stays.
+ * Video of the section over its last frame: on its screen size (`phone` below 1024px), without
+ * "reduce motion", it loops muted while in view; out of view it goes back to the start. The file is
+ * only requested the first time it is seen. Otherwise the image stays.
  */
 export const VideoStepsMedia: React.FC<{
   video: string | null
   className?: string
   poster: React.ReactNode
-}> = ({ video, className, poster }) => {
+  phone?: boolean
+}> = ({ video, className, poster, phone = false }) => {
   const stage = useRef<HTMLDivElement>(null)
   const player = useRef<HTMLVideoElement>(null)
   const [visible, setVisible] = useState(false)
@@ -35,13 +36,13 @@ export const VideoStepsMedia: React.FC<{
   }, [])
 
   useEffect(() => {
-    const screen = window.matchMedia('(min-width: 1024px)')
+    const screen = window.matchMedia(phone ? '(max-width: 1023.98px)' : '(min-width: 1024px)')
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
     const update = () => {
       const element = player.current
       if (visible && screen.matches && !motion.matches) {
         setArmed(true)
-        if (element && !element.ended) element.play().catch(() => undefined)
+        element?.play().catch(() => undefined)
       } else if (element) {
         element.pause()
         element.currentTime = 0
@@ -55,7 +56,7 @@ export const VideoStepsMedia: React.FC<{
       screen.removeEventListener('change', update)
       motion.removeEventListener('change', update)
     }
-  }, [visible, armed])
+  }, [visible, armed, phone])
 
   return (
     <div className={className} ref={stage}>
@@ -64,9 +65,11 @@ export const VideoStepsMedia: React.FC<{
         <video
           aria-hidden
           className={cn(
-            'absolute inset-0 size-full object-cover max-lg:hidden',
+            'absolute inset-0 size-full object-cover',
+            phone ? 'lg:hidden' : 'max-lg:hidden',
             !playing && 'opacity-0',
           )}
+          loop
           muted
           onPlaying={() => setPlaying(true)}
           playsInline

@@ -43,6 +43,7 @@ import { clearHeroWithoutHero } from './hooks/clearHeroWithoutHero'
 import { revalidateDelete, revalidatePage } from './hooks/revalidatePage'
 
 import { seoTab } from '@/fields/seo'
+import { whatsappTab } from '../../fields/whatsapp'
 
 export const Pages: CollectionConfig<'pages'> = {
   slug: 'pages',
@@ -178,6 +179,7 @@ export const Pages: CollectionConfig<'pages'> = {
           ],
           label: 'Content',
         },
+        whatsappTab,
         seoTab,
       ],
     },

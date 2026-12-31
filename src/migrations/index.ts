@@ -39,6 +39,9 @@ import * as migration_20261222_224259_hero_link_appearance_link from './20261222
 import * as migration_20261229_180007_digio_layout_2026_12_29 from './20261229_180007_digio_layout_2026_12_29';
 import * as migration_20261230_140108_digio_blog_current_site from './20261230_140108_digio_blog_current_site';
 import * as migration_20261230_141359_digio_help_current_site from './20261230_141359_digio_help_current_site';
+import * as migration_20261230_211741_digio_video_steps_mobile from './20261230_211741_digio_video_steps_mobile';
+import * as migration_20261231_021835_digio_whatsapp_button from './20261231_021835_digio_whatsapp_button';
+import * as migration_20261231_130449_digio_carousel_subtitle from './20261231_130449_digio_carousel_subtitle';
 
 export const migrations = [
   {
@@ -244,6 +247,21 @@ export const migrations = [
   {
     up: migration_20261230_141359_digio_help_current_site.up,
     down: migration_20261230_141359_digio_help_current_site.down,
-    name: '20261230_141359_digio_help_current_site'
+    name: '20261230_141359_digio_help_current_site',
+  },
+  {
+    up: migration_20261230_211741_digio_video_steps_mobile.up,
+    down: migration_20261230_211741_digio_video_steps_mobile.down,
+    name: '20261230_211741_digio_video_steps_mobile',
+  },
+  {
+    up: migration_20261231_021835_digio_whatsapp_button.up,
+    down: migration_20261231_021835_digio_whatsapp_button.down,
+    name: '20261231_021835_digio_whatsapp_button',
+  },
+  {
+    up: migration_20261231_130449_digio_carousel_subtitle.up,
+    down: migration_20261231_130449_digio_carousel_subtitle.down,
+    name: '20261231_130449_digio_carousel_subtitle'
   },
 ];

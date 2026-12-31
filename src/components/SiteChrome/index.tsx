@@ -1,5 +1,7 @@
 import React from 'react'
 
+import type { Page } from '@/payload-types'
+
 import { getLayout } from '@/layouts'
 import { requireTenant } from '@/lib/tenant'
 
@@ -10,10 +12,11 @@ type Props = {
   tenant: string
   /** Landing template: content only, without menu and footer. */
   bare?: boolean
+  whatsapp?: Page['whatsapp']
 }
 
 /** Menu, footer and main landmark around a page. Pages of the "landing" template go bare. */
-export const SiteChrome = async ({ children, tenant, bare = false }: Props) => {
+export const SiteChrome = async ({ children, tenant, bare = false, whatsapp }: Props) => {
   if (bare) {
     return (
       <main id="conteudo" tabIndex={-1}>
@@ -32,7 +35,7 @@ export const SiteChrome = async ({ children, tenant, bare = false }: Props) => {
       <main className="pt-24" id="conteudo" tabIndex={-1}>
         {children}
       </main>
-      <Footer tenant={tenant} />
+      <Footer tenant={tenant} whatsapp={whatsapp} />
     </>
   )
 }

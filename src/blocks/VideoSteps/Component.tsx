@@ -25,6 +25,7 @@ export const VideoStepsBlock: React.FC<Props> = ({
   enableLink,
   link,
   mobileImage,
+  mobileVideo,
   mobileText,
   mobileLabel,
 }) => {
@@ -49,9 +50,14 @@ export const VideoStepsBlock: React.FC<Props> = ({
         </div>
 
         {phoneImage && (
-          <div className="relative mt-4 aspect-square w-full lg:hidden">
-            <Media alt="" fill imgClassName="object-cover" resource={phoneImage} size="100vw" />
-          </div>
+          <VideoStepsMedia
+            className="relative mt-4 aspect-square w-full lg:hidden"
+            phone
+            poster={
+              <Media alt="" fill imgClassName="object-cover" resource={phoneImage} size="100vw" />
+            }
+            video={urlOf(mobileVideo)}
+          />
         )}
         <VideoStepsMedia
           className={cn(

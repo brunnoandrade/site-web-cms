@@ -18,11 +18,11 @@ type NavItem = NonNullable<Header['navItems']>[number]
 type Mega = NonNullable<NavItem['mega']>
 
 /**
- * Digio header, two looks (design). It scrolls away with the page and never changes look: it keeps
- * the one of the top of the page.
- * - page with a hero (`[data-header-hero]`): translucent blue pill, white text, white CTA;
+ * Digio header, two looks (design). It stays at the top of the screen while the page scrolls.
+ * - page with a hero (`[data-header-hero]`): translucent blue pill, white text, white CTA; once
+ *   scrolled it stays translucent, with a denser blue (digio.css);
  * - any other page: light pill with a border, navy text, red CTA.
- * Pure CSS (`header-dark` variant), so there is no flash on load.
+ * The look comes from CSS (`header-dark` variant), so there is no flash on load.
  *
  * Mega menu (desktop): a trigger with a chevron opens a panel under the pill (categories on the
  * left, the items of the chosen category in the middle, a promo card on the right). While it is
@@ -50,6 +50,14 @@ export const HeaderClient: React.FC<{ data: Partial<Header> }> = ({ data }) => {
     item.kind === 'mega' ? item.mega?.label : item.link,
   )
   const promo = data?.promo?.enable ? data.promo : null
+
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   const [openedAt, setOpenedAt] = useState(pathname)
   if (openedAt !== pathname) {
@@ -107,17 +115,18 @@ export const HeaderClient: React.FC<{ data: Partial<Header> }> = ({ data }) => {
 
   return (
     <header
-      className="absolute inset-x-0 top-0 z-50 pt-2 lg:pt-4"
+      className="pointer-events-none fixed inset-x-0 top-0 z-50 pt-2 lg:pt-4"
+      data-header-scrolled={scrolled ? '' : undefined}
       data-menu-open={megaOpen ? '' : undefined}
       data-site-header
       ref={headerRef}
     >
-      <div className="container relative flex items-center justify-between gap-4 max-lg:!w-[calc(100%-1rem)] max-lg:rounded-2xl max-lg:border max-lg:border-black/10 max-lg:bg-lilac-50 max-lg:px-4 max-lg:py-2 max-lg:text-navy-900 max-lg:backdrop-blur-md max-lg:header-dark:border-transparent max-lg:header-dark:bg-transparent lg:header-dark:bg-origin-border max-lg:header-dark:bg-origin-border max-lg:header-dark:bg-[image:var(--header-pill-bg,linear-gradient(90deg,rgb(6_32_88/0.7),rgb(6_40_112/0.18)))] max-lg:header-dark:text-white">
+      <div className="container relative flex items-center justify-between gap-4 max-lg:pointer-events-auto max-lg:!w-[calc(100%-1rem)] max-lg:rounded-2xl max-lg:border max-lg:border-black/10 max-lg:bg-lilac-50 max-lg:px-4 max-lg:py-2 max-lg:text-navy-900 max-lg:backdrop-blur-md max-lg:header-dark:border-transparent max-lg:header-dark:bg-transparent lg:header-dark:bg-origin-border max-lg:header-dark:bg-origin-border max-lg:header-dark:bg-[image:var(--header-pill-bg,linear-gradient(90deg,rgb(6_32_88/0.7),rgb(6_40_112/0.18)))] max-lg:header-dark:text-white">
         <div
           className={cn(
             // The colors are set at every width (under 1024px they match the outer pill, so nothing
             // shows): crossing the breakpoint must not run the transition meant for the mega menu.
-            'flex items-center gap-8 border-black/10 bg-lilac-50 text-navy-900 header-dark:border-transparent header-dark:bg-transparent header-dark:text-white lg:h-16 lg:rounded-2xl lg:border lg:px-6 lg:backdrop-blur-md lg:transition-colors lg:duration-300 lg:header-dark:bg-origin-border lg:header-dark:bg-[image:var(--header-pill-bg,linear-gradient(90deg,rgb(6_32_88/0.7),rgb(6_40_112/0.18)))]',
+            'pointer-events-auto flex items-center gap-8 border-black/10 bg-lilac-50 text-navy-900 header-dark:border-transparent header-dark:bg-transparent header-dark:text-white lg:h-16 lg:rounded-2xl lg:border lg:px-6 lg:backdrop-blur-md lg:transition-colors lg:duration-300 lg:header-dark:bg-origin-border lg:header-dark:bg-[image:var(--header-pill-bg,linear-gradient(90deg,rgb(6_32_88/0.7),rgb(6_40_112/0.18)))]',
             megaOpen && 'lg:border-navy-900/40',
           )}
         >
@@ -153,7 +162,7 @@ export const HeaderClient: React.FC<{ data: Partial<Header> }> = ({ data }) => {
           </nav>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="pointer-events-auto flex items-center gap-2">
           {data?.enableCta && data.cta && (
             <div className="contents" data-track-slot="header-cta">
               <CMSLink
@@ -180,7 +189,7 @@ export const HeaderClient: React.FC<{ data: Partial<Header> }> = ({ data }) => {
         {mega && (
           <div
             className={cn(
-              'absolute inset-x-8 top-full z-10 hidden origin-top pt-2 transition-[opacity,transform,visibility] duration-300 ease-out motion-reduce:transition-none lg:block',
+              'pointer-events-auto absolute inset-x-8 top-full z-10 hidden origin-top pt-2 transition-[opacity,transform,visibility] duration-300 ease-out motion-reduce:transition-none lg:block',
               megaOpen
                 ? 'visible translate-y-0 scale-100 opacity-100'
                 : 'invisible -translate-y-2 scale-[0.98] opacity-0',
@@ -304,7 +313,7 @@ export const HeaderClient: React.FC<{ data: Partial<Header> }> = ({ data }) => {
         {open && (
           <nav
             aria-label="Principal"
-            className="absolute inset-x-0 top-full mt-2 max-h-[80vh] overflow-y-auto rounded-2xl border border-black/10 bg-white px-6 pb-4 pt-2 text-navy-900 shadow-lg header-dark:border-transparent header-dark:bg-navy-900 header-dark:text-white lg:hidden"
+            className="pointer-events-auto absolute inset-x-0 top-full mt-2 max-h-[80vh] overflow-y-auto rounded-2xl border border-black/10 bg-white px-6 pb-4 pt-2 text-navy-900 shadow-lg header-dark:border-transparent header-dark:bg-navy-900 header-dark:text-white lg:hidden"
             id={`${rootId}-mobile`}
           >
             <ul className="flex flex-col">

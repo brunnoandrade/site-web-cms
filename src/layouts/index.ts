@@ -1,5 +1,7 @@
 import type React from 'react'
 
+import type { Page } from '@/payload-types'
+
 import { Footer as DigioFooter } from './digio/Footer'
 import { Header as DigioHeader } from './digio/Header'
 import { Footer as UberContaFooter } from './uber-conta/Footer'
@@ -14,9 +16,12 @@ import { Header as UberContaHeader } from './uber-conta/Header'
  */
 export type TenantChromeProps = { tenant: string }
 
+/** `whatsapp`: the page's floating button (Digio), over the footer's. */
+export type FooterProps = TenantChromeProps & { whatsapp?: Page['whatsapp'] }
+
 export type SiteLayout = {
   Header: (props: TenantChromeProps) => Promise<React.ReactNode> | React.ReactNode
-  Footer: (props: TenantChromeProps) => Promise<React.ReactNode> | React.ReactNode
+  Footer: (props: FooterProps) => Promise<React.ReactNode> | React.ReactNode
 }
 
 const layouts = {

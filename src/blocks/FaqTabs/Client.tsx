@@ -178,7 +178,7 @@ export const FaqTabsClient: React.FC<{
                   <div hidden={!expanded} id={`${id}-answer-${i}`}>
                     <RichText
                       className={cn(
-                        'pb-5 text-sm text-navy-900/70 [&_a]:text-xs [&_a]:font-semibold [&_a]:no-underline [&_a]:text-brand-blue [&_p]:m-0 [&_p]:mb-2 [&_p]:text-sm [&_p]:leading-6 digio:max-lg:[&_p]:text-xs digio:max-lg:[&_p]:leading-5',
+                        'pb-5 text-sm text-navy-900/70 [&_a]:text-xs [&_a]:font-semibold [&_a]:no-underline [&_a]:text-brand-blue [&_a]:break-words [&_p]:m-0 [&_p]:mb-2 [&_p]:text-sm [&_p]:leading-6 digio:max-lg:[&_p]:text-xs digio:max-lg:[&_p]:leading-5',
                         expandAll && '[&_p:last-child]:mb-0',
                       )}
                       data={faq.answer}

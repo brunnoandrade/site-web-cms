@@ -29,6 +29,8 @@ export const CarouselBlock: React.FC<CarouselBlockProps> = ({
     <CarouselScroller labels={{ list: ariaLabel, prev: prevLabel, next: nextLabel }}>
       {(items ?? []).map((item, i) => {
         const dark = item.tone !== 'onLight'
+        // A card with a subtitle keeps its description for hover, whatever the section says.
+        const openDescription = showDescription && !item.subtitle
         return (
           <div
             className={cn(
@@ -77,11 +79,21 @@ export const CarouselBlock: React.FC<CarouselBlockProps> = ({
               >
                 {item.title}
               </h3>
+              {item.subtitle && (
+                <p
+                  className={cn(
+                    'm-0 whitespace-pre-line pt-2 text-sm font-semibold leading-5 lg:text-lg lg:leading-6',
+                    dark ? 'text-white/80' : 'text-ink-700',
+                  )}
+                >
+                  {item.subtitle}
+                </p>
+              )}
               {item.description && (
                 <div
                   className={cn(
                     'grid',
-                    showDescription
+                    openDescription
                       ? 'grid-rows-[1fr]'
                       : 'grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-500 ease-out group-hover/card:grid-rows-[1fr] group-hover/card:opacity-100 group-focus-within/card:grid-rows-[1fr] group-focus-within/card:opacity-100 motion-reduce:transition-none [@media(hover:none)]:grid-rows-[1fr] [@media(hover:none)]:opacity-100',
                   )}
@@ -92,7 +104,7 @@ export const CarouselBlock: React.FC<CarouselBlockProps> = ({
                       dark ? 'text-white/90' : 'text-ink-700',
                     )}
                   >
-                    <span className={cn('block', showDescription ? 'lg:text-xl' : 'pt-2')}>
+                    <span className={cn('block', openDescription ? 'lg:text-xl' : 'pt-2')}>
                       {item.description}
                     </span>
                   </p>

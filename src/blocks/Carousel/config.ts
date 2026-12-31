@@ -58,6 +58,18 @@ export const Carousel: Block = {
       fields: [
         { name: 'title', label: t('Título', 'Title'), type: 'text', required: true },
         {
+          name: 'subtitle',
+          label: t('Subtítulo (sempre visível)', 'Subtitle (always visible)'),
+          type: 'textarea',
+          admin: {
+            rows: 2,
+            description: t(
+              'Opcional. Com subtítulo, a descrição do card fica escondida e sobe ao passar o mouse.',
+              'Optional. With a subtitle, the card description stays hidden and slides up on hover.',
+            ),
+          },
+        },
+        {
           name: 'description',
           label: t('Descrição (aparece ao passar o mouse)', 'Description (shown on hover)'),
           type: 'textarea',

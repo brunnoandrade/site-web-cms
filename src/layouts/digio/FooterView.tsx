@@ -11,6 +11,8 @@ import { cn } from '@/utilities/ui'
 
 import { BrandLogo } from './BrandLogo'
 import { SocialIcon } from './SocialIcon'
+import { resolveWhatsapp, type PageWhatsapp } from './whatsapp'
+import { WhatsappButton } from './WhatsappButton'
 
 type Column = NonNullable<FooterType['columns']>[number]
 type Group = NonNullable<FooterType['serviceGroups']>[number]
@@ -77,7 +79,11 @@ const Channels: React.FC<{ group: Group }> = ({ group }) => {
  * service channels (accordion on phones), legal line, store buttons with the social icons and the
  * floating WhatsApp button.
  */
-export const FooterView: React.FC<{ data: Partial<FooterType> }> = ({ data: footerData }) => {
+export const FooterView: React.FC<{
+  data: Partial<FooterType>
+  pageWhatsapp?: PageWhatsapp
+}> = ({ data: footerData, pageWhatsapp }) => {
+  const whatsapp = resolveWhatsapp(footerData, pageWhatsapp)
   const columns = footerData.columns ?? []
   const navItems = footerData.navItems ?? []
   const socials = footerData.socials ?? []
@@ -290,20 +296,7 @@ export const FooterView: React.FC<{ data: Partial<FooterType> }> = ({ data: foot
         </div>
       )}
 
-      {footerData.whatsappUrl && (
-        // Below the consent banner (z-50). In the screen corner, outside the page content: further in,
-        // it would cover the search button of the shortcut bar.
-        <a
-          aria-label="Falar pelo WhatsApp"
-          className="fixed bottom-5 right-5 z-40 grid size-12 place-items-center rounded-full bg-[#0dc153] text-white shadow-lg transition-transform hover:scale-105 motion-reduce:transition-none lg:bottom-4 lg:right-4 lg:size-14"
-          data-track-label="WhatsApp flutuante"
-          href={footerData.whatsappUrl}
-          rel="noopener noreferrer"
-          target="_blank"
-        >
-          <SocialIcon className="size-6 lg:size-7" network="whatsapp" />
-        </a>
-      )}
+      {whatsapp && <WhatsappButton {...whatsapp} />}
     </footer>
   )
 }

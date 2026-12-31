@@ -288,6 +288,17 @@ export interface Page {
     | StoryBlock
     | TimelineBlock
   )[];
+  /**
+   * Digio layout. An empty field uses the footer one.
+   */
+  whatsapp?: {
+    url?: string | null;
+    mobileUrl?: string | null;
+    /**
+     * Must lead to the same address as the desktop link.
+     */
+    qr?: (number | null) | Media;
+  };
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -990,13 +1001,17 @@ export interface VideoStepsBlock {
    */
   image: number | Media;
   /**
-   * Optional, 16:9. Plays once, muted, when the section comes into view (from 1024px) and holds the last frame.
+   * Optional, 16:9. Loops, muted, while the section is in view (from 1024px).
    */
   video?: (number | null) | Media;
   /**
    * Below 1024px, instead of the desktop image.
    */
   mobileImage?: (number | null) | Media;
+  /**
+   * Over the phone image (required), cropped square: use its last frame as the image. Loops, muted, while in view.
+   */
+  mobileVideo?: (number | null) | Media;
   /**
    * When filled, it replaces the steps below 1024px.
    */
@@ -1095,6 +1110,10 @@ export interface CarouselBlock {
   items?:
     | {
         title: string;
+        /**
+         * Optional. With a subtitle, the card description stays hidden and slides up on hover.
+         */
+        subtitle?: string | null;
         /**
          * Optional. On desktop it opens under the title on hover; on phones it is always visible.
          */
@@ -3116,9 +3135,17 @@ export interface Footer {
   googlePlayUrl?: string | null;
   appStoreUrl?: string | null;
   /**
-   * Endereço wa.me. Vazio, o botão não aparece.
+   * Vale para o site todo; cada página pode trocar. Vazio (aqui e na página), o botão não aparece.
    */
   whatsappUrl?: string | null;
+  /**
+   * Abaixo de 1024px. Vazio: o mesmo do computador.
+   */
+  whatsappMobileUrl?: string | null;
+  /**
+   * Aparece só no computador, no cartão do botão. Deve levar ao mesmo destino do link do computador.
+   */
+  whatsappQr?: (number | null) | Media;
   serviceGroups?:
     | {
         title: string;
@@ -3502,6 +3529,13 @@ export interface PagesSelect<T extends boolean = true> {
         story?: T | StoryBlockSelect<T>;
         timeline?: T | TimelineBlockSelect<T>;
       };
+  whatsapp?:
+    | T
+    | {
+        url?: T;
+        mobileUrl?: T;
+        qr?: T;
+      };
   meta?:
     | T
     | {
@@ -3634,6 +3668,7 @@ export interface VideoStepsBlockSelect<T extends boolean = true> {
   image?: T;
   video?: T;
   mobileImage?: T;
+  mobileVideo?: T;
   mobileText?: T;
   mobileLabel?: T;
   steps?:
@@ -3671,6 +3706,7 @@ export interface CarouselBlockSelect<T extends boolean = true> {
     | T
     | {
         title?: T;
+        subtitle?: T;
         description?: T;
         image?: T;
         icon?: T;
@@ -4811,6 +4847,8 @@ export interface FooterSelect<T extends boolean = true> {
   googlePlayUrl?: T;
   appStoreUrl?: T;
   whatsappUrl?: T;
+  whatsappMobileUrl?: T;
+  whatsappQr?: T;
   serviceGroups?:
     | T
     | {

@@ -54,10 +54,14 @@ export const LayoutPreviewStage: React.FC<Props> = ({ children, part, heroToggle
           ))}
         </div>
       )}
-      {/* The Digio header is positioned against this box and looks for `data-header-hero` to take
-          its dark look. */}
+      {/* The Digio header is positioned against this box (the transform holds its `fixed`) and
+          looks for `data-header-hero` to take its dark look. */}
       <div
-        className={cn('relative min-h-screen', dark ? 'bg-navy-900' : 'bg-white')}
+        className={cn(
+          'relative min-h-screen',
+          heroToggle && 'transform-gpu',
+          dark ? 'bg-navy-900' : 'bg-white',
+        )}
         data-header-hero={heroToggle && overHero ? '' : undefined}
       >
         {children}

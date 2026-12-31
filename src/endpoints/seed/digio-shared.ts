@@ -99,11 +99,13 @@ export const tenantContent = (payload: Payload, tenant: { id: number }) => {
       return docs[0]?.id
     }
     const data = await readFile(path.join(dir, file))
-    const mimetype = file.endsWith('.webp')
-      ? 'image/webp'
-      : file.endsWith('.jpg')
-        ? 'image/jpeg'
-        : 'image/png'
+    const mimetype = file.endsWith('.mp4')
+      ? 'video/mp4'
+      : file.endsWith('.webp')
+        ? 'image/webp'
+        : file.endsWith('.jpg')
+          ? 'image/jpeg'
+          : 'image/png'
     if (docs[0]) {
       // Same name, different bytes: the file in the repository changed, so replace the stored one
       // (otherwise an updated asset never reaches an environment that already has the old one).

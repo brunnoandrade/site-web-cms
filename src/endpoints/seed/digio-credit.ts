@@ -8,16 +8,11 @@
  */
 import type { Payload, Where } from 'payload'
 
+import { creditFaqGroups } from './digio-credit-faqs'
+import { digioSeo } from './digio-seo'
+import { digioWhatsapp } from './digio-whatsapp'
 import { TRACKED, URLS } from './digio-links'
-import {
-  block,
-  custom,
-  digioTenant,
-  heading2,
-  node,
-  paragraph,
-  tenantContent,
-} from './digio-shared'
+import { block, custom, digioTenant, heading2, node, tenantContent } from './digio-shared'
 
 const NOTE = 'Sujeito à análise de crédito e elegibilidade.'
 
@@ -50,39 +45,8 @@ export async function seedDigioCredit(payload: Payload) {
 
   const simulate = (label: string) => custom(label, TRACKED.workerCreditBanner)
 
-  const faq = (question: string, answer: string) =>
-    ensure('faqs', 'question', question, { question, answer: paragraph(answer) })
-  const faqs = [
-    await faq(
-      'Quem pode contratar o Crédito do Trabalhador?',
-      'Quem tem carteira assinada. [Confirmar regras de tempo de emprego e tipo de empresa.]',
-    ),
-    await faq(
-      'Como são descontadas as parcelas?',
-      'As parcelas são descontadas diretamente da folha de pagamento.',
-    ),
-    await faq(
-      'Posso ver as condições antes de contratar?',
-      'Sim. A simulação mostra valor, parcela e prazo antes de você confirmar.',
-    ),
-    await faq(
-      'Como funciona a portabilidade?',
-      'Você traz para o Digio um empréstimo de outro banco. Simule e confira as condições antes de decidir.',
-    ),
-    await faq(
-      'Como funciona o refinanciamento?',
-      'O contrato atual é trocado por um novo, com prazo e parcela definidos na simulação.',
-    ),
-  ]
-
-  // The design only names the HR tab: questions and answers to be confirmed.
-  const hrFaqs = [
-    await faq(
-      'O que muda na rotina do RH com o Crédito do Trabalhador?',
-      '[Resposta a confirmar.]',
-    ),
-    await faq('Como a empresa faz o repasse das parcelas?', '[Resposta a confirmar.]'),
-  ]
+  const faqGroups = await creditFaqGroups(payload, ensure)
+  const whatsapp = await digioWhatsapp(media)
 
   const hero = {
     type: 'brand' as const,
@@ -308,10 +272,7 @@ export async function seedDigioCredit(payload: Payload) {
       blockType: 'faqTabs' as const,
       appearance: 'folder' as const,
       heading: 'Perguntas Frequentes',
-      groups: [
-        { label: 'Para Clientes', faqs },
-        { label: 'Para RH', faqs: hrFaqs },
-      ],
+      groups: faqGroups,
       enableMoreLink: true,
       moreLink: custom('Outras dúvidas', URLS.help),
     },
@@ -386,11 +347,8 @@ export async function seedDigioCredit(payload: Payload) {
     _status: 'published' as const,
     hero,
     layout,
-    meta: {
-      title: 'Crédito do Trabalhador',
-      description:
-        'Empréstimo para quem tem carteira assinada, com parcelas descontadas direto na folha de pagamento. Simule no Digio.',
-    },
+    whatsapp,
+    meta: digioSeo(slug, tenant),
   }
   if (page) await payload.update({ collection: 'pages', id: page.id, data: data as never })
   else await payload.create({ collection: 'pages', data: data as never })

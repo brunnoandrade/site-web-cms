@@ -81,13 +81,13 @@ export default async function Page({ params: paramsPromise }: Args) {
             <Header tenant={tenant.slug} />
           </>
         }
-        footer={<Footer tenant={tenant.slug} />}
+        footer={<Footer tenant={tenant.slug} whatsapp={page.whatsapp} />}
       />
     )
   }
 
   return (
-    <SiteChrome tenant={tenant.slug} bare={bare}>
+    <SiteChrome tenant={tenant.slug} bare={bare} whatsapp={page.whatsapp}>
       <article className={heroOffset}>
         {template !== 'noHero' && <RenderHero {...hero} />}
         <RenderBlocks

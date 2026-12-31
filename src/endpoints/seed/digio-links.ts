@@ -51,6 +51,9 @@ export const URLS = {
   app: 'https://digio.onelink.me/E7Gt/59a9696e',
   whatsappWorkerCredit:
     'https://wa.me/551130038734?text=Ol%C3%A1%2C%20quero%20saber%20mais%20sobre%20o%20cr%C3%A9dito%20do%20trabalhador.',
+  // Floating button (text sent on 2026-12-30).
+  whatsappFloating: 'https://wa.link/ow60bt',
+  whatsappFloatingMobile: 'https://wa.link/ydz05r',
   whatsappNegotiation:
     'https://api.whatsapp.com/send?phone=551130049899&text=Ol%C3%A1!%20Quero%20negociar%20meus%20d%C3%A9bitos',
   libras:
@@ -81,6 +84,9 @@ const PRODUCTS: Record<string, string> = {
   'Conta digital': URLS.account,
   Descontinho: URLS.descontinho,
   'Plano odontológico': URLS.dental,
+  'Plano Odonto': URLS.dental,
+  // Text of the card is about public servants; confirm the MGM page.
+  MGM: URLS.consignado,
   'Empréstimo pessoal': URLS.loans,
   'Antecipação do FGTS': URLS.fgts,
   // Card benefits of the carousel: no page of their own is known.

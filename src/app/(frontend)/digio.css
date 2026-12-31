@@ -96,3 +96,14 @@
 [data-theme='digio']:has([data-header-tone='grey']) {
   --header-pill-bg: linear-gradient(rgb(17 17 24 / 0.16), rgb(17 17 24 / 0.16));
 }
+
+/* The header stays on screen: in-page links stop below it. */
+[data-theme='digio'] [id] {
+  scroll-margin-top: 6rem;
+}
+
+/* Scrolled, the translucent pill goes over light content: an even, denser blue keeps the white
+   text readable. */
+[data-theme='digio'] [data-header-scrolled] {
+  --header-pill-bg: linear-gradient(rgb(6 32 88 / 0.7), rgb(6 32 88 / 0.7));
+}

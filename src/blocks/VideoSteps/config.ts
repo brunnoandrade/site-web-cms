@@ -48,8 +48,8 @@ export const VideoSteps: Block = {
       filterOptions: { mimeType: { in: ['video/mp4', 'video/webm'] } },
       admin: {
         description: t(
-          'Opcional, 16:9. Toca uma vez, sem som, quando a seção aparece (a partir de 1024px) e para no último quadro.',
-          'Optional, 16:9. Plays once, muted, when the section comes into view (from 1024px) and holds the last frame.',
+          'Opcional, 16:9. Repete sem parar, sem som, enquanto a seção está na tela (a partir de 1024px).',
+          'Optional, 16:9. Loops, muted, while the section is in view (from 1024px).',
         ),
       },
     },
@@ -67,6 +67,19 @@ export const VideoSteps: Block = {
             description: t(
               'Abaixo de 1024px, no lugar da imagem do computador.',
               'Below 1024px, instead of the desktop image.',
+            ),
+          },
+        },
+        {
+          name: 'mobileVideo',
+          label: t('Vídeo no celular', 'Phone video'),
+          type: 'upload',
+          relationTo: 'media',
+          filterOptions: { mimeType: { in: ['video/mp4', 'video/webm'] } },
+          admin: {
+            description: t(
+              'Sobre a imagem do celular (obrigatória), em corte quadrado: use o último quadro como imagem. Repete sem parar, sem som, enquanto está na tela.',
+              'Over the phone image (required), cropped square: use its last frame as the image. Loops, muted, while in view.',
             ),
           },
         },
