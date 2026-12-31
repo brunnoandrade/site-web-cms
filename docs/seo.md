@@ -113,3 +113,7 @@ Aba **Indexação e ícones** de Propriedades:
 - Dados estruturados extras: `dateModified` e `image` em `BlogPosting`, `VideoObject`, `ContactPoint` na `Organization`.
 - Campos no tenant para os tokens de verificação do Google Search Console e do Bing Webmaster.
 - Sitemap: dividir em arquivos de até 50 mil URLs quando o blog crescer; `changefreq` e `priority` são ignorados pelo Google.
+
+## Digio: aba SEO da home e do Crédito do Trabalhador
+
+Os textos ficam em `src/endpoints/seed/digio-seo.ts` e entram pela carga de conteúdo (`digio:home`, `digio:credit`). Partem do `<head>` do digio.com.br, ajustados às medidas da aba (título 50-60, descrição 100-150). O título da home não repete "Digio" porque o site acrescenta " | Digio". A home tem imagem própria (`digio-assets/home-share.jpg`: foto do hero com o logo, 1200×630; trocar o hero não a atualiza). O Crédito do Trabalhador grava a imagem padrão da propriedade: trocar a padrão no tenant não muda essa página.

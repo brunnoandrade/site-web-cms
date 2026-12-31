@@ -92,11 +92,11 @@ Substitui o `produto-1.pdf`. Não veio PDF de celular desta página: o celular s
 - **Condições:** texto acima "Dúvidas do produto".
 - **Portabilidade:** sem botão. A "Seção adicional" saiu.
 - **Bloco novo "Aviso com link"** (`callout`): a faixa do RH, depois do blog.
-- **FAQ:** estilo novo "Fichário, largura toda" (campo "Estilo das abas"), com as abas "Para Clientes" e "Para RH", tudo fechado.
+- **FAQ:** estilo novo "Fichário, largura toda" (campo "Estilo das abas"), com as abas "Para Clientes" e "Para RH", tudo fechado. A aba "Para RH" tem as 20 perguntas enviadas em 30/12/2026 (`src/endpoints/seed/digio-credit-faqs.ts`; a carga atualiza o texto delas). **A home usa o mesmo FAQ** (as duas abas; substituiu "Ainda não sou cliente" / "Já sou cliente"). Levar a outro ambiente: `npm run sync:env -- home credit`.
 - **Canais:** sem botão; o campo novo "Endereço" do canal em destaque faz o WhatsApp inteiro ser o link.
 - **Chamada final:** "Seu banco na palma da mão", sem botão.
 
-A confirmar: textos dos passos 2 a 5; perguntas e respostas da aba "Para RH" (criadas aqui, com resposta entre colchetes); destino do "Clique aqui" do RH (hoje a central de ajuda); os posts do blog do desenho (sobre Crédito do Trabalhador), que podem ser selecionados no bloco depois da migração do blog. O botão do hero mantém a seta, que o desenho não mostra.
+A confirmar: textos dos passos 2 a 5; o "tutorial aqui" da pergunta sobre onde consultar os dados dos empréstimos, na aba "Para RH" (falta o endereço); destino do "Clique aqui" do RH (hoje a central de ajuda); os posts do blog do desenho (sobre Crédito do Trabalhador), que podem ser selecionados no bloco depois da migração do blog. O botão do hero mantém a seta, que o desenho não mostra.
 
 ## Celular: PDF "produto" (29/12/2026)
 
